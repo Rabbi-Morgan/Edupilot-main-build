@@ -50,9 +50,17 @@ describe("groups and permissions", () => {
   });
 
   it("a person in two groups gets the union of both", () => {
-    // class_teacher: pupils.view, attendance.take, scores.enter · registrar: pupils.view, pupils.edit
+    // class_teacher: pupils.view, attendance.take, scores.enter ·
+    // registrar: pupils.view, pupils.edit, admissions.view and .manage (S4)
     expect([...teacherAndRegistrar.permissions].sort()).toEqual(
-      ["attendance.take", "pupils.edit", "pupils.view", "scores.enter"].sort(),
+      [
+        "admissions.manage",
+        "admissions.view",
+        "attendance.take",
+        "pupils.edit",
+        "pupils.view",
+        "scores.enter",
+      ].sort(),
     );
   });
 
