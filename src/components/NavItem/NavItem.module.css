@@ -1,0 +1,45 @@
+.item,
+.subItem {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: background-color var(--motion-hover), color var(--motion-hover);
+}
+
+.item {
+  height: 44px;
+  gap: 12px;
+  padding: 0 14px;
+  font: 500 14px/20px var(--font-ui);
+}
+
+.subItem {
+  height: 36px;
+  /* Indented to line up with the parent item's label (14 px padding + 20 px icon + 12 px gap). */
+  padding: 0 12px 0 46px;
+  border-radius: 8px;
+  font: 400 13px/20px var(--font-ui);
+}
+
+.label {
+  flex: 1;
+}
+
+.chevron {
+  margin-left: auto;
+}
+
+.item:hover,
+.subItem:hover {
+  background: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+}
+
+.active,
+.active:hover {
+  background: var(--brand-subtle);
+  color: var(--brand-text);
+  font-weight: 600;
+}

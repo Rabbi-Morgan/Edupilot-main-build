@@ -1,0 +1,11 @@
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--brand-subtle);
+  border: 1px solid var(--brand-subtle-border);
+  color: var(--brand-text);
+  font: 600 14px/20px var(--font-ui);
+}

@@ -1,0 +1,86 @@
+# Edupilot — instructions for Claude Code
+
+**At the start of every session, read this file and `docs/ARCHITECTURE.md`.**
+Then read the docs for the sprint you are working on (`Edupilot-Sprint-Plan.md`, `docs/sprints/`).
+
+Edupilot is a multi-school school management system. Wakefield International School is the
+first school. The owner is a frontend engineer and sole maintainer: optimise for code they can
+read and edit. Clarity over cleverness.
+
+## Rules for the whole build (from section 2 of Edupilot-Sprint-Plan.md)
+
+- Every table carries `school_id`. Every query filters by it, enforced in one data-access layer
+  (`src/db/tenant.ts`, `withSchool()`) plus Postgres row-level security.
+- Permissions are checked on the server, never only in the UI.
+- Each school's name, logo, colours and report layouts come from settings, never hard-coded.
+  Wakefield is the first row, not special code.
+- Every approval, payment confirmation, score edit and attendance correction writes an audit
+  record (who, when, old value, new value).
+- Every notification type has an on/off switch per school.
+- Plain, small modules. One feature per folder. Comments explain why, not what. No clever
+  abstractions: the owner must be able to edit it.
+- The Figma file "Edupilot | Product Design System" (key `Kdf1Qr842Z4olLfFuE6pT0`, v2 board) is
+  the source of truth for every screen and component, read through the Figma MCP tools.
+  Missing screens are logged in `docs/DESIGN-GAPS.md`, never invented. Design tokens come from
+  the Figma v2 board: Plus Jakarta Sans headings, Inter UI, JetBrains Mono references, school
+  theme colour as a variable.
+- No new library without a one-line justification in `docs/DECISIONS.md`.
+
+## Working rules
+
+- Build only the current sprint. Out-of-scope ideas go in `docs/BACKLOG.md` as one line.
+- Every new tenant table needs: a `school_id` column, an RLS policy in a migration (copy the
+  `school_notes` policy in `drizzle/0001_tenant_rls.sql`), grants to `edupilot_app`, and a
+  tenant-isolation test.
+- Never query a tenant table with `getDb()` directly. Use `withSchool(schoolId, tx => ...)`.
+- Components use the CSS variables in `src/styles/tokens.css`; never hard-code colours.
+- Do not modify or import `edupilot-landing-v2.html` (separate marketing page).
+- Never commit `.env.local`.
+
+## Stack
+
+Next.js 16 (App Router) · TypeScript strict · PostgreSQL (Supabase in dev) · Drizzle ORM ·
+postgres-js driver · CSS Modules + CSS variables · Vitest · ESLint · npm · Node 24.
+Reasons for each are in `docs/DECISIONS.md`.
+
+## Folder map
+
+```
+src/
+  app/                    Next.js routes
+    health/               /health — app and database status
+    dev/components/       /dev/components — component preview (dev only)
+    layout.tsx, fonts.ts  root layout, font loading, theme attribute
+  components/<Name>/      one folder per base component (Name.tsx + Name.module.css)
+  config/env.ts           environment validation (getEnv)
+  db/
+    schema/               Drizzle table definitions (one file per table)
+    client.ts             connection pool (getDb) — not for tenant queries
+    tenant.ts             withSchool() — the only way to query tenant tables
+    health.ts             database ping for /health
+  styles/                 tokens.css (Figma variables, themes), typography.css
+  instrumentation.ts      validates env when the server starts
+drizzle/                  SQL migrations (generated + hand-written RLS)
+tests/                    Vitest tests (env, migrations, tenant isolation)
+docs/                     architecture, data model, API, decisions, design map/gaps, sprints
+.github/workflows/ci.yml  lint + type-check + tests on every push
+```
+
+## Commands
+
+| What | Command |
+|---|---|
+| Install | `npm install` |
+| Run the app (migrates first) | `npm run dev` → http://localhost:3000/health |
+| Run without migrating | `npm run dev:app` |
+| All checks (lint, types, tests) | `npm run check` |
+| Tests only | `npm test` |
+| Type-check | `npm run typecheck` |
+| Lint | `npm run lint` |
+| Create a migration after editing `src/db/schema` | `npm run db:generate` |
+| Create an empty SQL migration (for RLS, grants) | `npx drizzle-kit generate --custom --name=<name>` |
+| Apply migrations | `npm run db:migrate` |
+| Browse the database | `npm run db:studio` |
+
+Tests create a temporary database (`edupilot_test_xxxx`) on the server in `DATABASE_URL`,
+migrate it, and drop it afterwards, so the user in `DATABASE_URL` needs CREATEDB.

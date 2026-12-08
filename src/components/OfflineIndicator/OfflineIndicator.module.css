@@ -1,0 +1,27 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 8px 12px;
+  border-radius: var(--radius-full);
+  font: 500 12px/16px var(--font-ui);
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+}
+
+.online {
+  background: var(--color-status-success-bg);
+  color: var(--color-status-success-fg);
+}
+
+.offline {
+  background: var(--color-status-warning-bg);
+  color: var(--color-status-warning-fg);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-status-success-solid);
+}

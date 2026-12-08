@@ -1,0 +1,75 @@
+.region {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(380px, calc(100vw - 32px));
+}
+
+/* On phones, sit above the bottom navigation (69 px in Figma). */
+@media (max-width: 767px) {
+  .region {
+    right: 16px;
+    bottom: 85px;
+  }
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  animation: enter var(--motion-enter);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+}
+
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  font: 600 14px/20px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+.body {
+  font: 400 13px/20px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.icon { display: inline-flex; }
+.info .icon { color: var(--color-status-info-solid); }
+.success .icon { color: var(--color-status-success-solid); }
+.warning .icon { color: var(--color-status-warning-solid); }
+.danger .icon { color: var(--color-status-danger-solid); }
+
+.close {
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 20px;
+  line-height: 20px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  padding: 0 4px;
+}
+
+.close:hover {
+  color: var(--color-text-primary);
+}

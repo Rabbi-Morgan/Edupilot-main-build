@@ -1,0 +1,27 @@
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  font: 600 14px/20px var(--font-ui);
+}
+
+.body {
+  font: 400 13px/20px var(--font-ui);
+}
+
+.info { background: var(--color-status-info-bg); color: var(--color-status-info-fg); }
+.success { background: var(--color-status-success-bg); color: var(--color-status-success-fg); }
+.warning { background: var(--color-status-warning-bg); color: var(--color-status-warning-fg); }
+.danger { background: var(--color-status-danger-bg); color: var(--color-status-danger-fg); }

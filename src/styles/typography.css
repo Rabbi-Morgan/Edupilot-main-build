@@ -1,0 +1,23 @@
+/*
+  Text styles from the Figma Foundations page. Use these classes (or copy the values into a
+  CSS module) instead of writing font sizes by hand.
+*/
+
+.display-lg { font: 700 36px/44px var(--font-heading); letter-spacing: -0.5px; }
+.h1 { font: 700 28px/36px var(--font-heading); letter-spacing: -0.3px; }
+.h2 { font: 700 22px/30px var(--font-heading); letter-spacing: -0.2px; }
+.h3 { font: 600 18px/26px var(--font-heading); }
+.h4 { font: 600 15px/22px var(--font-heading); }
+.stat-xl { font: 700 32px/40px var(--font-heading); letter-spacing: -0.5px; }
+
+.body-lg { font: 400 16px/24px var(--font-ui); }
+.body-md { font: 400 14px/22px var(--font-ui); }
+.body-sm { font: 400 13px/20px var(--font-ui); }
+.label-md { font: 500 14px/20px var(--font-ui); }
+.label-strong { font: 600 14px/20px var(--font-ui); }
+.label-sm { font: 500 12px/16px var(--font-ui); letter-spacing: 0.1px; }
+.caption { font: 400 12px/16px var(--font-ui); letter-spacing: 0.1px; }
+.overline { font: 600 11px/16px var(--font-ui); letter-spacing: 0.8px; text-transform: uppercase; }
+
+/* References such as receipt numbers and admission numbers. */
+.mono { font-family: var(--font-mono); }

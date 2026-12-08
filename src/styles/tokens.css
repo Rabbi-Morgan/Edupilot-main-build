@@ -1,0 +1,120 @@
+/*
+  Design tokens from the Figma file "Edupilot | Product Design System"
+  (Foundations page 2020:2, read with get_variable_defs). Names follow the Figma variable names.
+  To change a colour, edit it here; components only ever use these variables.
+
+  School theme: the --brand-* variables. Indigo is the default. A school picks a theme by
+  setting data-theme="teal" or data-theme="rose" on <html> (S2 will read it from school settings).
+*/
+
+:root {
+  /* Brand (school theme) — Figma "Brand" collection, Indigo mode */
+  --brand-primary: #4f46e5;
+  --brand-primary-hover: #4338ca;
+  --brand-subtle: #eef2ff;
+  --brand-subtle-border: #c7d2fe;
+  --brand-text: #4338ca;
+  --brand-on-primary: #ffffff;
+
+  /* Semantic colours */
+  --color-bg-canvas: #f8fafc;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f1f5f9;
+  --color-bg-inverse: #0f172a;
+  --color-border-default: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  --color-text-inverse: #ffffff;
+  --color-accent-cta: #f97316;
+  /* Not a Figma variable: text on the orange CTA, taken from the S0 brief. Logged in DESIGN-GAPS.md. */
+  --color-accent-cta-text: #0f172a;
+
+  /* Status */
+  --color-status-success-solid: #059669;
+  --color-status-success-fg: #065f46;
+  --color-status-success-bg: #ecfdf5;
+  --color-status-warning-solid: #f59e0b;
+  --color-status-warning-fg: #92400e;
+  --color-status-warning-bg: #fffbeb;
+  --color-status-danger-solid: #dc2626;
+  --color-status-danger-fg: #991b1b;
+  --color-status-danger-bg: #fef2f2;
+  --color-status-info-solid: #0284c7;
+  --color-status-info-fg: #075985;
+  --color-status-info-bg: #f0f9ff;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Spacing (4 px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+  /* Figma focus ring is Indigo at 35%; derived from --brand-primary so it follows the theme. */
+  --shadow-focus: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 35%, transparent);
+
+  /* Fonts (the families are loaded in src/app/fonts.ts) */
+  --font-heading: var(--font-jakarta), system-ui, sans-serif;
+  --font-ui: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Motion — Figma "Motion" notes on the Foundations page */
+  --motion-press: 80ms ease-out;
+  --motion-hover: 150ms ease-out;
+  --motion-enter: 200ms ease-out;
+  --motion-exit: 150ms ease-in;
+  --motion-drawer: 300ms ease-in-out;
+  --motion-success: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-press-scale: 0.98;
+  --motion-rise: 8px;
+
+  /* Layout sizes from the A01 desktop and mobile frames */
+  --sidebar-width: 256px;
+  --topbar-height: 72px;
+}
+
+[data-theme="teal"] {
+  --brand-primary: #0d9488;
+  --brand-primary-hover: #0f766e;
+  --brand-subtle: #f0fdfa;
+  --brand-subtle-border: #99f6e4;
+  --brand-text: #0f766e;
+}
+
+[data-theme="rose"] {
+  --brand-primary: #e11d48;
+  --brand-primary-hover: #be123c;
+  --brand-subtle: #fff1f2;
+  --brand-subtle-border: #fecdd3;
+  --brand-text: #be123c;
+}
+
+/* Figma: "reduced motion = 100 ms fade only". */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-press: 100ms linear;
+    --motion-hover: 100ms linear;
+    --motion-enter: 100ms linear;
+    --motion-exit: 100ms linear;
+    --motion-drawer: 100ms linear;
+    --motion-success: 100ms linear;
+    --motion-press-scale: 1;
+    --motion-rise: 0px;
+  }
+}

@@ -1,0 +1,49 @@
+.dialog {
+  margin: auto;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Figma motion: modal 200 ms in with fade + 8 px rise. */
+.dialog[open] {
+  animation: enter var(--motion-enter);
+}
+
+.dialog::backdrop {
+  background: rgba(15, 23, 42, 0.4);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+}
+
+.title {
+  font: 600 18px/26px var(--font-heading);
+}
+
+.body {
+  font: 400 14px/22px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

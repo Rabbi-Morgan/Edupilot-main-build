@@ -1,0 +1,44 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { createTestDatabase, type TestDatabase } from "./helpers/test-database";
+
+describe("migrations", () => {
+  let testDb: TestDatabase;
+
+  beforeAll(async () => {
+    testDb = await createTestDatabase({ runMigrations: false });
+  });
+
+  afterAll(async () => {
+    await testDb?.drop();
+  });
+
+  it("apply cleanly to an empty database", async () => {
+    const before = await testDb.sql`
+      select table_name from information_schema.tables where table_schema = 'public'`;
+    expect(before).toHaveLength(0);
+
+    await migrate(testDb.db, { migrationsFolder: "drizzle" });
+
+    const tables = await testDb.sql<{ table_name: string }[]>`
+      select table_name from information_schema.tables
+      where table_schema = 'public' order by table_name`;
+    expect(tables.map((t) => t.table_name)).toEqual(["school_notes", "schools"]);
+  });
+
+  it("seed Wakefield International School", async () => {
+    const rows = await testDb.sql`select name, slug from schools`;
+    expect(rows).toEqual([{ name: "Wakefield International School", slug: "wakefield" }]);
+  });
+
+  it("turn on row-level security for tenant tables", async () => {
+    const rows = await testDb.sql<{ relname: string; relrowsecurity: boolean }[]>`
+      select relname, relrowsecurity from pg_class
+      where relname in ('schools', 'school_notes') order by relname`;
+    expect(rows.every((r) => r.relrowsecurity)).toBe(true);
+  });
+
+  it("are safe to run twice", async () => {
+    await expect(migrate(testDb.db, { migrationsFolder: "drizzle" })).resolves.not.toThrow();
+  });
+});
