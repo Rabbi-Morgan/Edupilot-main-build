@@ -34,7 +34,8 @@ read and edit. Clarity over cleverness.
   tenant-isolation test.
 - Never query a tenant table with `getDb()` directly. Use `withSchool(schoolId, tx => ...)`.
   The only exceptions are the sign-in lookups in `src/features/auth/sign-in.ts` and
-  `sessions.ts`, marked "CROSS-SCHOOL ACCESS".
+  `sessions.ts`, and the public application form's school lookup in
+  `src/features/admissions/public.ts`, all marked "CROSS-SCHOOL ACCESS".
 - Every server action gets the person with `requireActor()` and calls a service function that
   starts with `assertCan(actor, "<permission>")`. Pages use `requirePermission()`.
 - Every change that must be audited calls `recordAudit(tx, ...)` inside the same `withSchool`
@@ -57,9 +58,11 @@ src/
     (app)/                signed-in pages; layout.tsx checks sign-in and builds the menu
       access/             /access/users, /users/[id], /groups, /permissions, /audit
       account/sessions/   /account/sessions — your signed-in devices
-      setup/              /setup/profile, /terms, /classes, /assignments, /grading, /notifications
+      setup/              /setup/profile, /terms, /classes, /assignments, /grading, /notifications, /admissions
       pupils/             /pupils, /new, /[id], /[id]/edit, /[id]/photo, /guardians, /families, /import
       staff/              /staff, /staff/new, /staff/[id]
+      admissions/         /admissions (pipeline), /new, /[id], /[id]/edit
+    apply/[slug]/         public online application form (no sign-in), done page, logo
     sign-in/, welcome/    sign-in screens (Figma A02); auth/link/ is the emailed-link handler
     no-access/            shown when a page needs a permission you do not have
     school/logo/          GET /school/logo — the signed-in school's logo
@@ -79,6 +82,7 @@ src/
                           grading, notification switches (one file each)
     pupils/               pupils, School IDs, families + QR, guardians, CSV import
     staff/                staff records, teacher assignments
+    admissions/           applications, statuses, admit → pupil, public form (public.ts)
   lib/                    format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
                           csv.ts (parseCsv, toCsv), input-error.ts (InputError: shown to the person)
   config/env.ts           environment validation (getEnv)

@@ -10,9 +10,9 @@ import { can, type Actor } from "@/features/permissions/actor";
 import { getBranding } from "@/features/setup/profile";
 import { getCurrentTerm } from "@/features/setup/terms";
 
-// Figma A03.1 sidebar: "School setup" with its pages underneath. Teacher assignments,
-// General settings and Integrations are not built in S2 (docs/BACKLOG.md); Grading and
-// Notifications are added here (docs/DESIGN-GAPS.md).
+// Figma A03.1 sidebar: "School setup" with its pages underneath. General settings and
+// Integrations are not built yet (docs/BACKLOG.md); Online applications (S4), Grading and
+// Notifications are not in Figma (docs/DESIGN-GAPS.md).
 const SETUP_LINK: SidebarLink = {
   href: "/setup",
   icon: "sliders",
@@ -22,6 +22,7 @@ const SETUP_LINK: SidebarLink = {
     { href: "/setup/terms", label: "Terms and sessions" },
     { href: "/setup/classes", label: "Classes and subjects" },
     { href: "/setup/assignments", label: "Teacher assignments" },
+    { href: "/setup/admissions", label: "Online applications" },
     { href: "/setup/grading", label: "Grading" },
     { href: "/setup/notifications", label: "Notifications" },
   ],
@@ -46,6 +47,22 @@ function sidebarFor(actor: Actor): SidebarLink[] {
         },
       ]
     : [];
+  // Figma A11.d1 sidebar: "Admissions" (cap icon). Figma also lists Review queue, Entrance
+  // tests and Decisions; with the plan's statuses those are filters on the pipeline
+  // (docs/DESIGN-GAPS.md).
+  const admissionLinks: SidebarLink[] = can(actor, "admissions.view")
+    ? [
+        {
+          href: "/admissions",
+          icon: "cap",
+          label: "Admissions",
+          children: [
+            { href: "/admissions", label: "Pipeline" },
+            ...(can(actor, "admissions.manage") ? [{ href: "/admissions/new", label: "New application" }] : []),
+          ],
+        },
+      ]
+    : [];
   // Figma A19.1 sidebar: "Staff" with Staff list and Add staff.
   const staffLinks: SidebarLink[] = can(actor, "staff.manage")
     ? [
@@ -60,7 +77,7 @@ function sidebarFor(actor: Actor): SidebarLink[] {
         },
       ]
     : [];
-  const setup = [...pupilLinks, ...staffLinks, ...(can(actor, "school.manage") ? [SETUP_LINK] : [])];
+  const setup = [...pupilLinks, ...admissionLinks, ...staffLinks, ...(can(actor, "school.manage") ? [SETUP_LINK] : [])];
   if (can(actor, "users.view")) {
     return [
       ...setup,
@@ -89,6 +106,7 @@ function sidebarFor(actor: Actor): SidebarLink[] {
 function bottomNavFor(actor: Actor): BottomNavTab[] {
   const tabs: BottomNavTab[] = [];
   if (can(actor, "pupils.view")) tabs.push({ href: "/pupils", icon: "users", label: "Pupils" });
+  if (can(actor, "admissions.view")) tabs.push({ href: "/admissions", icon: "cap", label: "Admissions" });
   if (can(actor, "school.manage")) tabs.push({ href: "/setup", icon: "sliders", label: "Setup" });
   if (can(actor, "users.view")) {
     tabs.push({ href: "/access/users", icon: "shield", label: "Users" });

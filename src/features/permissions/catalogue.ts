@@ -1,7 +1,7 @@
 // Every permission the app knows, in the order the Permissions matrix shows them
 // (Figma A04.2, node 2040:372). Server code checks these keys; the UI only hides links.
 //
-// The default ticks for each group live in SQL (latest version: drizzle/0008_s3_rls.sql, function
+// The default ticks for each group live in SQL (latest version: drizzle/0010_s4_rls.sql, function
 // edupilot_seed_school) so new schools get them automatically when their row is created.
 // Later sprints enforce the keys they own (e.g. S9 enforces payments.confirm).
 
@@ -23,6 +23,11 @@ export const PERMISSIONS = [
   // S3. Not in Figma A04.2 (DESIGN-GAPS.md). Defaults: Administrator, Director, Administration
   // (drizzle/0008_s3_rls.sql).
   { key: "staff.manage", label: "Manage staff records" },
+  // S4. Not in Figma A04.2 (DESIGN-GAPS.md). View: Director, Registrar, Administrator,
+  // Administration. Manage (schedule, admit, decline): Registrar, Administrator,
+  // Administration (owner's choice; drizzle/0010_s4_rls.sql).
+  { key: "admissions.view", label: "View applications" },
+  { key: "admissions.manage", label: "Manage admissions" },
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number]["key"];

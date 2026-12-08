@@ -25,6 +25,14 @@ Migrations are in `drizzle/`. Table definitions are in `src/db/schema/`.
 | grade_bands | S2 | yes | `grade_bands_current_school` | School default grade bands (0–100, no gaps or overlaps) |
 | rubric_levels | S2 | yes | `rubric_levels_current_school` | School default early-years rubric scale |
 | notification_settings | S2 | yes | `notification_settings_current_school` | On/off per notification type; no row = on |
+| families | S3 | yes | `families_current_school` | One per primary-guardian phone; holds the family QR token |
+| guardians | S3 | yes | `guardians_current_school` | Parents and guardians of a family |
+| pupils | S3 | yes | `pupils_current_school` | Pupil records with School ID, class arm, photo |
+| pupil_subjects | S3 | yes | `pupil_subjects_current_school` | Subjects each pupil takes |
+| staff | S3 | yes | `staff_current_school` | Staff records (no pay yet) |
+| arm_class_teachers | S3 | yes | `arm_class_teachers_current_school` | Class teacher of each arm |
+| subject_teachers | S3 | yes | `subject_teachers_current_school` | Teacher of each subject in each arm |
+| applications | S4 | yes | `applications_current_school` | Admissions: office and online applications, Received → Test scheduled → Admitted / Declined |
 
 ### schools
 
@@ -211,6 +219,25 @@ A person may do something if **any** of their groups has the permission (the uni
 | arm_class_teachers | class_arm_id (primary key, cascade), school_id, staff_id (cascade) | one class teacher per arm |
 | subject_teachers | id, school_id, staff_id, subject_id, class_arm_id (all cascade) | unique (subject_id, class_arm_id): one teacher per subject per arm |
 
+### applications (S4)
+
+| Column | Type | Notes |
+|---|---|---|
+| id, school_id | uuid | |
+| reference | text | APP-2026-0001; unique (school_id, reference) |
+| source | text | office / online |
+| status | text, default 'received' | received / test_scheduled / admitted / declined |
+| first_name, last_name, date_of_birth, gender, previous_school, home_address | | the child |
+| class_id, class_name | uuid FK → classes (set null), text | class applied for; the name is copied so it still reads right later |
+| guardian_name, guardian_relationship, guardian_phone (digits), guardian_email | text | |
+| start_date | date, null | preferred start; the default admission date |
+| test_at, test_result, notes, decline_reason | | the assessment and decision |
+| pupil_id | uuid FK → pupils (set null) | the pupil made on Admit |
+| decided_at, created_at, updated_at | timestamptz | |
+
+Indexes (school_id, status) and (school_id, guardian_phone). `school_profiles` gained
+`applications_open` (boolean, default false) and `applications_intro` (text) in S4.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A
@@ -224,6 +251,10 @@ bands and rubric levels when a school has none (`docs/sprints/S2/data-and-api.md
 
 S3 (`drizzle/0008_s3_rls.sql`) redefines it again to give `staff.manage` to Administrator,
 Director and Administration.
+
+S4 (`drizzle/0010_s4_rls.sql`) redefines it again: `admissions.view` for Director,
+Administrator, Administration and Registrar; `admissions.manage` for Administrator,
+Administration and Registrar.
 
 The app role may update `schools.name` only (column grant), and only its own row
 (`schools_update_current_school` policy).

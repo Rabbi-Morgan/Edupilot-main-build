@@ -70,8 +70,9 @@ every page → current-user.ts getActor(): cookie → findSession() (CROSS-SCHOO
 ```
 
 - **Why cross-school there:** before sign-in nobody knows which school the person belongs
-  to. Only `src/features/auth/sign-in.ts` and `sessions.ts` do this; both are marked
-  "CROSS-SCHOOL ACCESS". From `loadActor()` onwards, every query uses `withSchool()` with the
+  to. Only `src/features/auth/sign-in.ts`, `sessions.ts` and the public application form
+  (`src/features/admissions/public.ts`, school found by the slug in `/apply/<slug>`, S4) do
+  this; all are marked "CROSS-SCHOOL ACCESS". From `loadActor()` onwards, every query uses `withSchool()` with the
   school from the session, never from the request.
 - **The Actor:** `{ userId, schoolId, fullName, groups, permissions }`. `permissions` is the
   union of all the person's groups.

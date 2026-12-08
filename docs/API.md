@@ -41,6 +41,13 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /pupils/families | S3 | `pupils.view` | Family cards with their QR codes |
 | /pupils/import | S3 | `pupils.edit` | CSV import: check, then import. Figma A05.3 |
 | /staff, /staff/new, /staff/[id] | S3 | `staff.manage` | Staff list, add, edit. Figma A19.1 / A19.2 (no pay) |
+| /admissions | S4 | `admissions.view` | Pipeline: Received / Test scheduled / Admitted columns, status chips, search. Figma A11.d1 / A11.m1 |
+| /admissions/new | S4 | `admissions.manage` | Registrar enters an application |
+| /admissions/[id] | S4 | `admissions.view` (buttons need `admissions.manage`) | Application, schedule test, assessment, admit, decline, reopen. Figma A11.d2 / A11.m2 |
+| /admissions/[id]/edit | S4 | `admissions.manage` | Correct an application (not once admitted) |
+| /setup/admissions | S4 | `school.manage` | Online form on/off, top-of-form line, the link to share |
+| /apply/[slug] | S4 | public; works only when the school has switched the form on | Online application form in the school's look |
+| /apply/[slug]/done | S4 | public | "Application received" with the reference |
 
 ## Server actions
 
@@ -82,6 +89,15 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | saveClassTeacherAction | src/features/staff/actions.ts | S3 | `school.manage` | `assignment.class_teacher` | Set the arms a teacher is class teacher of |
 | assignSubjectAction | src/features/staff/actions.ts | S3 | `school.manage` | `assignment.subject` | Teacher teaches a subject in chosen arms |
 | removeAssignmentAction | src/features/staff/actions.ts | S3 | `school.manage` | `assignment.subject_removed` | Remove one subject assignment |
+| createApplicationAction | src/features/admissions/actions.ts | S4 | `admissions.manage` | `application.created` | Registrar enters an application |
+| updateApplicationAction | src/features/admissions/actions.ts | S4 | `admissions.manage` | `application.updated` (changed fields) | Correct an application |
+| scheduleTestAction | src/features/admissions/actions.ts | S4 | `admissions.manage` | `application.test_scheduled` | Set the test or interview date and time |
+| saveAssessmentAction | src/features/admissions/actions.ts | S4 | `admissions.manage` | `application.assessment_saved` | Test result and notes |
+| admitApplicationAction | src/features/admissions/actions.ts | S4 | `admissions.manage` + `pupils.edit` | `application.admitted`, `pupil.created` | Make the pupil (School ID, family, subjects) |
+| declineApplicationAction | src/features/admissions/actions.ts | S4 | `admissions.manage` | `application.declined` | Decline, with an optional reason |
+| reopenApplicationAction | src/features/admissions/actions.ts | S4 | `admissions.manage` | `application.reopened` | Declined → Received |
+| saveAdmissionSettingsAction | src/features/admissions/actions.ts | S4 | `school.manage` | `admissions.settings_changed` | Online form on/off and its top line |
+| submitApplicationAction | src/features/admissions/actions.ts | S4 | public (form on; honeypot; 3 per phone per day, 60 per school per hour) | `application.submitted` (actor = guardian name) | A family sends the online form |
 
 ## Route handlers (HTTP endpoints)
 
@@ -90,6 +106,7 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | GET | /auth/link?token=… | S1 | none (the token is the proof) | Sign in from the emailed link, then go to /welcome; a used or expired link goes to /sign-in?expired=1 |
 | GET | /pupils/[id]/photo | S3 | `pupils.view` (own school only) | The pupil's photo; 404 if none |
 | GET | /pupils/import/template | S3 | `pupils.edit` | The import template CSV |
+| GET | /apply/[slug]/logo | S4 | public | The school's logo on the online application form |
 | GET | /school/logo | S2 | signed in (own school only) | The school's logo; strict CSP and nosniff so an SVG cannot run scripts; 401 / 404 otherwise |
 
 ## Command line

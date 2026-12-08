@@ -238,10 +238,10 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A11.d1 Admissions pipeline | 2055:74 | Screen, desktop layout | S4 |  |
-| A11.d2 Application detail | 2055:209 | Screen, desktop layout | S4 |  |
-| A11.m1 Admissions list | 2055:385 | Screen, mobile layout | S4 |  |
-| A11.m2 Application detail | 2055:493 | Screen, mobile layout | S4 |  |
+| A11.d1 Admissions pipeline | 2055:74 | Screen, desktop layout | S4 | Built: `/admissions` (four statuses, DESIGN-GAPS #46) |
+| A11.d2 Application detail | 2055:209 | Screen, desktop layout | S4 | Built: `/admissions/[id]` (no Documents card) |
+| A11.m1 Admissions list | 2055:385 | Screen, mobile layout | S4 | Built: `/admissions` at phone width |
+| A11.m2 Application detail | 2055:493 | Screen, mobile layout | S4 | Built: `/admissions/[id]` at phone width |
 
 ### 14 — A12 Transport (page 2051:76)
 

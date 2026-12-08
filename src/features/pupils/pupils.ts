@@ -166,7 +166,7 @@ export type PupilInput = {
   homeAddress: string;
 };
 
-function cleanPupil(input: PupilInput) {
+export function cleanPupil(input: PupilInput) {
   const firstName = input.firstName.trim();
   const lastName = input.lastName.trim();
   if (!firstName || !lastName) throw new InputError("Enter the pupil's first and last name.");
@@ -218,30 +218,38 @@ export async function createPupil(
   assertCan(actor, "pupils.edit");
   const clean = cleanPupil(input);
   const guardian = cleanGuardian(input.guardian);
-  return withSchool(
-    actor.schoolId,
-    async (tx) => {
-      const level = await levelOfArm(tx, clean.classArmId);
-      const issuer = await admissionNumberIssuer(tx);
-      const admissionNumber = issuer.next(clean.admissionDate);
-      const { familyId, created: newFamily } = await familyForGuardian(tx, actor.schoolId, guardian);
-      const [pupil] = await tx
-        .insert(pupils)
-        .values({ schoolId: actor.schoolId, admissionNumber, familyId, ...clean })
-        .returning({ id: pupils.id });
-      await giveLevelSubjects(tx, actor.schoolId, [pupil.id], level);
-      await auditAs(tx, actor, {
-        action: "pupil.created",
-        summary: `Added pupil ${clean.firstName} ${clean.lastName} (${admissionNumber})${newFamily ? "" : ", joined an existing family"}`,
-        recordType: "pupil",
-        recordId: pupil.id,
-        recordLabel: `${clean.firstName} ${clean.lastName}`,
-        newValue: { ...clean, admissionNumber, guardianPhone: guardian.phone },
-      });
-      return { id: pupil.id, admissionNumber };
-    },
-    db,
-  );
+  return withSchool(actor.schoolId, (tx) => insertPupil(tx, actor, clean, guardian), db);
+}
+
+// Saves one pupil inside an open transaction: School ID, family (joins an existing one by
+// guardian phone), the level's subjects and the audit record. Used by "Add pupil" and by
+// S4's "Admit", so an admitted applicant becomes exactly the same kind of record.
+// Callers check permissions first.
+export async function insertPupil(
+  tx: TenantTx,
+  actor: Actor,
+  clean: ReturnType<typeof cleanPupil>,
+  guardian: GuardianInput,
+  auditNote = "",
+): Promise<{ id: string; admissionNumber: string }> {
+  const level = await levelOfArm(tx, clean.classArmId);
+  const issuer = await admissionNumberIssuer(tx);
+  const admissionNumber = issuer.next(clean.admissionDate);
+  const { familyId, created: newFamily } = await familyForGuardian(tx, actor.schoolId, guardian);
+  const [pupil] = await tx
+    .insert(pupils)
+    .values({ schoolId: actor.schoolId, admissionNumber, familyId, ...clean })
+    .returning({ id: pupils.id });
+  await giveLevelSubjects(tx, actor.schoolId, [pupil.id], level);
+  await auditAs(tx, actor, {
+    action: "pupil.created",
+    summary: `Added pupil ${clean.firstName} ${clean.lastName} (${admissionNumber})${newFamily ? "" : ", joined an existing family"}${auditNote}`,
+    recordType: "pupil",
+    recordId: pupil.id,
+    recordLabel: `${clean.firstName} ${clean.lastName}`,
+    newValue: { ...clean, admissionNumber, guardianPhone: guardian.phone },
+  });
+  return { id: pupil.id, admissionNumber };
 }
 
 export async function getPupil(actor: Actor, pupilId: string, db: Db = getDb()) {

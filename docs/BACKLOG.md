@@ -31,3 +31,8 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Pupil house, transport route, medical notes.
 - Regenerate a family QR (lost card); guardian sign-in / parent portal link to the family.
 - Fix bad import rows in place (Figma "Fix" button) instead of via the error CSV.
+- Admissions documents card (Figma A11.d2): upload birth certificate, last report, photo.
+- Application fee and online entrance test (out of scope in the plan).
+- Tell the family by email/SMS when an application is received, scheduled, admitted or declined (S10 notifications).
+- An "Offered → Accepted" step before Admitted, if schools ask for it.
+- Admissions reports (applications per class, conversion) and export.

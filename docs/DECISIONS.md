@@ -92,3 +92,11 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | "Manage staff records" (`staff.manage`) is its own permission | Staff records hold contact details that teachers should not edit; editable in the matrix. |
 | New pupils get every subject of their level; a level change resets them | Electives are ticked off on the profile; avoids pupils with no subjects. |
 | An arm with pupils, or a subject with a teacher, cannot be removed | Removing them would silently drop pupils' classes or teachers' assignments. |
+| Admissions statuses: Received → Test scheduled → Admitted or Declined; Declined is a filter, not a board column (owner's choice) | The plan's four steps; Figma's New / Interview / Offered / Enrolled is logged as a gap. |
+| "View applications" and "Manage admissions" are separate permissions; Admit also needs "Edit pupils" (owner's choice: Registrar, Administrator, Administration manage; Director views) | Admit creates a pupil, so it must not bypass the pupil permission. |
+| Admit creates the pupil, family and subjects in the same transaction as the status change, with the same code as Add pupil (`insertPupil`) | Either everything happens or nothing; an admitted child always has a pupil record. |
+| Application reference APP-<year>-<4 digits>, numbered under a Postgres advisory lock | Same pattern as School IDs; two saves cannot get one number. |
+| Admit refuses a child with the same name and date of birth as an existing pupil | Same duplicate rule as the CSV import; stops a child being admitted twice. |
+| Public form at `/apply/<school slug>`, off by default, switched on in School setup (owner's choice) | A school decides when it takes online applications; the slug already exists. |
+| Public form finds the school by slug with a marked CROSS-SCHOOL lookup (`src/features/admissions/public.ts`) | Families are not signed in; only id and name for one exact slug are read, then everything uses `withSchool()`. |
+| Spam: hidden honeypot field, 3 applications per phone per day, 60 online per school per hour; no CAPTCHA, no new library (owner's choice) | Enough for school-sized traffic; a CAPTCHA needs a third-party service and annoys parents on phones. |

@@ -50,3 +50,10 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 43 | **Pagination** on A05.1 is not a component | S3 | Previous / Next with "Page 2 of 8" | Pagination component |
 | 44 | No **photo capture/crop** screen | S3 | Take photo / Choose file; cropped square in the browser | Photo picker |
 | 45 | A05.1 **"Enrollments"** and A05.6 **ID cards** | S3 | Not built (BACKLOG) | — |
+| 46 | A11 uses **New / Interview / Offered / Enrolled** columns and a Review queue / Entrance tests / Decisions submenu | S4 | The plan's Received / Test scheduled / Admitted columns, Declined as a filter, one Pipeline page (owner's choice) | Update A11 to the four statuses |
+| 47 | No **public online application form** or thank-you page | S4 | `/apply/<slug>`: school logo, name and theme, the shared form fields, reference shown after sending | Public application form (desktop and phone) |
+| 48 | No **New / Edit application** form | S4 | Card with the shared Text Field, Select and Date fields: child, class applied for, guardian, start date | Application form |
+| 49 | No **Schedule test / Admit / Decline** windows | S4 | Modals: date-time; arm and admission date; reason | The three windows |
+| 50 | No **Online applications** setup tab | S4 | School setup tab: on/off, top-of-form line, copy link | Setup tab |
+| 51 | Permissions matrix has no **View applications / Manage admissions** rows in Figma A04.2 | S4 | Two rows added by the catalogue | Matrix rows |
+| 52 | A11.d2 **Documents** card | S4 | Not built (BACKLOG, owner's choice) | — |

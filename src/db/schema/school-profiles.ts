@@ -1,4 +1,4 @@
-import { customType, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, customType, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { schools } from "./schools";
 
 // Postgres "bytea" (raw bytes), used for the logo. Drizzle has no built-in type for it.
@@ -27,6 +27,10 @@ export const schoolProfiles = pgTable("school_profiles", {
   logo: bytea("logo"),
   logoType: text("logo_type"),
   logoUpdatedAt: timestamp("logo_updated_at", { withTimezone: true }),
+  // The public application form at /apply/<slug> (S4). Off until the school turns it on.
+  applicationsOpen: boolean("applications_open").notNull().default(false),
+  // A line shown at the top of the public form, e.g. "Applications for September 2027 entry".
+  applicationsIntro: text("applications_intro").notNull().default(""),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
