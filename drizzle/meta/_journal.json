@@ -15,6 +15,20 @@
       "when": 1796726482733,
       "tag": "0001_tenant_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796729910777,
+      "tag": "0002_s1_auth_groups_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796729912777,
+      "tag": "0003_s1_rls",
+      "breakpoints": true
     }
   ]
 }

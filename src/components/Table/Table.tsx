@@ -61,11 +61,16 @@ export function Table<Row>({ caption, columns, rows, rowKey, render, empty }: Ta
           ) : (
             rows.map((row) => (
               <tr key={rowKey(row)}>
-                {columns.map((column) => (
-                  <td key={column.key} style={{ textAlign: column.align }}>
-                    {render?.[column.key]?.(row) ?? String(row[column.key] ?? "")}
-                  </td>
-                ))}
+                {columns.map((column) => {
+                  // A custom cell may return null on purpose (e.g. no actions for this
+                  // viewer), so only fall back to the raw value when there is no renderer.
+                  const custom = render?.[column.key];
+                  return (
+                    <td key={column.key} style={{ textAlign: column.align }}>
+                      {custom ? custom(row) : String(row[column.key] ?? "")}
+                    </td>
+                  );
+                })}
               </tr>
             ))
           )}

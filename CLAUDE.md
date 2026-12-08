@@ -33,6 +33,12 @@ read and edit. Clarity over cleverness.
   `school_notes` policy in `drizzle/0001_tenant_rls.sql`), grants to `edupilot_app`, and a
   tenant-isolation test.
 - Never query a tenant table with `getDb()` directly. Use `withSchool(schoolId, tx => ...)`.
+  The only exceptions are the sign-in lookups in `src/features/auth/sign-in.ts` and
+  `sessions.ts`, marked "CROSS-SCHOOL ACCESS".
+- Every server action gets the person with `requireActor()` and calls a service function that
+  starts with `assertCan(actor, "<permission>")`. Pages use `requirePermission()`.
+- Every change that must be audited calls `recordAudit(tx, ...)` inside the same `withSchool`
+  transaction as the change.
 - Components use the CSS variables in `src/styles/tokens.css`; never hard-code colours.
 - Do not modify or import `edupilot-landing-v2.html` (separate marketing page).
 - Never commit `.env.local`.
@@ -48,10 +54,23 @@ Reasons for each are in `docs/DECISIONS.md`.
 ```
 src/
   app/                    Next.js routes
+    (app)/                signed-in pages; layout.tsx checks sign-in and builds the menu
+      access/             /access/users, /users/[id], /groups, /permissions, /audit
+      account/sessions/   /account/sessions — your signed-in devices
+    sign-in/, welcome/    sign-in screens (Figma A02); auth/link/ is the emailed-link handler
+    no-access/            shown when a page needs a permission you do not have
     health/               /health — app and database status
     dev/components/       /dev/components — component preview (dev only)
+    dev/mail/             /dev/mail — emails the app would have sent (dev only)
     layout.tsx, fonts.ts  root layout, font loading, theme attribute
   components/<Name>/      one folder per base component (Name.tsx + Name.module.css)
+  features/<feature>/     service.ts (rules + queries), actions.ts (server actions), ui/
+    auth/                 sign-in, sessions, cookies, getActor/requireActor/requirePermission
+    permissions/          permission catalogue, Actor + assertCan, matrix
+    users/                users and groups
+    audit/                recordAudit(), audit log list
+    email/                sendEmail() (dev inbox or Resend)
+  lib/format.ts           date formatting
   config/env.ts           environment validation (getEnv)
   db/
     schema/               Drizzle table definitions (one file per table)
@@ -60,7 +79,8 @@ src/
     health.ts             database ping for /health
   styles/                 tokens.css (Figma variables, themes), typography.css
   instrumentation.ts      validates env when the server starts
-drizzle/                  SQL migrations (generated + hand-written RLS)
+drizzle/                  SQL migrations (generated + hand-written RLS, group seeding)
+scripts/create-admin.mjs  npm run admin:create — first Administrator for a school
 tests/                    Vitest tests (env, migrations, tenant isolation)
 docs/                     architecture, data model, API, decisions, design map/gaps, sprints
 .github/workflows/ci.yml  lint + type-check + tests on every push
@@ -81,6 +101,8 @@ docs/                     architecture, data model, API, decisions, design map/g
 | Create an empty SQL migration (for RLS, grants) | `npx drizzle-kit generate --custom --name=<name>` |
 | Apply migrations | `npm run db:migrate` |
 | Browse the database | `npm run db:studio` |
+| Make a school's first Administrator | `npm run admin:create -- you@example.com "Your Name"` (add a school slug to target another school) |
+| See emails in development | http://localhost:3000/dev/mail (or the terminal) |
 
 Tests create a temporary database (`edupilot_test_xxxx`) on the server in `DATABASE_URL`,
 migrate it, and drop it afterwards, so the user in `DATABASE_URL` needs CREATEDB.

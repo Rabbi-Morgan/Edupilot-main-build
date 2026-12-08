@@ -1,0 +1,222 @@
+/* Shared by the Users and access pages and Your sessions. Figma A04.1–A04.3, A02.5. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1200px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.headerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.title {
+  font: 700 28px/36px var(--font-heading);
+  letter-spacing: -0.3px;
+  color: var(--color-text-primary);
+}
+
+.subtitle {
+  margin-top: 4px;
+  font: 400 14px/22px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.search {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  width: 360px;
+  max-width: 100%;
+}
+
+.search > :first-child {
+  flex: 1;
+}
+
+.count {
+  font: 400 13px/20px var(--font-ui);
+  color: var(--color-text-muted);
+}
+
+/* Name + email cell with avatar, as in the Figma Users table. */
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.personName {
+  font: 600 14px/20px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+.personEmail {
+  font: 400 13px/18px var(--font-ui);
+  color: var(--color-text-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rowActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.textLink {
+  font: 600 14px/20px var(--font-ui);
+  color: var(--brand-text);
+  text-decoration: none;
+}
+
+.textLink:hover {
+  text-decoration: underline;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+
+.cardTitle {
+  font: 600 18px/26px var(--font-heading);
+  color: var(--color-text-primary);
+}
+
+.cardText {
+  font: 400 14px/22px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.memberList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.checkList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.error {
+  font: 500 14px/20px var(--font-ui);
+  color: var(--color-status-danger-fg);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 14px/20px var(--font-ui);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+/* Desktop shows the full table; phones get the per-group view (Figma 2049:1437). */
+.desktopOnly {
+  display: block;
+}
+
+.mobileOnly {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .desktopOnly {
+    display: none;
+  }
+
+  .mobileOnly {
+    display: flex;
+  }
+
+  .title {
+    font-size: 22px;
+    line-height: 30px;
+  }
+
+  .search {
+    width: 100%;
+  }
+}
+
+/* The icon set has only a right chevron; turn it round to point back. */
+.back svg {
+  transform: rotate(180deg);
+}
+
+/* Groups a set of checkboxes under a legend without the browser's default box. */
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Phone list of people (Figma 2049:1331). */
+.cardList {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.userCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}

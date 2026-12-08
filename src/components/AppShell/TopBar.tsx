@@ -1,6 +1,7 @@
 // Part of AppShell (desktop only). Figma: A01 top bar (2025:95) — search on the left,
 // bell, extras and avatar on the right. The search box is visual only until a sprint
-// gives it something to search.
+// gives it something to search. Pages without search show `heading` (the school name, as
+// on A04 2040:74) on the left instead.
 import type { ReactNode } from "react";
 import { Avatar } from "../Avatar/Avatar";
 import { Icon } from "../Icon/Icon";
@@ -8,11 +9,12 @@ import styles from "./TopBar.module.css";
 
 type TopBarProps = {
   searchPlaceholder?: string;
+  heading?: string;
   extras?: ReactNode;
   user: { name: string };
 };
 
-export function TopBar({ searchPlaceholder, extras, user }: TopBarProps) {
+export function TopBar({ searchPlaceholder, heading, extras, user }: TopBarProps) {
   return (
     <header className={styles.bar}>
       {searchPlaceholder ? (
@@ -22,7 +24,7 @@ export function TopBar({ searchPlaceholder, extras, user }: TopBarProps) {
           <input type="search" placeholder={searchPlaceholder} className={styles.searchInput} />
         </label>
       ) : (
-        <span />
+        <p className={styles.heading}>{heading}</p>
       )}
       <div className={styles.right}>
         {extras}

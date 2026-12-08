@@ -69,3 +69,8 @@
   border: 1px solid var(--color-border-default);
   border-radius: var(--radius-md);
 }
+
+/* Text fields and selects at their Figma sample width (280 px). */
+.fields > * {
+  width: 280px;
+}

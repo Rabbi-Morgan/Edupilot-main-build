@@ -8,6 +8,8 @@ import { ApprovalStamp } from "@/components/ApprovalStamp/ApprovalStamp";
 import { AuditFooter } from "@/components/AuditFooter/AuditFooter";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { Button } from "@/components/Button/Button";
+import { Checkbox } from "@/components/Checkbox/Checkbox";
+import { FilterChips } from "@/components/FilterChips/FilterChips";
 import { Icon, type IconName } from "@/components/Icon/Icon";
 import { iconMarkup } from "@/components/Icon/icons";
 import { Input } from "@/components/Input/Input";
@@ -18,6 +20,7 @@ import { Select } from "@/components/Select/Select";
 import { StatCard } from "@/components/StatCard/StatCard";
 import { StatusChip } from "@/components/StatusChip/StatusChip";
 import { Table } from "@/components/Table/Table";
+import { Tabs } from "@/components/Tabs/Tabs";
 import { ToastProvider, useToast } from "@/components/Toast/Toast";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 import styles from "./gallery.module.css";
@@ -34,7 +37,9 @@ export function Gallery() {
               <Link href="/dev/components/app-shell">the AppShell preview</Link> for the layout.
             </p>
           </div>
-          <ThemeSwitcher />
+          <div className={styles.fields}>
+            <ThemeSwitcher />
+          </div>
         </header>
 
         <Section title="Button" node="2022:212">
@@ -53,7 +58,7 @@ export function Gallery() {
         </Section>
 
         <Section title="Text field (Input)" node="2024:24">
-          <div className={styles.row}>
+          <div className={`${styles.row} ${styles.fields}`}>
             <Input label="Label" placeholder="Placeholder" helper="Helper text" />
             <Input label="Label" placeholder="Placeholder" helper="Helper text" autoFocus />
             <Input label="Label" defaultValue="Wrong value" error="Error message" />
@@ -62,7 +67,7 @@ export function Gallery() {
         </Section>
 
         <Section title="Select" node="none in Figma (gap)">
-          <div className={styles.row}>
+          <div className={`${styles.row} ${styles.fields}`}>
             <Select
               label="Class"
               placeholder="Choose a class"
@@ -133,6 +138,37 @@ export function Gallery() {
           <div className={styles.row}>
             <OfflineIndicator online lastSynced="14:02" />
             <OfflineIndicator online={false} detail="3 scans waiting" />
+          </div>
+        </Section>
+
+        <Section title="Tabs" node="2030:126 (pattern on A08, A04)">
+          <Tabs
+            label="Tabs example"
+            items={[
+              { href: "#tabs", label: "Users", active: true },
+              { href: "#tabs-permissions", label: "Permissions" },
+              { href: "#tabs-audit", label: "Audit log" },
+            ]}
+          />
+        </Section>
+
+        <Section title="Filter chips" node="pattern on A04.1 2040:74, A04.3 2040:683">
+          <FilterChips
+            label="Filter example"
+            items={[
+              { href: "#chips", label: "All roles", active: true },
+              { href: "#chips-director", label: "Director" },
+              { href: "#chips-accountant", label: "Accountant" },
+            ]}
+          />
+        </Section>
+
+        <Section title="Checkbox" node="2110:913">
+          <div className={styles.row}>
+            <Checkbox label="Ticked" defaultChecked />
+            <Checkbox label="Not ticked" />
+            <Checkbox label="Disabled, ticked" disabled defaultChecked />
+            <Checkbox label="Disabled" disabled />
           </div>
         </Section>
 

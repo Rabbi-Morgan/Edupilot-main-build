@@ -1,0 +1,52 @@
+// Every permission the app knows, in the order the Permissions matrix shows them
+// (Figma A04.2, node 2040:372). Server code checks these keys; the UI only hides links.
+//
+// The default ticks for each group live in SQL (drizzle/0003_s1_rls.sql, function
+// edupilot_seed_school) so new schools get them automatically when their row is created.
+// Later sprints enforce the keys they own (e.g. S9 enforces payments.confirm).
+
+export const PERMISSIONS = [
+  { key: "pupils.view", label: "View pupils" },
+  { key: "pupils.edit", label: "Edit pupils and families" },
+  { key: "attendance.take", label: "Take attendance" },
+  { key: "scores.enter", label: "Enter scores" },
+  { key: "results.approve", label: "Approve results" },
+  { key: "fees.view", label: "View fees and revenue", locked: true },
+  { key: "payments.confirm", label: "Confirm payments", locked: true },
+  { key: "users.view", label: "View users and groups" },
+  { key: "users.manage", label: "Manage users and roles" },
+  { key: "audit.view", label: "View audit log" },
+  { key: "data.export", label: "Export data" },
+] as const;
+
+export type Permission = (typeof PERMISSIONS)[number]["key"];
+
+// Figma: "Fee and revenue access is fixed. Administrator never sees fees or revenue.
+// Only Accountant and Director confirm payments. These rows cannot be changed."
+export const LOCKED_PERMISSION_GROUPS: Record<string, readonly string[]> = {
+  "fees.view": ["director", "accountant"],
+  "payments.confirm": ["director", "accountant"],
+};
+
+export function isLocked(permission: string): boolean {
+  return permission in LOCKED_PERMISSION_GROUPS;
+}
+
+export function isPermission(value: string): value is Permission {
+  return PERMISSIONS.some((p) => p.key === value);
+}
+
+// The standard groups every school starts with (plan S1). Order = display order.
+export const GROUP_KEYS = [
+  "administrator",
+  "director",
+  "management",
+  "administration",
+  "accountant",
+  "registrar",
+  "class_teacher",
+  "subject_teacher",
+  "gate_staff",
+  "parent",
+  "pupil",
+] as const;

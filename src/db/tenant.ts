@@ -6,9 +6,9 @@
 // Even if a query inside forgets `where school_id = ...`, Postgres still hides
 // other schools' rows. See drizzle/0001_tenant_rls.sql and docs/ARCHITECTURE.md.
 import { sql } from "drizzle-orm";
-import { getDb, type Db } from "./client";
+import { getDb, type Db, type Tx } from "./client";
 
-export type TenantTx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+export type TenantTx = Tx;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

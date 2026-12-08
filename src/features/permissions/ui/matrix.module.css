@@ -1,0 +1,95 @@
+/* Permissions matrix, Figma A04.2 (2040:372): same look as the shared Table, with the
+   capability names as row headers and one centred column per group. */
+
+.wrapper {
+  overflow-x: auto;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 14px/20px var(--font-ui);
+}
+
+.table th,
+.table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border-default);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.table thead th {
+  background: var(--color-bg-subtle);
+  font: 600 12px/16px var(--font-ui);
+  letter-spacing: 0.1px;
+  color: var(--color-text-secondary);
+}
+
+.table th[scope="row"],
+.table thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: left;
+}
+
+.table th[scope="row"] {
+  background: var(--color-bg-surface);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.capability {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lock {
+  display: inline-flex;
+  color: var(--color-text-muted);
+}
+
+.yes {
+  display: inline-flex;
+  color: var(--color-status-success-fg);
+}
+
+.no {
+  font: 400 13px/20px var(--font-ui);
+  color: var(--color-text-muted);
+}
+
+.mobile {
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mobileList {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+
+.mobileRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border-default);
+  font: 500 14px/20px var(--font-ui);
+}
+
+.mobileRow:last-child {
+  border-bottom: 0;
+}

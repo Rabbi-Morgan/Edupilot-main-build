@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // create-next-app defaults for Next 16 (see docs/DECISIONS.md).
-  cacheComponents: true,
-  partialPrefetching: true,
+  // cacheComponents is off: every signed-in page is personal (permissions, school), so
+  // there is nothing to prerender, and it would force a <Suspense> around every cookie read.
+  // See docs/DECISIONS.md.
   // Pin the project root: a stray package-lock.json in the user folder otherwise
   // makes Next guess the wrong root.
   turbopack: { root: __dirname },

@@ -62,3 +62,8 @@
   border-radius: var(--radius-sm);
   cursor: pointer;
 }
+
+.heading {
+  font: 600 16px/24px var(--font-heading);
+  color: var(--color-text-primary);
+}

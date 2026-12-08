@@ -1,0 +1,33 @@
+// /welcome — Figma A02.3 (2027:100): "Welcome back, <name>. Signed in as <group> · <school>".
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Icon } from "@/components/Icon/Icon";
+import { requireActor } from "@/features/auth/current-user";
+import { AuthLayout } from "@/features/auth/ui/AuthLayout";
+import styles from "@/features/auth/ui/auth-forms.module.css";
+
+export const metadata: Metadata = { title: "Welcome · Edupilot" };
+
+export default async function WelcomePage() {
+  const actor = await requireActor();
+  const firstName = actor.fullName.split(" ")[0];
+  const groups = actor.groups.map((g) => g.name).join(", ") || "no group yet";
+
+  return (
+    <AuthLayout>
+      <div className={styles.welcome}>
+        <span className={styles.tick}>
+          <Icon name="check" size={28} />
+        </span>
+        <h1 className={styles.welcomeTitle}>Welcome back, {firstName}</h1>
+        <p className={styles.lead}>
+          Signed in as {groups} · {actor.schoolName}
+        </p>
+        {/* There is no dashboard until S13; "/" sends each person to their first page. */}
+        <Link href="/" className={styles.buttonLink}>
+          Open dashboard
+        </Link>
+      </div>
+    </AuthLayout>
+  );
+}

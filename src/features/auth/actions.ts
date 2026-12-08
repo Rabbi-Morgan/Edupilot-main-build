@@ -1,0 +1,76 @@
+"use server";
+// Server actions behind the sign-in forms and the Sessions page. Thin wrappers: the
+// rules live in sign-in.ts and my-sessions.ts.
+import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { getDb } from "@/db/client";
+import {
+  clearPendingEmail,
+  clearSessionCookie,
+  readPendingEmail,
+  setPendingEmail,
+  setSessionCookie,
+} from "./cookies";
+import { requireActor } from "./current-user";
+import { revokeMyOtherSessions, revokeMySession } from "./my-sessions";
+import { isValidEmail, normaliseEmail, requestSignIn, signInWithCode } from "./sign-in";
+
+export type FormState = { error?: string };
+
+export async function requestSignInAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const email = normaliseEmail(String(form.get("email") ?? ""));
+  if (!isValidEmail(email)) return { error: "Enter your school email address." };
+
+  await requestSignIn(getDb(), email);
+  await setPendingEmail(email);
+  // Same page whether or not the email is on record, so nobody can test addresses.
+  redirect("/sign-in/check");
+}
+
+export async function resendCodeAction(): Promise<FormState> {
+  const email = await readPendingEmail();
+  if (!email) redirect("/sign-in");
+  await requestSignIn(getDb(), email);
+  return {};
+}
+
+export async function verifyCodeAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const email = await readPendingEmail();
+  if (!email) redirect("/sign-in");
+  const code = String(form.get("code") ?? "").replace(/\D/g, "");
+  if (code.length !== 6) return { error: "Enter the 6-digit code from the email." };
+
+  const userAgent = (await headers()).get("user-agent");
+  const result = await signInWithCode(getDb(), email, code, userAgent);
+  if (!result.ok) {
+    return {
+      error:
+        result.reason === "blocked"
+          ? "Too many wrong codes. Ask for a new sign-in email."
+          : "That code is wrong or has expired.",
+    };
+  }
+  await setSessionCookie(result.sessionToken);
+  await clearPendingEmail();
+  redirect("/welcome");
+}
+
+export async function signOutAction(): Promise<void> {
+  const actor = await requireActor();
+  await revokeMySession(actor, actor.sessionId);
+  await clearSessionCookie();
+  redirect("/sign-in");
+}
+
+export async function revokeSessionAction(form: FormData): Promise<void> {
+  const actor = await requireActor();
+  await revokeMySession(actor, String(form.get("sessionId") ?? ""));
+  revalidatePath("/account/sessions");
+}
+
+export async function revokeOtherSessionsAction(): Promise<void> {
+  const actor = await requireActor();
+  await revokeMyOtherSessions(actor);
+  revalidatePath("/account/sessions");
+}

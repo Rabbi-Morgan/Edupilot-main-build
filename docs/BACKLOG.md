@@ -3,10 +3,20 @@
 Useful ideas that are out of scope for the sprint where they came up. One line each.
 
 - Dark mode once Figma has a full dark variable set (DESIGN-GAPS #9).
-- Pagination, Tabs, Checkbox and Drawer components (DESIGN-GAPS #11), before S3/S7/S9 need them.
+- Pagination and Drawer components (DESIGN-GAPS #11), before S3/S7/S9 need them. (Tabs and Checkbox were built in S1.)
 - Load the school theme (`data-theme`) from school settings (S2).
 - Wire OfflineIndicator to real sync state (S6).
 - Platform Console (cross-school admin) has no sprint; needs a deliberate cross-school data path.
 - Staff and payroll (Figma A19) is "Later" in the plan.
 - Consider Dependabot / `npm audit` in CI.
 - Exclude `node_modules` and `.next` from OneDrive sync, or move the project out of OneDrive.
+- Support access (A04.1 sidebar item): let Edupilot staff help a school with its consent; needs a deliberate cross-school path.
+- **Conflict for S9:** Figma A04.2 says only Director and Accountant confirm payments; plan S9 says Administration, Management or IT confirm. Owner to decide before S9.
+- Sessions "Place" column (geo-IP lookup) — DESIGN-GAPS #21.
+- Turn on Resend (set `RESEND_API_KEY`, verify the sending domain) before any school goes live.
+- Audit log: "Export log" (CSV), paging past 100 entries, filter by person or record type.
+- School time zone setting (S2) so dates are not in the server's zone.
+- Custom groups per school (the data model allows them; no screen yet).
+- Dev database round trips to the Supabase pooler take 100–300 ms each, so pages take 2–4 s in dev; check latency again on the production host.
+
+- Match the phone frames for Audit log (2049:1553) and Sessions (2049:323); S1 shows the desktop table scrolling sideways.

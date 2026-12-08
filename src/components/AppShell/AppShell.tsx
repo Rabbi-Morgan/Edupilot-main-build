@@ -16,6 +16,10 @@
 // Mobile (below 768 px): sidebar hidden, mobile header + bottom nav (Figma A01 mobile
 // 2025:205, A02 mobile header 2049:253 and bottom nav 2049:262). The menu button opens the
 // sidebar as a drawer; Figma shows no menu button, so it is logged in docs/DESIGN-GAPS.md.
+//
+// Links without an `active` value are marked active from the current URL, so a shared
+// layout does not need to know which page it is showing.
+import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Avatar } from "../Avatar/Avatar";
 import { Icon } from "../Icon/Icon";
@@ -31,17 +35,53 @@ type AppShellProps = {
   user: { name: string; role: string };
   nav: SidebarLink[];
   bottomNav: BottomNavTab[];
-  // Page title and subtitle, shown in the mobile header.
-  title: string;
+  // Page title and subtitle, shown in the mobile header. Without a title, the label of
+  // the active nav link is used (a shared layout does not know which page it wraps).
+  title?: string;
   subtitle?: string;
   // Extra items for the right side of the top bar (e.g. <OfflineIndicator />).
   topBarExtras?: ReactNode;
   searchPlaceholder?: string;
+  // Server action for the sign-out button in the sidebar.
+  signOutAction?: () => Promise<void>;
   children: ReactNode;
 };
 
+// "/access/users/123" counts as inside "/access/users"; "/" only matches itself.
+function isCurrent(pathname: string, href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function markActive(links: SidebarLink[], pathname: string): SidebarLink[] {
+  return links.map((link) => {
+    const children = link.children?.map((child) => ({
+      ...child,
+      active: child.active ?? isCurrent(pathname, child.href),
+    }));
+    const childActive = children?.some((child) => child.active) ?? false;
+    return {
+      ...link,
+      children,
+      active: link.active ?? (childActive || isCurrent(pathname, link.href)),
+    };
+  });
+}
+
 export function AppShell(props: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const pathname = usePathname();
+  const nav = markActive(props.nav, pathname);
+  const bottomNav = props.bottomNav.map((tab) => ({
+    ...tab,
+    active: tab.active ?? isCurrent(pathname, tab.href),
+  }));
+  const activeLink = nav.find((link) => link.active);
+  const title =
+    props.title ??
+    activeLink?.children?.find((child) => child.active)?.label ??
+    activeLink?.label ??
+    props.schoolName;
 
   return (
     <div className={styles.shell}>
@@ -49,8 +89,9 @@ export function AppShell(props: AppShellProps) {
         <Sidebar
           schoolName={props.schoolName}
           user={props.user}
-          links={props.nav}
+          links={nav}
           onNavigate={() => setDrawerOpen(false)}
+          signOutAction={props.signOutAction}
         />
       </div>
       {drawerOpen && (
@@ -66,6 +107,7 @@ export function AppShell(props: AppShellProps) {
         <div className={styles.desktopOnly}>
           <TopBar
             searchPlaceholder={props.searchPlaceholder}
+            heading={props.schoolName}
             extras={props.topBarExtras}
             user={props.user}
           />
@@ -82,7 +124,7 @@ export function AppShell(props: AppShellProps) {
             <Icon name="sliders" size={22} />
           </button>
           <div className={styles.titles}>
-            <h1 className={styles.mobileTitle}>{props.title}</h1>
+            <h1 className={styles.mobileTitle}>{title}</h1>
             {props.subtitle && <p className={styles.mobileSubtitle}>{props.subtitle}</p>}
           </div>
           <button type="button" className={styles.iconButton} aria-label="Notifications">
@@ -94,7 +136,7 @@ export function AppShell(props: AppShellProps) {
         <main className={styles.content}>{props.children}</main>
 
         <div className={styles.mobileOnly}>
-          <BottomNav tabs={props.bottomNav} />
+          <BottomNav tabs={bottomNav} />
         </div>
       </div>
     </div>

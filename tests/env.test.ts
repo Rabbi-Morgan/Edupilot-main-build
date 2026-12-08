@@ -19,9 +19,19 @@ describe("environment validation", () => {
     );
   });
 
-  it("returns the values when everything is present", () => {
+  it("returns the values, with development defaults for the optional ones", () => {
     expect(readEnv({ DATABASE_URL: "postgres://u:p@localhost:5432/db" })).toEqual({
       DATABASE_URL: "postgres://u:p@localhost:5432/db",
+      APP_URL: "http://localhost:3000",
+      EMAIL_FROM: "Edupilot <no-reply@localhost>",
+      RESEND_API_KEY: undefined,
+      IS_PRODUCTION: false,
     });
+  });
+
+  it("in production, also requires the email settings so real emails can go out", () => {
+    expect(() =>
+      readEnv({ NODE_ENV: "production", DATABASE_URL: "postgres://u:p@h:5432/db" }),
+    ).toThrow("Missing environment variables: APP_URL, EMAIL_FROM, RESEND_API_KEY");
   });
 });

@@ -14,7 +14,8 @@
     "check": "npm run lint && npm run typecheck && npm run test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "admin:create": "node scripts/create-admin.mjs"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

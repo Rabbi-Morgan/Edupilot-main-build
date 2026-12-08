@@ -17,3 +17,16 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 10 | No **Avatar** photo variant or sizes other than 40 px | S0 | Initials only; size prop | Photo avatar and size scale |
 | 11 | **Pagination**, **Tabs**, **Checkbox**, **Drawer** appear on screens (2042:332, 2030:126, 2110:913, 2030:242) but not on the Components page | S0 | Not built (no S0 need) | Add them to the Components page before the sprints that need them (S3, S7, S9) |
 | 12 | Focus ring colour is Indigo only in Figma | S0 | Derived from `--brand-primary` at 35% so Teal and Rose get a matching ring | Confirm, or add per-theme focus variables |
+| 13 | Tabs and Checkbox were still not on the Components page in S1 | S1 | `Tabs` from the A08/A04 tab pattern (2030:126), `Checkbox` from 2110:913, `FilterChips` from the A04 chip rows; shown at `/dev/components` | Add Tabs, Checkbox and Filter chip to the Components page |
+| 14 | **Permissions matrix** shows 5 groups; the plan has 11 | S1 | All 11 groups as columns (table scrolls sideways; capability column stays put) | Matrix layout for 11+ groups |
+| 15 | No "View users and groups" row in the matrix | S1 | Added as its own row (`users.view`) so the Director can see everyone without managing | Confirm the row and its wording |
+| 16 | No **Groups** page (plan: "Director can see every person in every group") | S1 | `/access/groups`: one card per group listing its members; added as a "Groups" tab | Groups page |
+| 17 | No **Manage user** page (assign groups, turn account off/on) | S1 | `/access/users/[id]`: two cards, group checkboxes + Save, and a Turn account off/on button | Manage user screen |
+| 18 | No **Invite user** modal | S1 | Modal with Full name, School email and group checkboxes | Invite user modal |
+| 19 | No **no-access** screen | S1 | `/no-access` on the sign-in layout with a warning banner and "Go to my pages" | No-access / 403 screen |
+| 20 | No **sign-out** control anywhere | S1 | Sign-out icon button in the sidebar role card (logout icon) | Sign-out placement (sidebar, avatar menu?) |
+| 21 | Sessions table **"Place"** column needs a location lookup we do not have | S1 | Column left out; Device, Signed in, Last used, Status shown | Confirm dropping "Place", or choose a location source |
+| 22 | Sign-in footer in Figma names the school, but the school is unknown before sign-in | S1 | "Powered by Edupilot" | Generic sign-in footer, or per-school sign-in URLs |
+| 23 | Audit log **"Export log"** button | S1 | Not built (exports are later work) | — (design exists; build later) |
+| 24 | Top bar **term chip** (A04.1) | S1 | Not shown; terms arrive in S2 | — (design exists; build in S2) |
+

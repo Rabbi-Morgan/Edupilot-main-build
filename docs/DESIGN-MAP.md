@@ -32,8 +32,8 @@ Each sprint updates this file with the node ids it actually used.
 | Table (inside A02.4) | 2046:413 | `src/components/Table` | S0 | |
 | Confirm payment drawer (inside A08) | 2030:242 | `src/components/Modal` styling; full Drawer later | S0 / S9 | |
 | Pagination (inside A05) | 2042:332 | Pagination component | S3 (confirm with owner) | Not on Components page |
-| Tab "To confirm (5)" (inside A08) | 2030:126 | Tabs component | S9 (confirm with owner) | Not on Components page |
-| Checkboxes | 2110:913 | Checkbox component | S3 (confirm with owner) | Not on Components page |
+| Tab "To confirm (5)" (inside A08) | 2030:126 | `src/components/Tabs` | S1 | Not on Components page; built for A04 |
+| Checkboxes | 2110:913 | `src/components/Checkbox` | S1 | Not on Components page; built for the matrix and group pickers |
 
 ## Screens by page
 
@@ -65,14 +65,14 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A02 / 1 Request sign-in link · Desktop | 2027:2 | Screen, desktop layout | S1 |  |
-| A02 / 2 Enter code · Desktop | 2027:50 | Screen, desktop layout | S1 |  |
-| A02 / 3 Signed in · Desktop | 2027:100 | Screen, desktop layout | S1 |  |
-| A02 / 1 Request sign-in link · Mobile 375 | 2027:141 | Screen, mobile layout | S1 |  |
+| A02 / 1 Request sign-in link · Desktop | 2027:2 | Screen, desktop layout | S1 | Built: `/sign-in` |
+| A02 / 2 Enter code · Desktop | 2027:50 | Screen, desktop layout | S1 | Built: `/sign-in/check` |
+| A02 / 3 Signed in · Desktop | 2027:100 | Screen, desktop layout | S1 | Built: `/welcome` |
+| A02 / 1 Request sign-in link · Mobile 375 | 2027:141 | Screen, mobile layout | S1 | Built: `/sign-in` below 900 px |
 | A02.4 Gate device setup | 2046:121 | Screen, desktop layout | S6 (confirm with owner) | Gate phones are registered with the gate QR work |
-| A02.5 Session management | 2046:308 | Screen, desktop layout | S1 |  |
+| A02.5 Session management | 2046:308 | Screen, desktop layout | S1 | Built: `/account/sessions` |
 | A02.m3 Gate devices | 2049:252 | Screen, mobile layout | S6 (confirm with owner) | Gate phones are registered with the gate QR work |
-| A02.m4 Sessions | 2049:323 | Screen, mobile layout | S1 |  |
+| A02.m4 Sessions | 2049:323 | Screen, mobile layout | S1 | Partly: `/account/sessions` uses the desktop table (scrolls sideways); phone frame not yet matched |
 
 ### 05 — A03 School Setup (page 2037:74)
 
@@ -91,12 +91,12 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A04.1 Users | 2040:74 | Screen, desktop layout | S1 |  |
-| A04.2 Permissions matrix | 2040:372 | Screen, desktop layout | S1 |  |
-| A04.3 Audit log | 2040:683 | Screen, desktop layout | S1 |  |
-| A04.m1 Users | 2049:1331 | Screen, mobile layout | S1 |  |
-| A04.m2 Permissions | 2049:1437 | Screen, mobile layout | S1 |  |
-| A04.m3 Audit log | 2049:1553 | Screen, mobile layout | S1 |  |
+| A04.1 Users | 2040:74 | Screen, desktop layout | S1 | Built: `/access/users` |
+| A04.2 Permissions matrix | 2040:372 | Screen, desktop layout | S1 | Built: `/access/permissions` |
+| A04.3 Audit log | 2040:683 | Screen, desktop layout | S1 | Built: `/access/audit` |
+| A04.m1 Users | 2049:1331 | Screen, mobile layout | S1 | Built: `/access/users` cards below 768 px |
+| A04.m2 Permissions | 2049:1437 | Screen, mobile layout | S1 | Built: `/access/permissions` one group at a time |
+| A04.m3 Audit log | 2049:1553 | Screen, mobile layout | S1 | Partly: `/access/audit` uses the desktop table (scrolls sideways); phone frame not yet matched |
 
 ### 07 — A05 Pupils and Families (page 2037:76)
 

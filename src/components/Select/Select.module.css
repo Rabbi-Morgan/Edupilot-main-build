@@ -3,8 +3,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  /* Fills its container; Figma shows it at 280 px on the Components page. */
   width: 100%;
-  max-width: 280px;
 }
 
 .label {

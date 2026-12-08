@@ -1,12 +1,16 @@
 // Environment config. Every server module reads settings through getEnv(), never
 // process.env directly, so a missing value fails in one place with one clear message.
-// Kept hand-written (no zod) because there is only one variable today; see docs/DECISIONS.md.
+// Kept hand-written (no zod) because there are only a few variables; see docs/DECISIONS.md.
 
 export type Env = {
   DATABASE_URL: string;
+  // Public address of the app, used to build sign-in links in emails.
+  APP_URL: string;
+  // Email sending. Without RESEND_API_KEY, emails go to the dev inbox (/dev/mail).
+  EMAIL_FROM: string;
+  RESEND_API_KEY: string | undefined;
+  IS_PRODUCTION: boolean;
 };
-
-const REQUIRED = ["DATABASE_URL"] as const;
 
 export class EnvError extends Error {
   constructor(message: string) {
@@ -15,24 +19,42 @@ export class EnvError extends Error {
   }
 }
 
+function missingMessage(keys: string[]) {
+  return (
+    `Missing environment variable${keys.length > 1 ? "s" : ""}: ${keys.join(", ")}. ` +
+    "Copy .env.example to .env.local and fill in the value, then restart."
+  );
+}
+
 // Takes the source as a parameter so tests can pass a fake environment.
 export function readEnv(source: Record<string, string | undefined> = process.env): Env {
-  const missing = REQUIRED.filter((key) => !source[key]?.trim());
-  if (missing.length > 0) {
-    throw new EnvError(
-      `Missing environment variable${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}. ` +
-        "Copy .env.example to .env.local and fill in the value, then restart.",
-    );
-  }
+  const value = (key: string) => source[key]?.trim() || undefined;
+  const isProduction = source.NODE_ENV === "production";
 
-  const databaseUrl = source.DATABASE_URL!.trim();
+  // In production real emails must go out, so the email settings become required too.
+  const required = isProduction
+    ? ["DATABASE_URL", "APP_URL", "EMAIL_FROM", "RESEND_API_KEY"]
+    : ["DATABASE_URL"];
+  const missing = required.filter((key) => !value(key));
+  if (missing.length > 0) throw new EnvError(missingMessage(missing));
+
+  const databaseUrl = value("DATABASE_URL")!;
   if (!/^postgres(ql)?:\/\//.test(databaseUrl)) {
-    throw new EnvError(
-      "DATABASE_URL must start with postgres:// or postgresql://. Check .env.local.",
-    );
+    throw new EnvError("DATABASE_URL must start with postgres:// or postgresql://. Check .env.local.");
   }
 
-  return { DATABASE_URL: databaseUrl };
+  const appUrl = (value("APP_URL") ?? "http://localhost:3000").replace(/\/$/, "");
+  if (!/^https?:\/\//.test(appUrl)) {
+    throw new EnvError("APP_URL must start with http:// or https://. Check .env.local.");
+  }
+
+  return {
+    DATABASE_URL: databaseUrl,
+    APP_URL: appUrl,
+    EMAIL_FROM: value("EMAIL_FROM") ?? "Edupilot <no-reply@localhost>",
+    RESEND_API_KEY: value("RESEND_API_KEY"),
+    IS_PRODUCTION: isProduction,
+  };
 }
 
 let cached: Env | undefined;

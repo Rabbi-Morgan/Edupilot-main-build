@@ -3,8 +3,9 @@
 ## Folder map
 
 See the folder map in `CLAUDE.md`. The rule of thumb is: one feature per folder, small files.
-Future sprints add feature folders under `src/features/<feature>/` (data functions, server
-actions, feature components) and routes under `src/app/`.
+Each feature has a folder under `src/features/<feature>/`: `service.ts` (rules and queries,
+permission checks), `actions.ts` (server actions: thin wrappers), `ui/` (feature components).
+Routes live under `src/app/`; signed-in pages under `src/app/(app)/`.
 
 ## Request flow
 
@@ -48,11 +49,43 @@ Two layers. Either one alone would stop most leaks; together they make a leak ne
 Why `SET LOCAL` and `set_config(..., true)`: both end with the transaction. Connections are
 pooled, so a plain `SET` would leak one school's id to the next request on that connection.
 
-What is outside isolation: `getDb()` used directly (migrations, `/health`, test setup). Later,
-the Platform Console (no sprint yet) will need a deliberate cross-school path; design it then.
+What is outside isolation: `getDb()` used directly (migrations, `/health`, test setup, the
+`admin:create` command) and the **sign-in path** (S1, below). Later, the Platform Console (no
+sprint yet) will need a deliberate cross-school path; design it then.
 
 Proof: `tests/tenant-isolation.test.ts` (school A never sees school B, including when the
 filter is forgotten, when writing, updating and deleting).
+
+## Sign-in, sessions and permissions (S1)
+
+```
+/sign-in  → requestSignInAction → sign-in.ts: find every active account with that email
+            (CROSS-SCHOOL, owner connection) → store hashed link + code → sendEmail()
+email link → GET /auth/link  ┐
+6-digit code → verifyCodeAction ┘→ sign-in.ts: check hash, expiry, attempts → mark used,
+            user active, create session (sessions.ts), audit "auth.signed_in" → cookie
+every page → current-user.ts getActor(): cookie → findSession() (CROSS-SCHOOL lookup by
+            token hash) → loadActor(): the person's groups and the union of their
+            permissions, read with withSchool(<their school>)
+```
+
+- **Why cross-school there:** before sign-in nobody knows which school the person belongs
+  to. Only `src/features/auth/sign-in.ts` and `sessions.ts` do this; both are marked
+  "CROSS-SCHOOL ACCESS". From `loadActor()` onwards, every query uses `withSchool()` with the
+  school from the session, never from the request.
+- **The Actor:** `{ userId, schoolId, fullName, groups, permissions }`. `permissions` is the
+  union of all the person's groups.
+- **Two checks, both on the server:** pages call `requirePermission("users.view")` (redirects to
+  `/no-access`); service functions call `assertCan(actor, "users.manage")` (throws). Server
+  actions only call services, so a hand-made POST is refused like a hidden button.
+- **Permission keys** live in `src/features/permissions/catalogue.ts`. The groups each school
+  starts with, and their default permissions, live in the SQL function `edupilot_seed_school`
+  (`drizzle/0003_s1_rls.sql`), run by a trigger whenever a school is added.
+- **Audit:** `recordAudit(tx, {...})` inside the same transaction as the change, so a change
+  and its audit row are saved together or not at all. The app role cannot update or delete
+  audit rows.
+- **Email:** `src/features/email/send.ts`. Without `RESEND_API_KEY`, emails go to the terminal
+  and `/dev/mail` instead of being sent.
 
 ## Adding a tenant table (checklist)
 

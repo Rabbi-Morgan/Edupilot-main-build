@@ -1,0 +1,115 @@
+.page {
+  display: flex;
+  min-height: 100vh;
+  background: var(--color-bg-surface);
+}
+
+.brand {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 640px;
+  flex-shrink: 0;
+  padding: 64px 64px 56px;
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+}
+
+.circle {
+  position: absolute;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.1);
+}
+.c1 { width: 420px; height: 420px; left: 380px; top: -120px; }
+.c2 { width: 380px; height: 380px; left: -140px; top: 560px; }
+.c3 { width: 200px; height: 200px; left: 420px; top: 520px; }
+
+.logo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 22px/30px var(--font-heading);
+  letter-spacing: -0.44px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.tagline {
+  position: relative;
+  max-width: 480px;
+  font: 700 36px/44px var(--font-heading);
+  letter-spacing: -0.5px;
+}
+
+.points {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  list-style: none;
+}
+
+.points li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 400 16px/24px var(--font-ui);
+}
+
+.footer {
+  position: relative;
+  font: 400 12px/16px var(--font-ui);
+  letter-spacing: 0.1px;
+  opacity: 0.8;
+}
+
+.formArea {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 400px;
+}
+
+/* Phones (Figma 2027:141): brand panel becomes a short header with logo and tagline. */
+@media (max-width: 899px) {
+  .page {
+    flex-direction: column;
+  }
+
+  .brand {
+    width: 100%;
+    gap: 12px;
+    padding: 40px 24px 24px;
+  }
+
+  .spacer,
+  .points,
+  .footer,
+  .circle {
+    display: none;
+  }
+
+  .tagline {
+    font: 700 22px/30px var(--font-heading);
+    letter-spacing: -0.2px;
+  }
+
+  .formArea {
+    align-items: flex-start;
+    padding: 24px;
+  }
+}

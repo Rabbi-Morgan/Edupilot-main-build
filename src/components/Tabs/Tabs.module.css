@@ -1,0 +1,26 @@
+.tabs {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+}
+
+.tab {
+  padding-bottom: 12px;
+  border-bottom: 2px solid transparent;
+  font: 500 14px/20px var(--font-ui);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--motion-hover), border-color var(--motion-hover);
+}
+
+.tab:hover {
+  color: var(--color-text-primary);
+}
+
+.active,
+.active:hover {
+  border-bottom-color: var(--brand-primary);
+  color: var(--brand-text);
+  font-weight: 600;
+}

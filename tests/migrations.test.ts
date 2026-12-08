@@ -23,7 +23,17 @@ describe("migrations", () => {
     const tables = await testDb.sql<{ table_name: string }[]>`
       select table_name from information_schema.tables
       where table_schema = 'public' order by table_name`;
-    expect(tables.map((t) => t.table_name)).toEqual(["school_notes", "schools"]);
+    expect(tables.map((t) => t.table_name)).toEqual([
+      "audit_log",
+      "group_permissions",
+      "groups",
+      "school_notes",
+      "schools",
+      "sessions",
+      "sign_in_tokens",
+      "user_groups",
+      "users",
+    ]);
   });
 
   it("seed Wakefield International School", async () => {
@@ -34,7 +44,9 @@ describe("migrations", () => {
   it("turn on row-level security for tenant tables", async () => {
     const rows = await testDb.sql<{ relname: string; relrowsecurity: boolean }[]>`
       select relname, relrowsecurity from pg_class
-      where relname in ('schools', 'school_notes') order by relname`;
+      where relname in ('schools', 'school_notes', 'users', 'groups', 'user_groups',
+        'group_permissions', 'sessions', 'sign_in_tokens', 'audit_log') order by relname`;
+    expect(rows).toHaveLength(9);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 
