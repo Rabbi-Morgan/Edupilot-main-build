@@ -50,6 +50,20 @@
       "when": 1796741903319,
       "tag": "0006_s2_profile_insert_grant",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796746700993,
+      "tag": "0007_s3_people",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796746710463,
+      "tag": "0008_s3_rls",
+      "breakpoints": true
     }
   ]
 }

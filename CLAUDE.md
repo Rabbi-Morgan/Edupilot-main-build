@@ -57,7 +57,9 @@ src/
     (app)/                signed-in pages; layout.tsx checks sign-in and builds the menu
       access/             /access/users, /users/[id], /groups, /permissions, /audit
       account/sessions/   /account/sessions — your signed-in devices
-      setup/              /setup/profile, /terms, /classes, /grading, /notifications (School setup)
+      setup/              /setup/profile, /terms, /classes, /assignments, /grading, /notifications
+      pupils/             /pupils, /new, /[id], /[id]/edit, /[id]/photo, /guardians, /families, /import
+      staff/              /staff, /staff/new, /staff/[id]
     sign-in/, welcome/    sign-in screens (Figma A02); auth/link/ is the emailed-link handler
     no-access/            shown when a page needs a permission you do not have
     school/logo/          GET /school/logo — the signed-in school's logo
@@ -65,7 +67,8 @@ src/
     dev/components/       /dev/components — component preview (dev only)
     dev/mail/             /dev/mail — emails the app would have sent (dev only)
     layout.tsx, fonts.ts  root layout, font loading, theme attribute
-  components/<Name>/      one folder per base component (Name.tsx + Name.module.css)
+  components/<Name>/      one folder per base component (Name.tsx + Name.module.css);
+                          PageHeader (page title bar), Button/ButtonLink (link styled as a button)
   features/<feature>/     service.ts (rules + queries), actions.ts (server actions), ui/
     auth/                 sign-in, sessions, cookies, getActor/requireActor/requirePermission
     permissions/          permission catalogue, Actor + assertCan, matrix
@@ -74,7 +77,10 @@ src/
     email/                sendEmail() (dev inbox or Resend)
     setup/                school profile, theme, logo, sessions/terms, classes, subjects,
                           grading, notification switches (one file each)
-  lib/format.ts           date formatting (formatWhen, formatDay)
+    pupils/               pupils, School IDs, families + QR, guardians, CSV import
+    staff/                staff records, teacher assignments
+  lib/                    format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
+                          csv.ts (parseCsv, toCsv), input-error.ts (InputError: shown to the person)
   config/env.ts           environment validation (getEnv)
   db/
     schema/               Drizzle table definitions (one file per table)

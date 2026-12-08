@@ -21,6 +21,7 @@ const SETUP_LINK: SidebarLink = {
     { href: "/setup/profile", label: "School profile" },
     { href: "/setup/terms", label: "Terms and sessions" },
     { href: "/setup/classes", label: "Classes and subjects" },
+    { href: "/setup/assignments", label: "Teacher assignments" },
     { href: "/setup/grading", label: "Grading" },
     { href: "/setup/notifications", label: "Notifications" },
   ],
@@ -29,7 +30,37 @@ const SETUP_LINK: SidebarLink = {
 function sidebarFor(actor: Actor): SidebarLink[] {
   // Figma A04.1 sidebar: "Users and access" with its pages underneath.
   // Support access is not built yet (docs/BACKLOG.md).
-  const setup = can(actor, "school.manage") ? [SETUP_LINK] : [];
+  // Figma A05.1 sidebar: "Pupils and families" with Pupils, Guardians, Families and QR.
+  // Enrollments is not built in S3 (docs/BACKLOG.md).
+  const pupilLinks: SidebarLink[] = can(actor, "pupils.view")
+    ? [
+        {
+          href: "/pupils",
+          icon: "users",
+          label: "Pupils and families",
+          children: [
+            { href: "/pupils", label: "Pupils" },
+            { href: "/pupils/guardians", label: "Guardians" },
+            { href: "/pupils/families", label: "Families and QR" },
+          ],
+        },
+      ]
+    : [];
+  // Figma A19.1 sidebar: "Staff" with Staff list and Add staff.
+  const staffLinks: SidebarLink[] = can(actor, "staff.manage")
+    ? [
+        {
+          href: "/staff",
+          icon: "cap",
+          label: "Staff",
+          children: [
+            { href: "/staff", label: "Staff list" },
+            { href: "/staff/new", label: "Add staff" },
+          ],
+        },
+      ]
+    : [];
+  const setup = [...pupilLinks, ...staffLinks, ...(can(actor, "school.manage") ? [SETUP_LINK] : [])];
   if (can(actor, "users.view")) {
     return [
       ...setup,
@@ -57,14 +88,16 @@ function sidebarFor(actor: Actor): SidebarLink[] {
 
 function bottomNavFor(actor: Actor): BottomNavTab[] {
   const tabs: BottomNavTab[] = [];
+  if (can(actor, "pupils.view")) tabs.push({ href: "/pupils", icon: "users", label: "Pupils" });
   if (can(actor, "school.manage")) tabs.push({ href: "/setup", icon: "sliders", label: "Setup" });
   if (can(actor, "users.view")) {
-    tabs.push({ href: "/access/users", icon: "users", label: "Users" });
+    tabs.push({ href: "/access/users", icon: "shield", label: "Users" });
     tabs.push({ href: "/access/permissions", icon: "lock", label: "Permissions" });
   }
   if (can(actor, "audit.view")) tabs.push({ href: "/access/audit", icon: "shield", label: "Audit" });
   tabs.push({ href: "/account/sessions", icon: "clock", label: "Sessions" });
-  return tabs;
+  // A phone bottom bar holds five tabs at most (Figma 2049:262); the rest stay in the menu.
+  return tabs.slice(0, 5);
 }
 
 export default async function SignedInLayout({ children }: LayoutProps<"/">) {

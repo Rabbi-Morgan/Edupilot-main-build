@@ -1,0 +1,424 @@
+/* Shared by the pupils, families and staff pages. Figma A05, A19.1. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1200px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.search {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  width: 320px;
+  max-width: 100%;
+}
+
+.search > :first-child {
+  flex: 1;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.personName {
+  font: 600 14px/20px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+a.personName:hover,
+.person:hover .personName {
+  color: var(--brand-text);
+}
+
+.personMeta {
+  font: 400 13px/18px var(--font-ui);
+  color: var(--color-text-muted);
+}
+
+.mono {
+  font: 500 13px/20px var(--font-mono);
+  color: var(--color-text-primary);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+
+.cardTitle {
+  font: 600 18px/26px var(--font-heading);
+  color: var(--color-text-primary);
+}
+
+.cardText {
+  font: 400 14px/22px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.muted {
+  font: 400 13px/20px var(--font-ui);
+  color: var(--color-text-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pagerButtons {
+  display: flex;
+  gap: 8px;
+}
+
+.disabledLink {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* Profile: details on the left, guardians and siblings on the right (A05.2). */
+.twoColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.profileHead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+/* Read-only values drawn like the Figma profile fields (A05.2). */
+.readField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.readLabel {
+  font: 500 14px/20px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+.readValue {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  font: 400 14px/22px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.listItem {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.error {
+  font: 500 14px/20px var(--font-ui);
+  color: var(--color-status-danger-fg);
+}
+
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 8px;
+  font: 500 14px/20px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+.checkGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+/* Add/edit pupil: photo card on the left (A05.4). */
+.formColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.photoBox {
+  display: grid;
+  place-items: center;
+  width: 156px;
+  height: 156px;
+  margin: 0 auto;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-muted);
+  font: 400 14px/20px var(--font-ui);
+  overflow: hidden;
+}
+
+.photoBox img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.center {
+  text-align: center;
+}
+
+/* Families and QR cards. */
+.familyGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+.familyCard {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  break-inside: avoid;
+}
+
+.qr {
+  width: 120px;
+  height: 120px;
+  color: var(--color-text-primary);
+}
+
+.qr svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Import steps (A05.3). */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  font: 600 14px/20px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+.stepCurrent {
+  border-color: var(--brand-primary);
+  background: var(--brand-subtle);
+  color: var(--brand-text);
+}
+
+.stepNumber {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--color-bg-subtle);
+  font: 600 12px/1 var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.stepCurrent .stepNumber {
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+}
+
+.stepDone .stepNumber {
+  background: var(--color-status-success-solid);
+  color: var(--brand-on-primary);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.statGood {
+  background: var(--color-status-success-bg);
+}
+
+.statBad {
+  background: var(--color-status-danger-bg);
+}
+
+.statNumber {
+  font: 700 24px/32px var(--font-heading);
+  color: var(--color-text-primary);
+}
+
+.dropZone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+  text-align: center;
+}
+
+.desktopOnly {
+  display: block;
+}
+
+.mobileOnly {
+  display: none;
+}
+
+.cardList {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.itemCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+
+.itemTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 1023px) {
+  .twoColumns,
+  .formColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .fieldGrid,
+  .steps,
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .desktopOnly {
+    display: none;
+  }
+
+  .mobileOnly {
+    display: flex;
+  }
+
+  .search {
+    width: 100%;
+  }
+}
+
+/* Printing the Families and QR page gives a sheet of family cards. */
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+}

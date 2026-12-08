@@ -31,7 +31,7 @@ Each sprint updates this file with the node ids it actually used.
 | Bottom nav (inside A02.m3) | 2049:262 | `src/components/AppShell/BottomNav` | S0 | |
 | Table (inside A02.4) | 2046:413 | `src/components/Table` | S0 | |
 | Confirm payment drawer (inside A08) | 2030:242 | `src/components/Modal` styling; full Drawer later | S0 / S9 | |
-| Pagination (inside A05) | 2042:332 | Pagination component | S3 (confirm with owner) | Not on Components page |
+| Pagination (inside A05) | 2042:332 | Pagination component | S3 | Built as Previous / Next in the pupil list (gap #43) |
 | Tab "To confirm (5)" (inside A08) | 2030:126 | `src/components/Tabs` | S1 | Not on Components page; built for A04 |
 | Checkboxes | 2110:913 | `src/components/Checkbox` | S1 | Not on Components page; built for the matrix and group pickers |
 
@@ -81,11 +81,11 @@ Each sprint updates this file with the node ids it actually used.
 | A03.1 School profile | 2039:74 | Screen, desktop layout | S2 | Built: `/setup/profile` (plus Bank account card, gap #26) |
 | A03.2 Terms and sessions | 2039:266 | Screen, desktop layout | S2 | Built: `/setup/terms` (no pupil counts until S3) |
 | A03.3 Classes and subjects | 2039:481 | Screen, desktop layout | S2 | Built: `/setup/classes` (no Pupils / Class teacher columns until S3) |
-| A03.4 Teacher assignments | 2039:748 | Screen, desktop layout | S3 | Moved to S3: needs staff and pupils |
+| A03.4 Teacher assignments | 2039:748 | Screen, desktop layout | S3 | Built: `/setup/assignments` (form: gap #42) |
 | A03.m1 School profile | 2049:712 | Screen, mobile layout | S2 | Built: same page, logo card first on phones |
 | A03.m2 Terms | 2049:797 | Screen, mobile layout | S2 | Built: term cards on phones |
 | A03.m3 Classes | 2049:883 | Screen, mobile layout | S2 | Built: class cards on phones |
-| A03.m4 Teachers | 2049:962 | Screen, mobile layout | S3 | Moved to S3 with A03.4 |
+| A03.m4 Teachers | 2049:962 | Screen, mobile layout | S3 | Built with A03.4 (table scrolls sideways) |
 
 ### 06 — A04 Users, Permissions and Audit (page 2037:75)
 
@@ -102,22 +102,22 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A05.1 Pupil directory | 2042:74 | Screen, desktop layout | S3 |  |
-| A05.2 Pupil profile | 2042:339 | Screen, desktop layout | S3 |  |
-| A05.3 Import pupils | 2042:524 | Screen, desktop layout | S3 |  |
-| A05.m1 Pupil directory | 2049:1870 | Screen, mobile layout | S3 |  |
-| A05.m2 Pupil profile | 2049:1987 | Screen, mobile layout | S3 |  |
-| A05.m3 Import pupils | 2049:2067 | Screen, mobile layout | S3 |  |
-| A05.4 Add pupil with photo | 2136:476 | Screen, desktop layout | S3 |  |
-| A05.5 Edit pupil with photo | 2136:721 | Screen, desktop layout | S3 |  |
-| A05.m4 Add pupil with photo | 2136:971 | Screen, mobile layout | S3 |  |
-| A05.m5 Edit pupil with photo | 2136:1103 | Screen, mobile layout | S3 |  |
-| A05.6 ID option A front: Classic | 2137:770 | Screen, desktop layout | S3 |  |
-| A05.6 ID option A back: Classic | 2137:793 | Screen, desktop layout | S3 |  |
-| A05.6 ID option B front: Bold | 2137:804 | Screen, desktop layout | S3 |  |
-| A05.6 ID option B back: Bold | 2137:827 | Screen, desktop layout | S3 |  |
-| A05.6 ID option C front: Landscape | 2137:836 | Screen, desktop layout | S3 |  |
-| A05.6 ID option C back: Landscape | 2137:862 | Screen, desktop layout | S3 |  |
+| A05.1 Pupil directory | 2042:74 | Screen, desktop layout | S3 | Built: `/pupils` (Enrollments: BACKLOG) |
+| A05.2 Pupil profile | 2042:339 | Screen, desktop layout | S3 | Built: `/pupils/[id]` (tabs: gap #38) |
+| A05.3 Import pupils | 2042:524 | Screen, desktop layout | S3 | Built: `/pupils/import`, CSV only (gap #36) |
+| A05.m1 Pupil directory | 2049:1870 | Screen, mobile layout | S3 | Built: cards on phones |
+| A05.m2 Pupil profile | 2049:1987 | Screen, mobile layout | S3 | Built: cards stack on phones |
+| A05.m3 Import pupils | 2049:2067 | Screen, mobile layout | S3 | Built |
+| A05.4 Add pupil with photo | 2136:476 | Screen, desktop layout | S3 | Built: `/pupils/new` |
+| A05.5 Edit pupil with photo | 2136:721 | Screen, desktop layout | S3 | Built: `/pupils/[id]/edit` |
+| A05.m4 Add pupil with photo | 2136:971 | Screen, mobile layout | S3 | Built |
+| A05.m5 Edit pupil with photo | 2136:1103 | Screen, mobile layout | S3 | Built |
+| A05.6 ID option A front: Classic | 2137:770 | Screen, desktop layout | S3 | Not built (BACKLOG) |
+| A05.6 ID option A back: Classic | 2137:793 | Screen, desktop layout | S3 | Not built (BACKLOG) |
+| A05.6 ID option B front: Bold | 2137:804 | Screen, desktop layout | S3 | Not built (BACKLOG) |
+| A05.6 ID option B back: Bold | 2137:827 | Screen, desktop layout | S3 | Not built (BACKLOG) |
+| A05.6 ID option C front: Landscape | 2137:836 | Screen, desktop layout | S3 | Not built (BACKLOG) |
+| A05.6 ID option C back: Landscape | 2137:862 | Screen, desktop layout | S3 | Not built (BACKLOG) |
 | A05.6 Pupil ID cards | 2137:1017 | Screen, desktop layout | S3 |  |
 | A05.m6 Pupil ID cards | 2137:1508 | Screen, mobile layout | S3 |  |
 
@@ -390,8 +390,8 @@ No frames on this page.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A19.1 Staff directory | 2138:274 | Screen, desktop layout | Later | Staff and payroll is outside S0–S17 |
-| A19.2 Add staff | 2138:857 | Screen, desktop layout | Later | Staff and payroll is outside S0–S17 |
+| A19.1 Staff directory | 2138:274 | Screen, desktop layout | S3 (partial) | Built: `/staff` (no Export, no pay) |
+| A19.2 Add staff | 2138:857 | Screen, desktop layout | S3 (partial) | Built without pay fields (gap #41) |
 | A19.3 Staff profile | 2138:1183 | Screen, desktop layout | Later | Staff and payroll is outside S0–S17 |
 | A19.4 Pay structure | 2139:634 | Screen, desktop layout | Later | Staff and payroll is outside S0–S17 |
 | A19.5 Payroll runs | 2139:1106 | Screen, desktop layout | Later | Staff and payroll is outside S0–S17 |

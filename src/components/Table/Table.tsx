@@ -12,28 +12,30 @@
 // Figma: no Table component on the Components page; built from the table pattern on
 // A02 "Gate devices" (2046:413): subtle header row, 12/16 px cell padding, row dividers.
 // On narrow screens the table scrolls sideways rather than squashing columns.
+// A column whose key is not a field of the row (e.g. "actions") is fine: give it a
+// renderer in `render`, otherwise it prints empty.
 import type { ReactNode } from "react";
 import styles from "./Table.module.css";
 
-export type TableColumn<Row> = {
-  key: keyof Row & string;
+export type TableColumn<Row, Extra extends string = never> = {
+  key: (keyof Row & string) | Extra;
   header: string;
   // Fixed width in px. Leave out for the column that should take the spare space.
   width?: number;
   align?: "left" | "right";
 };
 
-type TableProps<Row> = {
+type TableProps<Row, Extra extends string> = {
   caption: string;
-  columns: TableColumn<Row>[];
+  columns: TableColumn<Row, Extra>[];
   rows: Row[];
   rowKey: (row: Row) => string;
   // Custom cell content per column key; other columns print the value as text.
-  render?: Partial<Record<keyof Row & string, (row: Row) => ReactNode>>;
+  render?: Partial<Record<(keyof Row & string) | Extra, (row: Row) => ReactNode>>;
   empty?: ReactNode;
 };
 
-export function Table<Row>({ caption, columns, rows, rowKey, render, empty }: TableProps<Row>) {
+export function Table<Row, Extra extends string = never>({ caption, columns, rows, rowKey, render, empty }: TableProps<Row, Extra>) {
   return (
     <div className={styles.wrapper}>
       <table className={styles.table}>
@@ -67,7 +69,7 @@ export function Table<Row>({ caption, columns, rows, rowKey, render, empty }: Ta
                   const custom = render?.[column.key];
                   return (
                     <td key={column.key} style={{ textAlign: column.align }}>
-                      {custom ? custom(row) : String(row[column.key] ?? "")}
+                      {custom ? custom(row) : String((row as Record<string, unknown>)[column.key] ?? "")}
                     </td>
                   );
                 })}

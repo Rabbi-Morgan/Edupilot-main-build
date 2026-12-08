@@ -1,11 +1,12 @@
 // /setup/classes — Figma A03.3 Classes and subjects (desktop 2039:481, mobile 2049:883).
-// Classes with their arms (Primary 5 → 5A, 5B), and subjects per level. The Pupils and
-// Class teacher columns arrive with pupils and teachers in S3 (docs/DESIGN-GAPS.md).
+// Classes with their arms (Primary 5 → 5A, 5B), pupils enrolled and class teachers
+// (both added in S3), and subjects per level.
 import type { Metadata } from "next";
 import { StatusChip } from "@/components/StatusChip/StatusChip";
 import { Table } from "@/components/Table/Table";
 import { requirePermission } from "@/features/auth/current-user";
 import { listClasses, listSubjects, type ClassRow } from "@/features/setup/classes";
+import { pupilCountsByArm } from "@/features/pupils/pupils";
 import { lastChange } from "@/features/setup/last-change";
 import { levelLabel } from "@/features/setup/levels";
 import { ClassForm } from "@/features/setup/ui/ClassForm";
@@ -13,6 +14,7 @@ import { LastChange } from "@/features/setup/ui/LastChange";
 import { SetupHeader } from "@/features/setup/ui/SetupHeader";
 import { Subjects } from "@/features/setup/ui/Subjects";
 import styles from "@/features/setup/ui/setup.module.css";
+import { classTeacherNames } from "@/features/staff/assignments";
 
 export const metadata: Metadata = { title: "Classes and subjects · Edupilot" };
 
@@ -37,11 +39,17 @@ function Arms({ cls }: { cls: ClassRow }) {
 
 export default async function ClassesPage() {
   const actor = await requirePermission("school.manage");
-  const [classes, subjects, change] = await Promise.all([
+  const [classes, subjects, change, counts, teachers] = await Promise.all([
     listClasses(actor),
     listSubjects(actor),
     lastChange(actor, ["class", "subject"]),
+    pupilCountsByArm(actor.schoolId),
+    classTeacherNames(actor.schoolId),
   ]);
+  const pupilsIn = (c: ClassRow) => c.arms.reduce((n, a) => n + (counts.get(a.id) ?? 0), 0);
+  // "5A Mrs Bello · 5B Not set" — one class teacher per arm.
+  const teachersOf = (c: ClassRow) =>
+    c.arms.map((a) => `${c.arms.length > 1 ? `${armLabel(c, a.name)} ` : ""}${teachers.get(a.id) ?? "Not set"}`).join(" · ");
 
   return (
     <div className={styles.page}>
@@ -58,6 +66,8 @@ export default async function ClassesPage() {
               { key: "name", header: "Class" },
               { key: "level", header: "Level" },
               { key: "arms", header: "Arms" },
+              { key: "pupils", header: "Pupils", align: "right" },
+              { key: "teacher", header: "Class teacher" },
               { key: "id", header: "", align: "right" },
             ]}
             rows={classes}
@@ -65,6 +75,8 @@ export default async function ClassesPage() {
             render={{
               level: (c) => levelLabel(c.level),
               arms: (c) => <Arms cls={c} />,
+              pupils: (c) => pupilsIn(c),
+              teacher: (c) => teachersOf(c),
               id: (c) => <ClassForm existing={c} />,
             }}
             empty="No classes yet. Add the first one with “Add class”."
@@ -80,8 +92,9 @@ export default async function ClassesPage() {
                 <div>
                   <p className={styles.itemName}>{c.name}</p>
                   <p className={styles.muted}>
-                    {levelLabel(c.level)} · Arms {c.arms.map((a) => a.name).join(", ")}
+                    {levelLabel(c.level)} · Arms {c.arms.map((a) => a.name).join(", ")} · {pupilsIn(c)} pupils
                   </p>
+                  <p className={styles.muted}>Class teacher: {teachersOf(c)}</p>
                 </div>
                 <ClassForm existing={c} />
               </div>

@@ -25,19 +25,26 @@ describe("migrations", () => {
       where table_schema = 'public' order by table_name`;
     expect(tables.map((t) => t.table_name)).toEqual([
       "academic_sessions",
+      "arm_class_teachers",
       "audit_log",
       "class_arms",
       "classes",
+      "families",
       "grade_bands",
       "group_permissions",
       "groups",
+      "guardians",
       "notification_settings",
+      "pupil_subjects",
+      "pupils",
       "rubric_levels",
       "school_notes",
       "school_profiles",
       "schools",
       "sessions",
       "sign_in_tokens",
+      "staff",
+      "subject_teachers",
       "subjects",
       "terms",
       "user_groups",
@@ -56,8 +63,9 @@ describe("migrations", () => {
       where relname in ('schools', 'school_notes', 'users', 'groups', 'user_groups',
         'group_permissions', 'sessions', 'sign_in_tokens', 'audit_log',
         'school_profiles', 'academic_sessions', 'terms', 'classes', 'class_arms', 'subjects',
-        'grade_bands', 'rubric_levels', 'notification_settings') order by relname`;
-    expect(rows).toHaveLength(18);
+        'grade_bands', 'rubric_levels', 'notification_settings', 'families', 'guardians',
+        'pupils', 'pupil_subjects', 'staff', 'arm_class_teachers', 'subject_teachers') order by relname`;
+    expect(rows).toHaveLength(25);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 

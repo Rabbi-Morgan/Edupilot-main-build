@@ -178,6 +178,39 @@ A person may do something if **any** of their groups has the permission (the uni
 | enabled | boolean, not null, default true | |
 | updated_at | timestamptz | |
 
+### families, guardians (S3)
+
+| Table | Columns | Unique / notes |
+|---|---|---|
+| families | id, school_id, name ("Okafor family"), qr_token (random, base64url), created_at | qr_token unique. Family QR holds `FAMILY:<qr_token>` |
+| guardians | id, school_id, family_id (FK → families, cascade), full_name, relationship, phone (digits, 0803…), email, is_primary, created_at | index (school_id, phone). One primary per family (enforced in `families.ts`); a phone belongs to one family |
+
+### pupils, pupil_subjects (S3)
+
+| Column | Type | Notes |
+|---|---|---|
+| id, school_id | uuid | |
+| admission_number | text, not null | School ID, e.g. WIS/2026/0413; unique (school_id, admission_number) |
+| first_name, last_name | text | |
+| date_of_birth, admission_date | date | |
+| gender | text | female / male |
+| class_arm_id | uuid FK → class_arms (set null) | |
+| home_address | text | |
+| status | text, default 'active' | active / withdrawn. "New" is worked out (admitted since the open term began) |
+| family_id | uuid FK → families | |
+| photo, photo_updated_at | bytea (≤ 200 KB JPEG/PNG), timestamptz | |
+| created_at, updated_at | timestamptz | |
+
+`pupil_subjects`: school_id, pupil_id (cascade), subject_id (cascade); primary key (pupil_id, subject_id).
+
+### staff, arm_class_teachers, subject_teachers (S3)
+
+| Table | Columns | Unique / notes |
+|---|---|---|
+| staff | id, school_id, full_name, category (teaching / administration / gate_security / drivers_support), position, phone, email, status (active / on_leave / left), user_id (FK → users, set null), created_at, updated_at | user_id unique (one staff record per sign-in account) |
+| arm_class_teachers | class_arm_id (primary key, cascade), school_id, staff_id (cascade) | one class teacher per arm |
+| subject_teachers | id, school_id, staff_id, subject_id, class_arm_id (all cascade) | unique (subject_id, class_arm_id): one teacher per subject per arm |
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A
@@ -188,6 +221,9 @@ with `reset_permissions = true`. The defaults are listed in `docs/sprints/S1/dat
 S2 (`drizzle/0005_s2_rls.sql`) redefines the function: it also gives `school.manage` to
 Administrator and Director, creates the `school_profiles` row, and adds the default grade
 bands and rubric levels when a school has none (`docs/sprints/S2/data-and-api.md`).
+
+S3 (`drizzle/0008_s3_rls.sql`) redefines it again to give `staff.manage` to Administrator,
+Director and Administration.
 
 The app role may update `schools.name` only (column grant), and only its own row
 (`schools_update_current_school` policy).

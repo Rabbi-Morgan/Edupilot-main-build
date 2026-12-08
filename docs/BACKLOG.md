@@ -20,9 +20,14 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Dev database round trips to the Supabase pooler take 100–300 ms each, so pages take 2–4 s in dev; check latency again on the production host.
 
 - Match the phone frames for Audit log (2049:1553) and Sessions (2049:323); S1 shows the desktop table scrolling sideways.
-- Teacher assignments (A03.4, A03.m4) — S3, needs staff and pupils.
 - Delete a class or a session (refuse if pupils, scores or invoices hang off it).
 - Per-level grading schemes and early-years learning areas — S7 (start as copies of the school defaults).
 - School theme on the sign-in and welcome pages (needs the school before sign-in, e.g. per-school URLs).
 - "General settings" and "Integrations" setup pages (DESIGN-GAPS #30).
 - Logo resizing/cropping, and a custom brand colour beyond the three Figma themes.
+- Pupil ID cards (A05.6) and Enrollments view from A05.1.
+- Import history (A18.6) and Excel (.xlsx) import (S3 is CSV only).
+- Staff list export; staff pay fields (payroll).
+- Pupil house, transport route, medical notes.
+- Regenerate a family QR (lost card); guardian sign-in / parent portal link to the family.
+- Fix bad import rows in place (Figma "Fix" button) instead of via the error CSV.

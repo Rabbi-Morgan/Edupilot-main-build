@@ -105,6 +105,20 @@ pages do not know the school); the signed-in layout reads the school's theme fro
 `school_profiles` and puts `data-theme` on the AppShell, so every page inside follows it (S2). Components live in
 `src/components/<Name>/` with a CSS Module each and only use variables.
 
+## Files and uploads (S2, S3)
+
+Logos and pupil photos are stored in Postgres (`bytea`) and served by route handlers that check
+the person and the school first (`/school/logo`, `/pupils/[id]/photo`). Pupil photos are
+cropped and shrunk in the browser (canvas) before upload, so the server only receives a small
+JPEG; it still checks the size and the file's first bytes. CSV imports are read on the server
+from the uploaded text (`src/lib/csv.ts`); nothing is saved until the person presses Import.
+
+## Errors a person should see
+
+Services throw `InputError` (`src/lib/input-error.ts`; S2's `SetupInputError` is the same idea)
+for a mistake the person can fix, and `ForbiddenError` from `assertCan`. Server actions turn
+those two into `{ error }` for the form; anything else is a bug and fails loudly.
+
 ## Database connection
 
 Dev uses Supabase through the **session pooler** (`aws-0-eu-central-1.pooler.supabase.com:5432`),

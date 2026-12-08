@@ -34,3 +34,12 @@ export async function recordAudit(db: DbOrTx, entry: AuditInput): Promise<void> 
     result: entry.result ?? "done",
   });
 }
+
+// recordAudit with the school and the person filled in from the signed-in actor.
+export function auditAs(
+  db: DbOrTx,
+  actor: { schoolId: string; userId: string; fullName: string },
+  entry: Omit<AuditInput, "schoolId" | "actorUserId" | "actorName">,
+): Promise<void> {
+  return recordAudit(db, { schoolId: actor.schoolId, actorUserId: actor.userId, actorName: actor.fullName, ...entry });
+}

@@ -82,3 +82,13 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | Notification switches: no row means on; types are defined in code | A type added later starts on everywhere; sign-in emails are never switchable. |
 | Theme is set with `data-theme` on the AppShell (not `<html>`); `--shadow-focus` is re-declared under `[data-theme]` | The root layout does not know the school; tokens are scoped by attribute so a nested element works. |
 | "Manage school setup" (`school.manage`) guards every setup page and change (owner's choice: Administrator + Director) | Editable in the matrix like every other row. |
+| `qrcode` library for family and pupil QR codes (SVG) | QR encoding is error-correction maths we should not hand-write; small, no dependencies at runtime in the browser. |
+| CSV import only, own small parser (`src/lib/csv.ts`) (owner's choice) | No spreadsheet library; Excel and Google Sheets both "Save as CSV". |
+| A family is keyed by the primary guardian's phone number (stored as digits, +234 → 0) | Phone is what Nigerian schools reliably have; siblings imported with the same phone share one family QR. |
+| School ID `<short name>/<year>/<4 digits>`, numbering from the school's highest, issued under a Postgres advisory lock (owner's choice) | Matches Figma (WIS/2022/0412) and existing IDs; the lock stops two saves getting one number. |
+| Pupil status stored as active / withdrawn; "New" is worked out (admitted since the open term began) | One source of truth; "New" changes by itself each term. |
+| Pupil photo resized in the browser (400×400 JPEG), stored in Postgres (max 200 KB) | Small uploads on school networks; no file storage service yet (as for the logo). |
+| One class teacher per arm; one teacher per subject per arm (database keys) | S7 needs exactly one person responsible for each subject's scores in each arm. |
+| "Manage staff records" (`staff.manage`) is its own permission | Staff records hold contact details that teachers should not edit; editable in the matrix. |
+| New pupils get every subject of their level; a level change resets them | Electives are ticked off on the profile; avoids pupils with no subjects. |
+| An arm with pupils, or a subject with a teacher, cannot be removed | Removing them would silently drop pupils' classes or teachers' assignments. |

@@ -10,3 +10,5 @@ export * from "./calendar";
 export * from "./classes";
 export * from "./grading";
 export * from "./notification-settings";
+export * from "./people";
+export * from "./staff";

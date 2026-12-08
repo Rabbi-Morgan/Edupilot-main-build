@@ -1,8 +1,8 @@
 // Classes with arms (Primary 5 → 5A, 5B) and subjects per level (Figma A03.3).
-// Pupils, class teachers and teacher-to-subject links arrive in S3.
-import { asc, eq, inArray } from "drizzle-orm";
+// An arm that still has pupils, or a subject that still has a teacher, cannot be removed.
+import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
-import { classArms, classes, subjects } from "@/db/schema";
+import { classArms, classes, pupils, subjects, subjectTeachers } from "@/db/schema";
 import { withSchool } from "@/db/tenant";
 import { assertCan, type Actor } from "@/features/permissions/actor";
 import { isLevel, LEVELS, levelLabel } from "./levels";
@@ -117,7 +117,19 @@ export async function updateClass(
       const added = clean.arms.filter((a) => !existing.has(a.toLowerCase()));
 
       await tx.update(classes).set({ name: clean.name, level: clean.level }).where(eq(classes.id, classId));
-      // From S3, removing an arm that still has pupils must be refused here.
+      // Pupils would silently lose their class. Withdrawn pupils do not count: their
+      // class is only history, and the database clears it.
+      if (removed.length) {
+        const [inUse] = await tx
+          .select({ armId: pupils.classArmId })
+          .from(pupils)
+          .where(and(inArray(pupils.classArmId, removed.map((a) => a.id)), ne(pupils.status, "withdrawn")))
+          .limit(1);
+        if (inUse) {
+          const arm = removed.find((a) => a.id === inUse.armId)!;
+          throw new SetupInputError(`Arm ${arm.name} still has pupils. Move them to another class first.`);
+        }
+      }
       if (removed.length) await tx.delete(classArms).where(inArray(classArms.id, removed.map((a) => a.id)));
       if (added.length) {
         await tx.insert(classArms).values(added.map((name) => ({ schoolId: actor.schoolId, classId, name })));
@@ -192,7 +204,13 @@ export async function removeSubject(actor: Actor, subjectId: string, db: Db = ge
     async (tx) => {
       const [subject] = await tx.select().from(subjects).where(eq(subjects.id, subjectId));
       if (!subject) throw new SetupInputError("That subject no longer exists.");
-      // From S3/S7, removing a subject that has teachers or scores must be refused here.
+      // Teachers would silently lose the assignment. From S7, scores must also block this.
+      const [taught] = await tx
+        .select({ id: subjectTeachers.id })
+        .from(subjectTeachers)
+        .where(eq(subjectTeachers.subjectId, subjectId))
+        .limit(1);
+      if (taught) throw new SetupInputError(`${subject.name} has a teacher. Remove the teacher assignment first.`);
       await tx.delete(subjects).where(eq(subjects.id, subjectId));
       await auditSetup(tx, actor, {
         action: "subject.removed",

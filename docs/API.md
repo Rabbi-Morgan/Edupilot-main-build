@@ -32,6 +32,15 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /setup/classes | S2 | `school.manage` | Classes with arms, subjects per level. Figma A03.3 |
 | /setup/grading | S2 | `school.manage` | Default grade bands and rubric levels |
 | /setup/notifications | S2 | `school.manage` | On/off per notification type |
+| /setup/assignments | S3 | `school.manage` | Class teacher per arm, teacher per subject per arm. Figma A03.4 |
+| /pupils | S3 | `pupils.view` | Pupil list: search, level / new filters, 50 a page. Figma A05.1 |
+| /pupils/new | S3 | `pupils.edit` | Add pupil with first guardian and photo. Figma A05.4 |
+| /pupils/[id] | S3 | `pupils.view` | Pupil profile, guardians, siblings, subjects, QR codes. Figma A05.2 |
+| /pupils/[id]/edit | S3 | `pupils.edit` | Edit pupil and photo. Figma A05.5 |
+| /pupils/guardians | S3 | `pupils.view` | Every guardian |
+| /pupils/families | S3 | `pupils.view` | Family cards with their QR codes |
+| /pupils/import | S3 | `pupils.edit` | CSV import: check, then import. Figma A05.3 |
+| /staff, /staff/new, /staff/[id] | S3 | `staff.manage` | Staff list, add, edit. Figma A19.1 / A19.2 (no pay) |
 
 ## Server actions
 
@@ -61,12 +70,26 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | saveGradeBandsAction | src/features/setup/actions.ts | S2 | `school.manage` | `grading.bands_saved` | Replace the grade bands |
 | saveRubricAction | src/features/setup/actions.ts | S2 | `school.manage` | `grading.rubric_saved` | Replace the rubric levels |
 | setNotificationAction | src/features/setup/actions.ts | S2 | `school.manage` | `notification.switched` | Turn one notification type on or off |
+| createPupilAction | src/features/pupils/actions.ts | S3 | `pupils.edit` | `pupil.created` | Add a pupil (issues the School ID, finds or makes the family) |
+| updatePupilAction | src/features/pupils/actions.ts | S3 | `pupils.edit` | `pupil.updated` (changed fields), `pupil.photo_changed` / `pupil.photo_removed` | Edit a pupil and their photo |
+| setPupilStatusAction | src/features/pupils/actions.ts | S3 | `pupils.edit` | `pupil.withdrawn` / `pupil.reinstated` | Withdraw or reinstate |
+| savePupilSubjectsAction | src/features/pupils/actions.ts | S3 | `pupils.edit` | `pupil.subjects_changed` | Subjects the pupil takes (own level only) |
+| saveGuardianAction | src/features/pupils/actions.ts | S3 | `pupils.edit` | `guardian.added` / `guardian.updated` | Add or edit a guardian |
+| removeGuardianAction | src/features/pupils/actions.ts | S3 | `pupils.edit` | `guardian.removed` | Remove a guardian (never the last) |
+| checkImportAction | src/features/pupils/actions.ts | S3 | `pupils.edit` | — (nothing saved) | Check a CSV: ready, problems, duplicates |
+| runImportAction | src/features/pupils/actions.ts | S3 | `pupils.edit` | `pupils.imported` (counts) | Import the ready rows |
+| saveStaffAction | src/features/staff/actions.ts | S3 | `staff.manage` | `staff.created` / `staff.updated` | Add or edit a staff record |
+| saveClassTeacherAction | src/features/staff/actions.ts | S3 | `school.manage` | `assignment.class_teacher` | Set the arms a teacher is class teacher of |
+| assignSubjectAction | src/features/staff/actions.ts | S3 | `school.manage` | `assignment.subject` | Teacher teaches a subject in chosen arms |
+| removeAssignmentAction | src/features/staff/actions.ts | S3 | `school.manage` | `assignment.subject_removed` | Remove one subject assignment |
 
 ## Route handlers (HTTP endpoints)
 
 | Method | Path | Added in | Permission | Purpose |
 |---|---|---|---|---|
 | GET | /auth/link?token=… | S1 | none (the token is the proof) | Sign in from the emailed link, then go to /welcome; a used or expired link goes to /sign-in?expired=1 |
+| GET | /pupils/[id]/photo | S3 | `pupils.view` (own school only) | The pupil's photo; 404 if none |
+| GET | /pupils/import/template | S3 | `pupils.edit` | The import template CSV |
 | GET | /school/logo | S2 | signed in (own school only) | The school's logo; strict CSP and nosniff so an SVG cannot run scripts; 401 / 404 otherwise |
 
 ## Command line

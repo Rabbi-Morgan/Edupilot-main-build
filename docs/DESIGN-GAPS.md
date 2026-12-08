@@ -35,6 +35,18 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 28 | No **notification switches** page | S2 | `/setup/notifications` tab: one row per message type with the Figma checkbox, saved straight away | Notification settings screen (switch or checkbox?) |
 | 29 | No forms for **New session**, **Edit dates**, **Add/Edit class**, **Close term** confirm | S2 | Shared Modal + Text Field + Select | Session, term-dates and class forms |
 | 30 | A03.1 sidebar lists **General settings** and **Integrations** | S2 | Not built (no content defined); not in the menu | What these pages hold |
-| 31 | A03.2 "Pupils enrolled" and A03.3 **Pupils / Class teacher** columns | S2 | Left out until pupils and teachers exist (S3) | — (design exists; build in S3) |
+| 31 | A03.2 "Pupils enrolled" and A03.3 **Pupils / Class teacher** columns | S2 | Built in S3 on the Classes table (A03.2 "Pupils enrolled" still not shown) | — (closed in S3) |
 | 32 | A03.2 **"View"** on a previous session | S2 | Not built: a closed session's terms are shown as a date range | Previous session detail |
 | 33 | Logo has no place in the A01 sidebar or top bar | S2 | Logo shown on the School profile page only; used on documents from S7 | Where the school logo appears in the app |
+| 34 | No **"Manage staff records"** row in the A04.2 matrix | S3 | Added as its own row (`staff.manage`): Administrator, Director, Administration | Confirm the row and its wording |
+| 35 | No **Guardians** page or **Families and QR** page (sidebar links only) | S3 | Guardians: a table; Families: one card per family with its QR, guardians and children | Guardians list and Families screens |
+| 36 | A05.3 import says **.xlsx** and has a per-row **Fix** button | S3 | CSV only (owner's choice); bad rows go to a downloadable error CSV, fixed and uploaded again | Confirm wording; Fix-in-place flow |
+| 37 | No **Subjects** card or **Withdraw** button on the A05.2 profile | S3 | Subjects card with checkboxes; Withdraw / Reinstate button in the header | Subjects and status on the pupil profile |
+| 38 | A05.2 tabs **Family / Attendance / Results / Documents** and **Print profile** | S3 | Not built (their data arrives in later sprints); family shown on the profile | — (build with S5/S7) |
+| 39 | A05.2 shows **Transport route** and **House** | S3 | Left out (owner: later) | — |
+| 40 | No **guardian add/edit** form | S3 | Modal with name, relationship, phone, email, primary contact | Guardian form |
+| 41 | A19.2 Add staff has **pay** fields | S3 | Staff form without pay (owner's choice; payroll later) | — |
+| 42 | No **Assign teacher** form on A03.4 | S3 | Modal: teacher, class-teacher arms, subject with arm checkboxes, remove chips | Assign teacher form |
+| 43 | **Pagination** on A05.1 is not a component | S3 | Previous / Next with "Page 2 of 8" | Pagination component |
+| 44 | No **photo capture/crop** screen | S3 | Take photo / Choose file; cropped square in the browser | Photo picker |
+| 45 | A05.1 **"Enrollments"** and A05.6 **ID cards** | S3 | Not built (BACKLOG) | — |
