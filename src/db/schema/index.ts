@@ -5,3 +5,8 @@ export * from "./users";
 export * from "./groups";
 export * from "./auth";
 export * from "./audit-log";
+export * from "./school-profiles";
+export * from "./calendar";
+export * from "./classes";
+export * from "./grading";
+export * from "./notification-settings";

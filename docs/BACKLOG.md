@@ -15,8 +15,14 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Sessions "Place" column (geo-IP lookup) — DESIGN-GAPS #21.
 - Turn on Resend (set `RESEND_API_KEY`, verify the sending domain) before any school goes live.
 - Audit log: "Export log" (CSV), paging past 100 entries, filter by person or record type.
-- School time zone setting (S2) so dates are not in the server's zone.
+- School time zone setting so dates are not in the server's zone (not in S2 deliverables).
 - Custom groups per school (the data model allows them; no screen yet).
 - Dev database round trips to the Supabase pooler take 100–300 ms each, so pages take 2–4 s in dev; check latency again on the production host.
 
 - Match the phone frames for Audit log (2049:1553) and Sessions (2049:323); S1 shows the desktop table scrolling sideways.
+- Teacher assignments (A03.4, A03.m4) — S3, needs staff and pupils.
+- Delete a class or a session (refuse if pupils, scores or invoices hang off it).
+- Per-level grading schemes and early-years learning areas — S7 (start as copies of the school defaults).
+- School theme on the sign-in and welcome pages (needs the school before sign-in, e.g. per-school URLs).
+- "General settings" and "Integrations" setup pages (DESIGN-GAPS #30).
+- Logo resizing/cropping, and a custom brand colour beyond the three Figma themes.

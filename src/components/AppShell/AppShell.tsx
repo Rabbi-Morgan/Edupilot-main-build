@@ -42,6 +42,11 @@ type AppShellProps = {
   // Extra items for the right side of the top bar (e.g. <OfflineIndicator />).
   topBarExtras?: ReactNode;
   searchPlaceholder?: string;
+  // The school's colour theme (indigo, teal, rose). Sets data-theme on the shell, so every
+  // --brand-* variable inside follows the school's settings (src/styles/tokens.css).
+  theme?: string;
+  // Short context shown next to the school name in the top bar, e.g. "2026/27 · First term".
+  contextChip?: string;
   // Server action for the sign-out button in the sidebar.
   signOutAction?: () => Promise<void>;
   children: ReactNode;
@@ -84,7 +89,7 @@ export function AppShell(props: AppShellProps) {
     props.schoolName;
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-theme={props.theme}>
       <div className={`${styles.sidebar} ${drawerOpen ? styles.sidebarOpen : ""}`}>
         <Sidebar
           schoolName={props.schoolName}
@@ -108,6 +113,7 @@ export function AppShell(props: AppShellProps) {
           <TopBar
             searchPlaceholder={props.searchPlaceholder}
             heading={props.schoolName}
+            contextChip={props.contextChip}
             extras={props.topBarExtras}
             user={props.user}
           />

@@ -25,3 +25,11 @@ export function formatWhen(date: Date | null | undefined, now = new Date()): str
   if (t >= dayStart - 24 * 60 * 60 * 1000) return `Yesterday, ${time}`;
   return formatDateTime(date);
 }
+
+// "14 Sep 2026" from a calendar date stored as "2026-09-14". Read as UTC so the day never
+// shifts with the server's time zone.
+const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+export function formatDay(isoDate: string | null | undefined): string {
+  return isoDate ? day.format(new Date(`${isoDate}T00:00:00Z`)) : "—";
+}

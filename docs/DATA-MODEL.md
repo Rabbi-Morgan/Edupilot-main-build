@@ -16,6 +16,15 @@ Migrations are in `drizzle/`. Table definitions are in `src/db/schema/`.
 | sign_in_tokens | S1 | yes | `sign_in_tokens_current_school` | One-time sign-in links and codes (hashed) |
 | sessions | S1 | yes | `sessions_current_school` | Signed-in devices |
 | audit_log | S1 | yes | `audit_log_current_school` | Who did what, when, old and new value. Append-only |
+| school_profiles | S2 | yes | `school_profiles_current_school` | One row per school: contact details, theme, bank account, logo |
+| academic_sessions | S2 | yes | `academic_sessions_current_school` | School years, e.g. "2026/27" |
+| terms | S2 | yes | `terms_current_school` | Three per session; upcoming / open / closed; one open per school |
+| classes | S2 | yes | `classes_current_school` | "Primary 5", with a level |
+| class_arms | S2 | yes | `class_arms_current_school` | Arms of a class: A, B (5A, 5B) |
+| subjects | S2 | yes | `subjects_current_school` | Subjects offered per level |
+| grade_bands | S2 | yes | `grade_bands_current_school` | School default grade bands (0–100, no gaps or overlaps) |
+| rubric_levels | S2 | yes | `rubric_levels_current_school` | School default early-years rubric scale |
+| notification_settings | S2 | yes | `notification_settings_current_school` | On/off per notification type; no row = on |
 
 ### schools
 
@@ -113,12 +122,75 @@ A person may do something if **any** of their groups has the permission (the uni
 | result | text, not null | `done` or `blocked` (e.g. 5 wrong codes) |
 | created_at | timestamptz, not null | |
 
+### school_profiles (S2)
+
+| Column | Type | Notes |
+|---|---|---|
+| school_id | uuid, primary key | FK → schools.id, cascade. The school's name stays on `schools.name` |
+| short_name, motto, school_type, address, phone, email, website | text, not null, default '' | Figma A03.1 "School identity" |
+| theme | text, not null, default 'indigo' | indigo / teal / rose (`src/features/setup/themes.ts`) |
+| bank_name, bank_account_name, bank_account_number | text, not null, default '' | All three or none; number digits only |
+| logo | bytea | PNG, JPEG or SVG, max 2 MB; served by `GET /school/logo` |
+| logo_type | text | MIME type found from the bytes; null = no logo |
+| logo_updated_at, updated_at | timestamptz | |
+
+### academic_sessions (S2)
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid, primary key | |
+| school_id | uuid, not null | FK → schools.id, cascade |
+| name | text, not null | unique per school |
+| created_at | timestamptz, not null | |
+
+### terms (S2)
+
+| Column | Type | Notes |
+|---|---|---|
+| id | uuid, primary key | |
+| school_id | uuid, not null | FK → schools.id, cascade; index |
+| session_id | uuid, not null | FK → academic_sessions.id, cascade |
+| number | integer, not null | 1–3; unique per session |
+| opens_on, closes_on | date, not null | terms never overlap (checked in `terms.ts`) |
+| status | text, not null, default 'upcoming' | upcoming / open / closed; unique partial index `terms_one_open_per_school` where status = 'open' |
+| closed_at, created_at | timestamptz | |
+
+### classes, class_arms, subjects (S2)
+
+| Table | Columns | Unique |
+|---|---|---|
+| classes | id, school_id, name, level (early_years / primary / junior_secondary / senior_secondary) | (school_id, name) |
+| class_arms | id, school_id, class_id (FK → classes, cascade), name | (class_id, name) |
+| subjects | id, school_id, name, level | (school_id, level, name) |
+
+### grade_bands, rubric_levels (S2)
+
+| Table | Columns | Unique |
+|---|---|---|
+| grade_bands | id, school_id, grade, min_score, max_score (integers 0–100), remark | (school_id, grade) |
+| rubric_levels | id, school_id, position (1 = lowest), label, meaning | (school_id, position) |
+
+### notification_settings (S2)
+
+| Column | Type | Notes |
+|---|---|---|
+| school_id, type | primary key | type from `src/features/setup/notification-types.ts` |
+| enabled | boolean, not null, default true | |
+| updated_at | timestamptz | |
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A
 trigger on `schools` runs it for every new school, so each school starts with the 11 standard
 groups and the default permissions. "Reset to default" on the Permissions page runs it again
 with `reset_permissions = true`. The defaults are listed in `docs/sprints/S1/data-and-api.md`.
+
+S2 (`drizzle/0005_s2_rls.sql`) redefines the function: it also gives `school.manage` to
+Administrator and Director, creates the `school_profiles` row, and adds the default grade
+bands and rubric levels when a school has none (`docs/sprints/S2/data-and-api.md`).
+
+The app role may update `schools.name` only (column grant), and only its own row
+(`schools_update_current_school` policy).
 
 ## Database roles
 

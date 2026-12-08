@@ -3,8 +3,8 @@
   (Foundations page 2020:2, read with get_variable_defs). Names follow the Figma variable names.
   To change a colour, edit it here; components only ever use these variables.
 
-  School theme: the --brand-* variables. Indigo is the default. A school picks a theme by
-  setting data-theme="teal" or data-theme="rose" on <html> (S2 will read it from school settings).
+  School theme: the --brand-* variables. Indigo is the default. The signed-in layout puts
+  data-theme="teal" or "rose" on the AppShell from the school's profile (School setup).
 */
 
 :root {
@@ -89,6 +89,16 @@
   --topbar-height: 72px;
 }
 
+/* Indigo is spelled out again so an element inside a teal or rose school can still show
+   indigo (e.g. the Indigo swatch on the School profile page). */
+[data-theme="indigo"] {
+  --brand-primary: #4f46e5;
+  --brand-primary-hover: #4338ca;
+  --brand-subtle: #eef2ff;
+  --brand-subtle-border: #c7d2fe;
+  --brand-text: #4338ca;
+}
+
 [data-theme="teal"] {
   --brand-primary: #0d9488;
   --brand-primary-hover: #0f766e;
@@ -103,6 +113,12 @@
   --brand-subtle: #fff1f2;
   --brand-subtle-border: #fecdd3;
   --brand-text: #be123c;
+}
+
+/* The focus ring is worked out from --brand-primary where it is declared. Declaring it
+   again on every themed element makes it follow the theme set on that element. */
+[data-theme] {
+  --shadow-focus: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 35%, transparent);
 }
 
 /* Figma: "reduced motion = 100 ms fade only". */

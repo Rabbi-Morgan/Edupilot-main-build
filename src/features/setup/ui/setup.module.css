@@ -1,0 +1,424 @@
+/* Shared by the School setup pages. Figma A03.1–A03.3, mobile A03.m1–m3. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1200px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.headerTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.title {
+  font: 700 28px/36px var(--font-heading);
+  letter-spacing: -0.3px;
+  color: var(--color-text-primary);
+}
+
+.subtitle {
+  margin-top: 4px;
+  font: 400 14px/22px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardTitle {
+  font: 600 18px/26px var(--font-heading);
+  color: var(--color-text-primary);
+}
+
+.cardText {
+  font: 400 14px/22px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.muted {
+  font: 400 13px/20px var(--font-ui);
+  color: var(--color-text-muted);
+}
+
+/* Profile page: identity on the left, logo and theme on the right (A03.1). */
+.twoColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.error {
+  font: 500 14px/20px var(--font-ui);
+  color: var(--color-status-danger-fg);
+}
+
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 8px;
+  font: 500 14px/20px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+/* Logo upload area (A03.1 "Logo and branding"). */
+.logoBox {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+}
+
+.logoPreview {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  color: var(--color-text-muted);
+  overflow: hidden;
+}
+
+.logoPreview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.fileInput {
+  font: 400 13px/20px var(--font-ui);
+  color: var(--color-text-secondary);
+  max-width: 100%;
+}
+
+/* Colour theme cards: a real radio input inside each card. */
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.themeCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  cursor: pointer;
+  font: 500 14px/20px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+.themeCard:has(input:checked) {
+  border-color: var(--brand-primary);
+  box-shadow: inset 0 0 0 1px var(--brand-primary);
+}
+
+.themeCard:has(input:focus-visible) {
+  box-shadow: var(--shadow-focus);
+}
+
+.themeCard input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The swatch shows each theme's own colour, so it sets data-theme on itself. */
+.swatch {
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--brand-primary);
+}
+
+/* Terms page. */
+.sessionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dateGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* Subject chips grouped by level (A03.3 "Offered per level"). */
+.levelGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.levelName {
+  font: 600 13px/20px var(--font-ui);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.subjectChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 999px;
+  background: var(--color-bg-subtle);
+  font: 500 13px/20px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+.chipRemove {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: 600 14px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.chipRemove:hover {
+  background: var(--color-bg-surface);
+  color: var(--color-status-danger-fg);
+}
+
+.inlineForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.inlineForm > * {
+  flex: 1 1 180px;
+}
+
+.inlineForm > button {
+  flex: 0 0 auto;
+}
+
+/* Grade band and rubric editors: a plain table of inputs. */
+.editTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.editTable th {
+  padding: 0 8px 8px 0;
+  text-align: left;
+  font: 600 12px/18px var(--font-ui);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.editTable td {
+  padding: 4px 8px 4px 0;
+  vertical-align: middle;
+}
+
+.cellInput {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  font: 400 14px/22px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+.cellInput:focus-visible {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: var(--shadow-focus);
+}
+
+.narrow {
+  width: 96px;
+}
+
+/* Notification switches. */
+.switchList {
+  display: flex;
+  flex-direction: column;
+}
+
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--color-border-default);
+}
+
+.switchRow:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.switchName {
+  font: 600 14px/20px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+/* Phone cards for terms and classes (A03.m2, A03.m3). */
+.desktopOnly {
+  display: block;
+}
+
+.mobileOnly {
+  display: none;
+}
+
+.cardList {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.itemCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+
+.itemCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.itemName {
+  font: 600 16px/24px var(--font-heading);
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 1023px) {
+  .twoColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .title {
+    font-size: 22px;
+    line-height: 30px;
+  }
+
+  .fieldGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .desktopOnly {
+    display: none;
+  }
+
+  .mobileOnly {
+    display: flex;
+  }
+
+  /* A03.m1 puts the logo first on phones. */
+  .logoFirst {
+    order: -1;
+  }
+}

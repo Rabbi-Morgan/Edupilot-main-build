@@ -57,8 +57,10 @@ src/
     (app)/                signed-in pages; layout.tsx checks sign-in and builds the menu
       access/             /access/users, /users/[id], /groups, /permissions, /audit
       account/sessions/   /account/sessions — your signed-in devices
+      setup/              /setup/profile, /terms, /classes, /grading, /notifications (School setup)
     sign-in/, welcome/    sign-in screens (Figma A02); auth/link/ is the emailed-link handler
     no-access/            shown when a page needs a permission you do not have
+    school/logo/          GET /school/logo — the signed-in school's logo
     health/               /health — app and database status
     dev/components/       /dev/components — component preview (dev only)
     dev/mail/             /dev/mail — emails the app would have sent (dev only)
@@ -70,7 +72,9 @@ src/
     users/                users and groups
     audit/                recordAudit(), audit log list
     email/                sendEmail() (dev inbox or Resend)
-  lib/format.ts           date formatting
+    setup/                school profile, theme, logo, sessions/terms, classes, subjects,
+                          grading, notification switches (one file each)
+  lib/format.ts           date formatting (formatWhen, formatDay)
   config/env.ts           environment validation (getEnv)
   db/
     schema/               Drizzle table definitions (one file per table)

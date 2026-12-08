@@ -7,8 +7,8 @@ export const metadata: Metadata = {
   description: "School management for Edupilot schools",
 };
 
-// data-theme picks the school colour (indigo, teal or rose). It is fixed to indigo
-// until S2 loads it from the school's settings.
+// data-theme picks the school colour. Indigo here (sign-in pages do not know the school
+// yet); the signed-in layout sets the school's own theme on the AppShell.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html

@@ -78,14 +78,14 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A03.1 School profile | 2039:74 | Screen, desktop layout | S2 |  |
-| A03.2 Terms and sessions | 2039:266 | Screen, desktop layout | S2 |  |
-| A03.3 Classes and subjects | 2039:481 | Screen, desktop layout | S2 |  |
-| A03.4 Teacher assignments | 2039:748 | Screen, desktop layout | S2 |  |
-| A03.m1 School profile | 2049:712 | Screen, mobile layout | S2 |  |
-| A03.m2 Terms | 2049:797 | Screen, mobile layout | S2 |  |
-| A03.m3 Classes | 2049:883 | Screen, mobile layout | S2 |  |
-| A03.m4 Teachers | 2049:962 | Screen, mobile layout | S2 |  |
+| A03.1 School profile | 2039:74 | Screen, desktop layout | S2 | Built: `/setup/profile` (plus Bank account card, gap #26) |
+| A03.2 Terms and sessions | 2039:266 | Screen, desktop layout | S2 | Built: `/setup/terms` (no pupil counts until S3) |
+| A03.3 Classes and subjects | 2039:481 | Screen, desktop layout | S2 | Built: `/setup/classes` (no Pupils / Class teacher columns until S3) |
+| A03.4 Teacher assignments | 2039:748 | Screen, desktop layout | S3 | Moved to S3: needs staff and pupils |
+| A03.m1 School profile | 2049:712 | Screen, mobile layout | S2 | Built: same page, logo card first on phones |
+| A03.m2 Terms | 2049:797 | Screen, mobile layout | S2 | Built: term cards on phones |
+| A03.m3 Classes | 2049:883 | Screen, mobile layout | S2 | Built: class cards on phones |
+| A03.m4 Teachers | 2049:962 | Screen, mobile layout | S3 | Moved to S3 with A03.4 |
 
 ### 06 — A04 Users, Permissions and Audit (page 2037:75)
 
@@ -158,7 +158,7 @@ Each sprint updates this file with the node ids it actually used.
 | A07.m3 Report card | 2050:492 | Screen, mobile layout | S8 |  |
 | A07.4 Report schemes | 2120:537 | Screen, desktop layout | S7 or S8 (confirm with owner) |  |
 | A07.5 Scheme editor: components and max marks | 2120:1027 | Screen, desktop layout | S7 or S8 (confirm with owner) |  |
-| A07.6 Scheme editor: grade bands | 2120:1490 | Screen, desktop layout | S7 |  |
+| A07.6 Scheme editor: grade bands | 2120:1490 | Screen, desktop layout | S7 | S2 reuses its table for the school default bands (`/setup/grading`) |
 | A07.7 Term scheme copies | 2120:1957 | Screen, desktop layout | S7 or S8 (confirm with owner) |  |
 | A07.8 Score entry: choose class and subject | 2120:2384 | Screen, desktop layout | S7 |  |
 | A07.9 Comments: subject comments | 2120:2822 | Screen, desktop layout | S7 |  |
@@ -186,7 +186,7 @@ Each sprint updates this file with the node ids it actually used.
 | A07.m17 Result link detail | 2121:6388 | Screen, mobile layout | S7 |  |
 | A07.18 Early years report card A4 (rubric) | 2123:2034 | Screen, desktop layout | S8 |  |
 | A07.19 Rubric entry: early years | 2124:1938 | Screen, desktop layout | S7 |  |
-| A07.20 Early years scheme: areas and rubric levels | 2124:2402 | Screen, desktop layout | S7 or S8 (confirm with owner) |  |
+| A07.20 Early years scheme: areas and rubric levels | 2124:2402 | Screen, desktop layout | S7 or S8 (confirm with owner) | S2 reuses its rubric levels table (`/setup/grading`) |
 | A07.21 Head of School comment | 2124:3022 | Screen, desktop layout | S7 |  |
 | A07.m18 Rubric entry: early years | 2124:3474 | Screen, mobile layout | S7 |  |
 | A07.m19 Early years report card | 2124:3668 | Screen, mobile layout | S8 |  |

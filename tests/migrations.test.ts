@@ -24,13 +24,22 @@ describe("migrations", () => {
       select table_name from information_schema.tables
       where table_schema = 'public' order by table_name`;
     expect(tables.map((t) => t.table_name)).toEqual([
+      "academic_sessions",
       "audit_log",
+      "class_arms",
+      "classes",
+      "grade_bands",
       "group_permissions",
       "groups",
+      "notification_settings",
+      "rubric_levels",
       "school_notes",
+      "school_profiles",
       "schools",
       "sessions",
       "sign_in_tokens",
+      "subjects",
+      "terms",
       "user_groups",
       "users",
     ]);
@@ -45,8 +54,10 @@ describe("migrations", () => {
     const rows = await testDb.sql<{ relname: string; relrowsecurity: boolean }[]>`
       select relname, relrowsecurity from pg_class
       where relname in ('schools', 'school_notes', 'users', 'groups', 'user_groups',
-        'group_permissions', 'sessions', 'sign_in_tokens', 'audit_log') order by relname`;
-    expect(rows).toHaveLength(9);
+        'group_permissions', 'sessions', 'sign_in_tokens', 'audit_log',
+        'school_profiles', 'academic_sessions', 'terms', 'classes', 'class_arms', 'subjects',
+        'grade_bands', 'rubric_levels', 'notification_settings') order by relname`;
+    expect(rows).toHaveLength(18);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 

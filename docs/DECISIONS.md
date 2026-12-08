@@ -72,3 +72,13 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | Audit log shows the newest 100 entries; no paging yet | Enough for S1; paging comes with the Pagination component (BACKLOG). |
 | Dates use the server's time zone (`src/lib/format.ts`) | The school's own time zone becomes a setting in S2. |
 | Connection pool closes idle connections after 20 s and replaces each after 30 min (`src/db/client.ts`) | Found in S1 browser testing: the Supabase pooler dropped an idle connection and the next page failed with ECONNRESET. |
+| School profile lives in `school_profiles` (one row per school); the name stays on `schools` | `schools` is read before sign-in; the app role may update only `schools.name`, and only for its own school (column grant + RLS policy). |
+| Logo stored in Postgres (`bytea`, max 2 MB), served by `GET /school/logo` (owner's choice) | No file storage service yet; the school comes from the session, and a strict CSP stops SVG scripts. |
+| Server action body limit raised to 3 MB (`next.config.ts`) | A 2 MB logo plus the form is over Next's 1 MB default. |
+| Levels are a fixed list in code (`src/features/setup/levels.ts`) | Every school in scope uses the same four levels; no screen needed to manage them. |
+| A session always has three terms; terms go upcoming → open → closed, one open per school (unique index), opened in date order | Matches Figma A03.2 and Nigerian schools; the database refuses a second open term even under a race. |
+| Session status is worked out from its terms, not stored | One source of truth; nothing to keep in step. |
+| Grade bands are whole numbers covering 0–100 with no gaps or overlaps; one school-wide set plus one rubric scale (owner's choice) | Figma A07.6 rule; S7 decides rounding and per-level schemes. |
+| Notification switches: no row means on; types are defined in code | A type added later starts on everywhere; sign-in emails are never switchable. |
+| Theme is set with `data-theme` on the AppShell (not `<html>`); `--shadow-focus` is re-declared under `[data-theme]` | The root layout does not know the school; tokens are scoped by attribute so a nested element works. |
+| "Manage school setup" (`school.manage`) guards every setup page and change (owner's choice: Administrator + Director) | Editable in the matrix like every other row. |

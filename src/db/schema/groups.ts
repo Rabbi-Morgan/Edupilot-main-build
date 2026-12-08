@@ -3,7 +3,7 @@ import { schools } from "./schools";
 import { users } from "./users";
 
 // Permission groups (Administrator, Director, Class Teacher…). Each school gets the
-// standard set when it is created; see src/features/permissions/defaults.ts.
+// standard set when it is created (SQL function edupilot_seed_school, drizzle/0003_s1_rls.sql).
 export const groups = pgTable(
   "groups",
   {

@@ -7,12 +7,32 @@ import { ToastProvider } from "@/components/Toast/Toast";
 import { signOutAction } from "@/features/auth/actions";
 import { requireActor } from "@/features/auth/current-user";
 import { can, type Actor } from "@/features/permissions/actor";
+import { getBranding } from "@/features/setup/profile";
+import { getCurrentTerm } from "@/features/setup/terms";
+
+// Figma A03.1 sidebar: "School setup" with its pages underneath. Teacher assignments,
+// General settings and Integrations are not built in S2 (docs/BACKLOG.md); Grading and
+// Notifications are added here (docs/DESIGN-GAPS.md).
+const SETUP_LINK: SidebarLink = {
+  href: "/setup",
+  icon: "sliders",
+  label: "School setup",
+  children: [
+    { href: "/setup/profile", label: "School profile" },
+    { href: "/setup/terms", label: "Terms and sessions" },
+    { href: "/setup/classes", label: "Classes and subjects" },
+    { href: "/setup/grading", label: "Grading" },
+    { href: "/setup/notifications", label: "Notifications" },
+  ],
+};
 
 function sidebarFor(actor: Actor): SidebarLink[] {
   // Figma A04.1 sidebar: "Users and access" with its pages underneath.
   // Support access is not built yet (docs/BACKLOG.md).
+  const setup = can(actor, "school.manage") ? [SETUP_LINK] : [];
   if (can(actor, "users.view")) {
     return [
+      ...setup,
       {
         href: "/access/users",
         icon: "shield",
@@ -27,7 +47,7 @@ function sidebarFor(actor: Actor): SidebarLink[] {
       },
     ];
   }
-  const links: SidebarLink[] = [];
+  const links: SidebarLink[] = [...setup];
   if (can(actor, "audit.view")) {
     links.push({ href: "/access/audit", icon: "shield", label: "Audit log" });
   }
@@ -37,6 +57,7 @@ function sidebarFor(actor: Actor): SidebarLink[] {
 
 function bottomNavFor(actor: Actor): BottomNavTab[] {
   const tabs: BottomNavTab[] = [];
+  if (can(actor, "school.manage")) tabs.push({ href: "/setup", icon: "sliders", label: "Setup" });
   if (can(actor, "users.view")) {
     tabs.push({ href: "/access/users", icon: "users", label: "Users" });
     tabs.push({ href: "/access/permissions", icon: "lock", label: "Permissions" });
@@ -48,6 +69,8 @@ function bottomNavFor(actor: Actor): BottomNavTab[] {
 
 export default async function SignedInLayout({ children }: LayoutProps<"/">) {
   const actor = await requireActor();
+  // The school's theme and open term show on every page for everyone in the school.
+  const [branding, term] = await Promise.all([getBranding(actor.schoolId), getCurrentTerm(actor.schoolId)]);
 
   return (
     <ToastProvider>
@@ -60,6 +83,8 @@ export default async function SignedInLayout({ children }: LayoutProps<"/">) {
         nav={sidebarFor(actor)}
         bottomNav={bottomNavFor(actor)}
         signOutAction={signOutAction}
+        theme={branding.theme}
+        contextChip={term?.label}
       >
         {children}
       </AppShell>

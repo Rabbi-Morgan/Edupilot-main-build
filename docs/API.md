@@ -26,6 +26,12 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /access/audit | S1 | `audit.view` | Audit log viewer. Figma A04.3 |
 | /account/sessions | S1 | signed in (own sessions only) | Your sessions. Figma A02.5 |
 | /dev/mail | S1 | development only (404 in production) | Emails the app would have sent |
+| /setup | S2 | `school.manage` | Redirects to /setup/profile |
+| /setup/profile | S2 | `school.manage` | School profile, bank account, logo, colour theme. Figma A03.1 |
+| /setup/terms | S2 | `school.manage` | Sessions and terms. Figma A03.2 |
+| /setup/classes | S2 | `school.manage` | Classes with arms, subjects per level. Figma A03.3 |
+| /setup/grading | S2 | `school.manage` | Default grade bands and rubric levels |
+| /setup/notifications | S2 | `school.manage` | On/off per notification type |
 
 ## Server actions
 
@@ -44,12 +50,24 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | resendInviteAction | src/features/users/actions.ts | S1 | `users.manage` | `user.invite_resent` | "Resend" button on the Users table |
 | togglePermissionAction | src/features/permissions/actions.ts | S1 | `users.manage` | `permission.changed` (old and new) | Tick or untick one cell of the matrix |
 | resetPermissionsAction | src/features/permissions/actions.ts | S1 | `users.manage` | `permission.reset` | Put the matrix back to the standard defaults |
+| saveProfileAction | src/features/setup/actions.ts | S2 | `school.manage` | `school.profile_updated` (changed fields only) | Save the School profile form |
+| uploadLogoAction | src/features/setup/actions.ts | S2 | `school.manage` | `school.logo_changed` | Upload a logo (PNG/SVG/JPG, ≤ 2 MB) |
+| removeLogoAction | src/features/setup/actions.ts | S2 | `school.manage` | `school.logo_removed` | Remove the logo |
+| createSessionAction | src/features/setup/actions.ts | S2 | `school.manage` | `session.created` | New session with three terms |
+| updateTermDatesAction | src/features/setup/actions.ts | S2 | `school.manage` | `term.dates_changed` | Change an upcoming or open term's dates |
+| openTermAction / closeTermAction | src/features/setup/actions.ts | S2 | `school.manage` | `term.opened` / `term.closed` | Open the next term / close the open one |
+| saveClassAction | src/features/setup/actions.ts | S2 | `school.manage` | `class.created` / `class.updated` | Add or edit a class and its arms |
+| addSubjectAction / removeSubjectAction | src/features/setup/actions.ts | S2 | `school.manage` | `subject.added` / `subject.removed` | Subjects per level |
+| saveGradeBandsAction | src/features/setup/actions.ts | S2 | `school.manage` | `grading.bands_saved` | Replace the grade bands |
+| saveRubricAction | src/features/setup/actions.ts | S2 | `school.manage` | `grading.rubric_saved` | Replace the rubric levels |
+| setNotificationAction | src/features/setup/actions.ts | S2 | `school.manage` | `notification.switched` | Turn one notification type on or off |
 
 ## Route handlers (HTTP endpoints)
 
 | Method | Path | Added in | Permission | Purpose |
 |---|---|---|---|---|
 | GET | /auth/link?token=… | S1 | none (the token is the proof) | Sign in from the emailed link, then go to /welcome; a used or expired link goes to /sign-in?expired=1 |
+| GET | /school/logo | S2 | signed in (own school only) | The school's logo; strict CSP and nosniff so an SVG cannot run scripts; 401 / 404 otherwise |
 
 ## Command line
 

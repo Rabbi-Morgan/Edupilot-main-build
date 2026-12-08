@@ -5,16 +5,19 @@
 import type { ReactNode } from "react";
 import { Avatar } from "../Avatar/Avatar";
 import { Icon } from "../Icon/Icon";
+import { StatusChip } from "../StatusChip/StatusChip";
 import styles from "./TopBar.module.css";
 
 type TopBarProps = {
   searchPlaceholder?: string;
   heading?: string;
+  // Figma A03/A04 top bar: a brand chip after the school name ("2026/27 · First term").
+  contextChip?: string;
   extras?: ReactNode;
   user: { name: string };
 };
 
-export function TopBar({ searchPlaceholder, heading, extras, user }: TopBarProps) {
+export function TopBar({ searchPlaceholder, heading, contextChip, extras, user }: TopBarProps) {
   return (
     <header className={styles.bar}>
       {searchPlaceholder ? (
@@ -24,7 +27,10 @@ export function TopBar({ searchPlaceholder, heading, extras, user }: TopBarProps
           <input type="search" placeholder={searchPlaceholder} className={styles.searchInput} />
         </label>
       ) : (
-        <p className={styles.heading}>{heading}</p>
+        <div className={styles.headingRow}>
+          <p className={styles.heading}>{heading}</p>
+          {contextChip && <StatusChip tone="brand">{contextChip}</StatusChip>}
+        </div>
       )}
       <div className={styles.right}>
         {extras}

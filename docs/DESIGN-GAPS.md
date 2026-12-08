@@ -28,5 +28,13 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 21 | Sessions table **"Place"** column needs a location lookup we do not have | S1 | Column left out; Device, Signed in, Last used, Status shown | Confirm dropping "Place", or choose a location source |
 | 22 | Sign-in footer in Figma names the school, but the school is unknown before sign-in | S1 | "Powered by Edupilot" | Generic sign-in footer, or per-school sign-in URLs |
 | 23 | Audit log **"Export log"** button | S1 | Not built (exports are later work) | — (design exists; build later) |
-| 24 | Top bar **term chip** (A04.1) | S1 | Not shown; terms arrive in S2 | — (design exists; build in S2) |
-
+| 24 | Top bar **term chip** (A04.1) | S1 | Built in S2: brand chip "2026/27 · First term" when a term is open; nothing when none is | — (closed in S2) |
+| 25 | No **"Manage school setup"** row in the A04.2 matrix | S2 | Added as its own row (`school.manage`), on for Administrator and Director by default | Confirm the row and its wording |
+| 26 | No **bank account** fields on A03.1 | S2 | "Bank account" card under School identity: Bank name, Account name, Account number | Bank account card on the School profile |
+| 27 | No **Grading** page inside School setup | S2 | `/setup/grading` tab: grade bands table copied from A07.6, rubric levels table copied from A07.20 | School default grading screen (or confirm reuse of A07.6/A07.20) |
+| 28 | No **notification switches** page | S2 | `/setup/notifications` tab: one row per message type with the Figma checkbox, saved straight away | Notification settings screen (switch or checkbox?) |
+| 29 | No forms for **New session**, **Edit dates**, **Add/Edit class**, **Close term** confirm | S2 | Shared Modal + Text Field + Select | Session, term-dates and class forms |
+| 30 | A03.1 sidebar lists **General settings** and **Integrations** | S2 | Not built (no content defined); not in the menu | What these pages hold |
+| 31 | A03.2 "Pupils enrolled" and A03.3 **Pupils / Class teacher** columns | S2 | Left out until pupils and teachers exist (S3) | — (design exists; build in S3) |
+| 32 | A03.2 **"View"** on a previous session | S2 | Not built: a closed session's terms are shown as a date range | Previous session detail |
+| 33 | Logo has no place in the A01 sidebar or top bar | S2 | Logo shown on the School profile page only; used on documents from S7 | Where the school logo appears in the app |

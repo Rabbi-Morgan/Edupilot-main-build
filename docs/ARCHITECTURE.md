@@ -100,7 +100,9 @@ every page → current-user.ts getActor(): cookie → findSession() (CROSS-SCHOO
 ## Styling and design tokens
 
 `src/styles/tokens.css` holds every Figma variable as a CSS variable. The school theme is the
-`--brand-*` group; `<html data-theme="indigo|teal|rose">` picks one. Components live in
+`--brand-*` group; `data-theme="indigo|teal|rose"` picks one. `<html>` is always indigo (sign-in
+pages do not know the school); the signed-in layout reads the school's theme from
+`school_profiles` and puts `data-theme` on the AppShell, so every page inside follows it (S2). Components live in
 `src/components/<Name>/` with a CSS Module each and only use variables.
 
 ## Database connection

@@ -29,6 +29,27 @@
       "when": 1796729912777,
       "tag": "0003_s1_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796740579007,
+      "tag": "0004_s2_school_setup",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796740595596,
+      "tag": "0005_s2_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796741903319,
+      "tag": "0006_s2_profile_insert_grant",
+      "breakpoints": true
     }
   ]
 }
