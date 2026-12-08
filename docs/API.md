@@ -48,6 +48,13 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /setup/admissions | S4 | `school.manage` | Online form on/off, top-of-form line, the link to share |
 | /apply/[slug] | S4 | public; works only when the school has switched the form on | Online application form in the school's look |
 | /apply/[slug]/done | S4 | public | "Application received" with the reference |
+| /calendar | S5 | signed in (staff see all events; others see approved events for parents) | Month view, agenda on phones. Figma A13.d1 / A13.m1 |
+| /calendar/events | S5 | signed in | Events of a month as a list; Pending filter for staff |
+| /calendar/new, /calendar/[id] | S5 | `calendar.manage` | Add, edit, delete an event. Figma A13.d2 / A13.m2 |
+| /calendar/approval | S5 | `calendar.approve` or `calendar.manage` | Events waiting for approval |
+| /calendar/import | S5 | `calendar.manage` | CSV or .ics import: check, then import |
+| /calendar/open-days | S5 | `calendar.manage` | Open days of a month; tick by hand when the calendar is not used |
+| /setup/calendar | S5 | `school.manage` | "Use the calendar for open days" switch |
 
 ## Server actions
 
@@ -98,6 +105,13 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | reopenApplicationAction | src/features/admissions/actions.ts | S4 | `admissions.manage` | `application.reopened` | Declined → Received |
 | saveAdmissionSettingsAction | src/features/admissions/actions.ts | S4 | `school.manage` | `admissions.settings_changed` | Online form on/off and its top line |
 | submitApplicationAction | src/features/admissions/actions.ts | S4 | public (form on; honeypot; 3 per phone per day, 60 per school per hour) | `application.submitted` (actor = guardian name) | A family sends the online form |
+| createEventAction / updateEventAction | src/features/calendar/actions.ts | S5 | `calendar.manage` | `event.created` / `event.updated` | Add or edit an event (approver: approved; others: pending) |
+| deleteEventAction | src/features/calendar/actions.ts | S5 | `calendar.manage` | `event.deleted` | Delete an event |
+| approveEventsAction | src/features/calendar/actions.ts | S5 | `calendar.approve` | `event.approved` | Approve one or several events |
+| checkCalendarImportAction | src/features/calendar/actions.ts | S5 | `calendar.manage` | — (nothing saved) | Check a .csv or .ics file |
+| runCalendarImportAction | src/features/calendar/actions.ts | S5 | `calendar.manage` | `events.imported` (counts) | Import the ready events |
+| setCalendarUsedAction | src/features/calendar/actions.ts | S5 | `school.manage` | `calendar.mode_changed` | Calendar used / not used for open days |
+| setOpenDayAction | src/features/calendar/actions.ts | S5 | `calendar.manage` | `open_day.added` / `open_day.removed` | Tick a day open or closed (calendar not used) |
 
 ## Route handlers (HTTP endpoints)
 
@@ -107,6 +121,7 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | GET | /pupils/[id]/photo | S3 | `pupils.view` (own school only) | The pupil's photo; 404 if none |
 | GET | /pupils/import/template | S3 | `pupils.edit` | The import template CSV |
 | GET | /apply/[slug]/logo | S4 | public | The school's logo on the online application form |
+| GET | /calendar/import/template | S5 | `calendar.manage` | The calendar CSV template with a filled-in first term |
 | GET | /school/logo | S2 | signed in (own school only) | The school's logo; strict CSP and nosniff so an SVG cannot run scripts; 401 / 404 otherwise |
 
 ## Command line

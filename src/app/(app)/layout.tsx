@@ -11,8 +11,8 @@ import { getBranding } from "@/features/setup/profile";
 import { getCurrentTerm } from "@/features/setup/terms";
 
 // Figma A03.1 sidebar: "School setup" with its pages underneath. General settings and
-// Integrations are not built yet (docs/BACKLOG.md); Online applications (S4), Grading and
-// Notifications are not in Figma (docs/DESIGN-GAPS.md).
+// Integrations are not built yet (docs/BACKLOG.md); Online applications (S4), Calendar (S5),
+// Grading and Notifications are not in Figma (docs/DESIGN-GAPS.md).
 const SETUP_LINK: SidebarLink = {
   href: "/setup",
   icon: "sliders",
@@ -23,6 +23,7 @@ const SETUP_LINK: SidebarLink = {
     { href: "/setup/classes", label: "Classes and subjects" },
     { href: "/setup/assignments", label: "Teacher assignments" },
     { href: "/setup/admissions", label: "Online applications" },
+    { href: "/setup/calendar", label: "Calendar" },
     { href: "/setup/grading", label: "Grading" },
     { href: "/setup/notifications", label: "Notifications" },
   ],
@@ -77,7 +78,33 @@ function sidebarFor(actor: Actor): SidebarLink[] {
         },
       ]
     : [];
-  const setup = [...pupilLinks, ...admissionLinks, ...staffLinks, ...(can(actor, "school.manage") ? [SETUP_LINK] : [])];
+  // Figma A13.d1 sidebar: "Calendar" with Month view, Events, Approval and Import. Everyone
+  // signed in has a calendar (parents see approved events only). Open days is not in Figma
+  // (docs/DESIGN-GAPS.md).
+  const manageCalendar = can(actor, "calendar.manage");
+  const calendarLink: SidebarLink = {
+    href: "/calendar",
+    icon: "calendar",
+    label: "Calendar",
+    children: [
+      { href: "/calendar", label: "Month view" },
+      { href: "/calendar/events", label: "Events" },
+      ...(can(actor, "calendar.approve") || manageCalendar ? [{ href: "/calendar/approval", label: "Approval" }] : []),
+      ...(manageCalendar
+        ? [
+            { href: "/calendar/import", label: "Import" },
+            { href: "/calendar/open-days", label: "Open days" },
+          ]
+        : []),
+    ],
+  };
+  const setup = [
+    ...pupilLinks,
+    ...admissionLinks,
+    calendarLink,
+    ...staffLinks,
+    ...(can(actor, "school.manage") ? [SETUP_LINK] : []),
+  ];
   if (can(actor, "users.view")) {
     return [
       ...setup,
@@ -107,6 +134,7 @@ function bottomNavFor(actor: Actor): BottomNavTab[] {
   const tabs: BottomNavTab[] = [];
   if (can(actor, "pupils.view")) tabs.push({ href: "/pupils", icon: "users", label: "Pupils" });
   if (can(actor, "admissions.view")) tabs.push({ href: "/admissions", icon: "cap", label: "Admissions" });
+  tabs.push({ href: "/calendar", icon: "calendar", label: "Calendar" });
   if (can(actor, "school.manage")) tabs.push({ href: "/setup", icon: "sliders", label: "Setup" });
   if (can(actor, "users.view")) {
     tabs.push({ href: "/access/users", icon: "shield", label: "Users" });

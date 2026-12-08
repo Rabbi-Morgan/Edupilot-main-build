@@ -266,10 +266,10 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A13.d1 Month view | 2057:74 | Screen, desktop layout | S5 |  |
-| A13.d2 Add event | 2057:307 | Screen, desktop layout | S5 |  |
-| A13.m1 Agenda | 2057:462 | Screen, mobile layout | S5 |  |
-| A13.m2 Add event | 2057:546 | Screen, mobile layout | S5 |  |
+| A13.d1 Month view | 2057:74 | Screen, desktop layout | S5 | Built: `/calendar` |
+| A13.d2 Add event | 2057:307 | Screen, desktop layout | S5 | Built: `/calendar/new`, `/calendar/[id]` (no Repeats / notice) |
+| A13.m1 Agenda | 2057:462 | Screen, mobile layout | S5 | Built: `/calendar` at phone width, `/calendar/events` |
+| A13.m2 Add event | 2057:546 | Screen, mobile layout | S5 | Built: `/calendar/new` at phone width |
 
 ### 16 — A14 Notifications and Messaging (page 2051:78)
 

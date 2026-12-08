@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { Tabs } from "@/components/Tabs/Tabs";
 import styles from "./setup.module.css";
 
-export type SetupTab = "profile" | "terms" | "classes" | "assignments" | "admissions" | "grading" | "notifications";
+export type SetupTab = "profile" | "terms" | "classes" | "assignments" | "admissions" | "calendar" | "grading" | "notifications";
 
 const TABS: { key: SetupTab; href: string; label: string }[] = [
   { key: "profile", href: "/setup/profile", label: "School profile" },
@@ -15,6 +15,7 @@ const TABS: { key: SetupTab; href: string; label: string }[] = [
   { key: "classes", href: "/setup/classes", label: "Classes and subjects" },
   { key: "assignments", href: "/setup/assignments", label: "Teacher assignments" },
   { key: "admissions", href: "/setup/admissions", label: "Online applications" },
+  { key: "calendar", href: "/setup/calendar", label: "Calendar" },
   { key: "grading", href: "/setup/grading", label: "Grading" },
   { key: "notifications", href: "/setup/notifications", label: "Notifications" },
 ];

@@ -36,3 +36,6 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Tell the family by email/SMS when an application is received, scheduled, admitted or declined (S10 notifications).
 - An "Offered → Accepted" step before Admitted, if schools ask for it.
 - Admissions reports (applications per class, conversion) and export.
+- Calendar: repeating events (Figma "Repeats"), "Send a notice when saved" (S10), an iCal feed parents can subscribe to, print/PDF of the term calendar.
+- Calendar: "Online · synced" chip in the top bar (offline work, S6/S15).
+- Calendar: reject an event with a reason (today an approver edits or deletes it).

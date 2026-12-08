@@ -31,6 +31,9 @@ export const schoolProfiles = pgTable("school_profiles", {
   applicationsOpen: boolean("applications_open").notNull().default(false),
   // A line shown at the top of the public form, e.g. "Applications for September 2027 entry".
   applicationsIntro: text("applications_intro").notNull().default(""),
+  // S5: true = open days come from the calendar (term weekdays minus holidays); false =
+  // "calendar not used", an admin ticks open days by hand (table open_days).
+  calendarUsed: boolean("calendar_used").notNull().default(true),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

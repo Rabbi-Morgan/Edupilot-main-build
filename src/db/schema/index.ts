@@ -13,3 +13,4 @@ export * from "./notification-settings";
 export * from "./people";
 export * from "./staff";
 export * from "./admissions";
+export * from "./events";

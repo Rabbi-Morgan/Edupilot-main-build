@@ -1,0 +1,271 @@
+/* Calendar (Figma A13): month grid (2057:74), agenda (2057:462), event form (2057:307).
+   Shared card, form and error styles come from src/features/pupils/ui/people.module.css. */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.monthNav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.monthName {
+  font: 600 16px/24px var(--font-heading);
+  color: var(--color-text-primary);
+  min-width: 150px;
+  text-align: center;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Month grid: seven columns, Monday first. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-bg-surface);
+}
+
+.weekday {
+  padding: 10px 12px;
+  font: 500 12px/16px var(--font-ui);
+  color: var(--color-text-muted);
+  background: var(--color-bg-subtle);
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.day {
+  min-height: 96px;
+  padding: 8px;
+  border-right: 1px solid var(--color-border-default);
+  border-bottom: 1px solid var(--color-border-default);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.day:nth-child(7n) {
+  border-right: none;
+}
+
+/* Weekends and days of the next or previous month are shaded (Figma A13.d1). */
+.shaded {
+  background: var(--color-bg-subtle);
+}
+
+.otherMonth .dayNumber {
+  color: var(--color-text-muted);
+}
+
+.dayNumber {
+  font: 600 14px/20px var(--font-ui);
+  color: var(--color-text-primary);
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+.today {
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+}
+
+/* One event inside a day: the StatusChip look, made a link for people who can edit. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font: 500 12px/18px var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pill::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.pending {
+  outline: 1px dashed currentColor;
+  outline-offset: -1px;
+}
+
+.school_event { background: var(--brand-subtle); color: var(--brand-text); }
+.exam { background: var(--color-status-info-bg); color: var(--color-status-info-fg); }
+.fees { background: var(--color-status-warning-bg); color: var(--color-status-warning-fg); }
+.holiday { background: var(--color-bg-subtle); color: var(--color-text-secondary); }
+.activity { background: var(--color-status-success-bg); color: var(--color-status-success-fg); }
+
+/* Agenda (Figma A13.m1): days with their event cards. */
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.agendaDay {
+  font: 600 12px/16px var(--font-ui);
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  margin: var(--space-2) 0 0;
+}
+
+.eventCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 16px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  text-decoration: none;
+  color: inherit;
+}
+
+.eventTitle {
+  font: 600 15px/22px var(--font-ui);
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.eventMeta {
+  font: 400 13px/18px var(--font-ui);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+/* Grid on wide screens, agenda on phones (Figma A13.d1 / A13.m1). Own classes, because the
+   shared .desktopOnly would set display: block on the grid. */
+.wideOnly {
+  display: grid;
+}
+
+.phoneOnly {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .wideOnly {
+    display: none;
+  }
+
+  .phoneOnly {
+    display: flex;
+  }
+}
+
+/* "Coming up" card beside the event form (Figma A13.d2). */
+.coming {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.comingRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.checkRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 88px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font: 400 14px/20px var(--font-ui);
+  color: var(--color-text-primary);
+  background: var(--color-bg-surface);
+  resize: vertical;
+}
+
+.textarea:focus {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.fieldLabel {
+  font: 500 14px/20px var(--font-ui);
+  color: var(--color-text-primary);
+  margin: 0 0 6px;
+}
+
+/* Open days grid: each weekday is a toggle button in "calendar not used" mode. */
+.dayButton {
+  all: unset;
+  box-sizing: border-box;
+  min-height: 64px;
+  padding: 8px;
+  border-right: 1px solid var(--color-border-default);
+  border-bottom: 1px solid var(--color-border-default);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dayButton:focus-visible {
+  box-shadow: inset var(--shadow-focus);
+}
+
+.dayButton:nth-child(7n) {
+  border-right: none;
+}
+
+.openDay {
+  background: var(--color-status-success-bg);
+}
+
+.openLabel {
+  font: 500 12px/16px var(--font-ui);
+  color: var(--color-status-success-fg);
+}

@@ -60,9 +60,13 @@ function isCurrent(pathname: string, href: string) {
 
 function markActive(links: SidebarLink[], pathname: string): SidebarLink[] {
   return links.map((link) => {
+    // Only the closest child is active: on /calendar/import that is "Import", not also
+    // "Month view" (/calendar), which would otherwise match as a parent path.
+    const matches = link.children?.filter((child) => isCurrent(pathname, child.href)) ?? [];
+    const closest = matches.reduce<string | undefined>((best, c) => (!best || c.href.length > best.length ? c.href : best), undefined);
     const children = link.children?.map((child) => ({
       ...child,
-      active: child.active ?? isCurrent(pathname, child.href),
+      active: child.active ?? child.href === closest,
     }));
     const childActive = children?.some((child) => child.active) ?? false;
     return {

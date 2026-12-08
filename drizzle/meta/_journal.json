@@ -78,6 +78,20 @@
       "when": 1796763811497,
       "tag": "0010_s4_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796770639261,
+      "tag": "0011_s5_calendar",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796770664252,
+      "tag": "0012_s5_rls",
+      "breakpoints": true
     }
   ]
 }

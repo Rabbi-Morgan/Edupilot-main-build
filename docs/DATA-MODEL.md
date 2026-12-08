@@ -33,6 +33,8 @@ Migrations are in `drizzle/`. Table definitions are in `src/db/schema/`.
 | arm_class_teachers | S3 | yes | `arm_class_teachers_current_school` | Class teacher of each arm |
 | subject_teachers | S3 | yes | `subject_teachers_current_school` | Teacher of each subject in each arm |
 | applications | S4 | yes | `applications_current_school` | Admissions: office and online applications, Received → Test scheduled → Admitted / Declined |
+| calendar_events | S5 | yes | `calendar_events_current_school` | Calendar events: type, dates, who sees it, pending / approved |
+| open_days | S5 | yes | `open_days_current_school` | Open days ticked by hand when the school does not use the calendar |
 
 ### schools
 
@@ -238,6 +240,15 @@ A person may do something if **any** of their groups has the permission (the uni
 Indexes (school_id, status) and (school_id, guardian_phone). `school_profiles` gained
 `applications_open` (boolean, default false) and `applications_intro` (text) in S4.
 
+### calendar_events, open_days (S5)
+
+| Table | Columns | Notes |
+|---|---|---|
+| calendar_events | id, school_id, title, type (school_event / exam / fees / holiday / activity), starts_on, ends_on, start_time, end_time ('' = all day), place, notes, for_staff, for_parents, levels (text[], empty = every level), status (pending / approved), source (manual / csv / ics), created_by, approved_by (FK → users, set null), approved_at, created_at, updated_at | indexes (school_id, starts_on), (school_id, status). Parents see approved events only |
+| open_days | school_id, day (primary key together), created_at | used only when `school_profiles.calendar_used` is false |
+
+`school_profiles` gained `calendar_used` (boolean, default true) in S5.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A
@@ -255,6 +266,10 @@ Director and Administration.
 S4 (`drizzle/0010_s4_rls.sql`) redefines it again: `admissions.view` for Director,
 Administrator, Administration and Registrar; `admissions.manage` for Administrator,
 Administration and Registrar.
+
+S5 (`drizzle/0012_s5_rls.sql`) redefines it again: `calendar.staff` for every staff group,
+`calendar.manage` for Administrator, Administration and Director, `calendar.approve` for
+Director and Administrator.
 
 The app role may update `schools.name` only (column grant), and only its own row
 (`schools_update_current_school` policy).

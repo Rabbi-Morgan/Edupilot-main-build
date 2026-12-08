@@ -57,3 +57,9 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 50 | No **Online applications** setup tab | S4 | School setup tab: on/off, top-of-form line, copy link | Setup tab |
 | 51 | Permissions matrix has no **View applications / Manage admissions** rows in Figma A04.2 | S4 | Two rows added by the catalogue | Matrix rows |
 | 52 | A11.d2 **Documents** card | S4 | Not built (BACKLOG, owner's choice) | — |
+| 53 | A13 menu **Approval** has no frame | S5 | List of pending events with Approve per row and Approve selected | Approval queue |
+| 54 | A13 menu **Import** has no frame | S5 | The A05.3 pupil-import steps: Upload (.csv or .ics) → Check events → Import | Calendar import |
+| 55 | No **Open days** screen ("calendar not used" mode) | S5 | Month grid where each day is a toggle; read-only when open days come from the calendar | Open days |
+| 56 | No School setup **Calendar** tab | S5 | Card with "Use the calendar for open days" | Setup tab |
+| 57 | A13.d2 **Repeats** and **Send a notice when saved**; event types differ from the plan | S5 | Last day field instead of Repeats; no notice (S10); Figma's five types (owner's choice) | — |
+| 58 | Permissions matrix has no **See staff calendar / Manage calendar / Approve calendar events** rows | S5 | Three rows added by the catalogue | Matrix rows |
