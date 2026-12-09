@@ -12,6 +12,7 @@ import { deliverDue, enqueue, type NewMessage } from "@/features/notices/queue";
 import type { Actor } from "@/features/permissions/actor";
 import { InputError } from "@/lib/input-error";
 import { formatPhone, isValidPhone, normalizePhone } from "@/lib/phone";
+import { busesOf, type PupilBus } from "@/features/transport/overview";
 import { myChildren, NotYourChildError, requireMyChild, type Child } from "./children";
 
 // --- Bank reference (brief 14.2: "the parent enters the bank reference") -------------------
@@ -65,7 +66,7 @@ export async function getChildPhoto(actor: Actor, childId: string, db: Db = getD
 
 // --- Profile ----------------------------------------------------------------------------
 
-export type ChildTeachers = { child: Child; classTeacher: string; subjects: { subject: string; teacher: string }[] };
+export type ChildTeachers = { child: Child; classTeacher: string; subjects: { subject: string; teacher: string }[]; bus: PupilBus | null };
 
 // Names only (brief section 7: "no teacher personal phone or email is shown").
 async function teachersOf(tx: TenantTx, children: Child[]): Promise<ChildTeachers[]> {
@@ -86,8 +87,11 @@ async function teachersOf(tx: TenantTx, children: Child[]): Promise<ChildTeacher
         .where(inArray(subjectTeachers.classArmId, armIds))
         .orderBy(subjects.name)
     : [];
+  // S12: route, zone and stop of each child on a school bus (brief 11: "bus route and zone").
+  const buses = await busesOf(tx, children.map((c) => c.id));
   return children.map((child) => ({
     child,
+    bus: buses.get(child.id) ?? null,
     classTeacher: classTeachers.find((t) => t.armId === child.armId)?.name ?? "",
     subjects: subjectRows.filter((s) => s.armId === child.armId).map((s) => ({ subject: s.subject, teacher: s.name })),
   }));

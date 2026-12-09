@@ -50,6 +50,12 @@ export const schoolProfiles = pgTable("school_profiles", {
   // S10: the time the absence messages go out each school day (Notices → Delivery settings).
   // 10:30 so they reach parents before the brief's 11:00 cutoff, with time for a retry.
   absenceSendAt: text("absence_send_at").notNull().default("10:30"),
+  // S12 bus fee for a pupil who joins after the term opens (Transport → Zones). The school's
+  // rule is unconfirmed (plan S12), so the default is a full-term charge:
+  //   full_term — issuing invoices bills the whole zone fee to every pupil on a bus;
+  //   manual    — only pupils on a bus from the first day of term are billed; the Accountant
+  //               enters a charge for later joiners (Transport → Mid-term join or leave).
+  busMidTermRule: text("bus_mid_term_rule").$type<"full_term" | "manual">().notNull().default("full_term"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

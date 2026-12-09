@@ -311,6 +311,20 @@ Indexes (school_id, status) and (school_id, guardian_phone). `school_profiles` g
 
 Parents have no table of their own: a Parent-group user sees pupils whose family has a guardian with the same email. Details: `docs/sprints/S11/data-and-api.md`.
 
+### vehicles, bus_crew, transport_zones, routes, route_stops, transport_assignments, transport_changes (S12)
+
+| Table | Columns | Notes |
+|---|---|---|
+| vehicles | id, school_id, plate (unique), capacity, make_model, status, last_service_on, created_at, updated_at | a bus |
+| bus_crew | id, school_id, staff_id (unique), role (driver / assistant), licence_expires_on, vehicle_id, created_at | drivers and assistants are staff records (category drivers_support) |
+| transport_zones | id, school_id, name (unique), fee_per_term, created_at, updated_at | fee goes on the invoice as "Transport · <zone>" |
+| routes | id, school_id, name (unique), vehicle_id, created_at, updated_at | one bus per route |
+| route_stops | id, school_id, route_id, zone_id, name, position, morning_at, afternoon_at, created_at | ordered stops, each in a zone |
+| transport_assignments | id, school_id, pupil_id, route_id, stop_id, term_id, effective_on, status, ended_on, created_by, created_at | one active row per pupil; moves end the old row |
+| transport_changes | id, school_id, pupil_id, kind (join / leave), route_name, effective_on, amount (signed), reason, invoice_line_id, entered_by, entered_by_name, created_at | the Accountant's mid-term charges and credits |
+
+`school_profiles` gained `bus_mid_term_rule` (full_term / manual) in S12. Details: `docs/sprints/S12/data-and-api.md`.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A

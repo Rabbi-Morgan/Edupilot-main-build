@@ -247,20 +247,20 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A12.d1 Routes | 2056:74 | Screen, desktop layout | S12 |  |
-| A12.d2 Route detail | 2056:281 | Screen, desktop layout | S12 |  |
-| A12.m1 Routes | 2056:495 | Screen, mobile layout | S12 |  |
-| A12.m2 Route detail | 2056:577 | Screen, mobile layout | S12 |  |
-| A12.m3 Vehicles | 2096:1044 | Screen, mobile layout | S12 |  |
-| A12.m4 Drivers and assistants | 2096:1158 | Screen, mobile layout | S12 |  |
-| A12.d3 Vehicles | 2097:453 | Screen, desktop layout | S12 |  |
-| A12.d4 Drivers and assistants | 2097:819 | Screen, desktop layout | S12 |  |
-| A12.d5 Zones and zone fees | 2097:1253 | Screen, desktop layout | S12 |  |
-| A12.d6 Pupil assignment | 2097:1574 | Screen, desktop layout | S12 |  |
-| A12.m5 Zones and zone fees | 2097:2002 | Screen, mobile layout | S12 |  |
-| A12.m6 Pupil assignment | 2097:2105 | Screen, mobile layout | S12 |  |
-| A12.d7 Mid-term join or leave | 2099:859 | Screen, desktop layout | S12 |  |
-| A12.m7 Mid-term join or leave | 2099:1196 | Screen, mobile layout | S12 |  |
+| A12.d1 Routes | 2056:74 | Screen, desktop layout | S12 | Built: `/transport` (Seats free tile, gap #106) |
+| A12.d2 Route detail | 2056:281 | Screen, desktop layout | S12 | Built: `/transport/routes/[id]` (↑ / ↓, gaps #105, #107) |
+| A12.m1 Routes | 2056:495 | Screen, mobile layout | S12 | Built: `/transport` at phone width |
+| A12.m2 Route detail | 2056:577 | Screen, mobile layout | S12 | Built: `/transport/routes/[id]` at phone width |
+| A12.m3 Vehicles | 2096:1044 | Screen, mobile layout | S12 | Built: `/transport/vehicles` at phone width |
+| A12.m4 Drivers and assistants | 2096:1158 | Screen, mobile layout | S12 | Built: `/transport/crew` at phone width |
+| A12.d3 Vehicles | 2097:453 | Screen, desktop layout | S12 | Built: `/transport/vehicles` (form, gap #104) |
+| A12.d4 Drivers and assistants | 2097:819 | Screen, desktop layout | S12 | Built: `/transport/crew` (gap #108) |
+| A12.d5 Zones and zone fees | 2097:1253 | Screen, desktop layout | S12 | Built: `/transport/zones` (fees for fee setters only, gap #110) |
+| A12.d6 Pupil assignment | 2097:1574 | Screen, desktop layout | S12 | Built: `/transport/assignments` (gap #109) |
+| A12.m5 Zones and zone fees | 2097:2002 | Screen, mobile layout | S12 | Built: `/transport/zones` at phone width |
+| A12.m6 Pupil assignment | 2097:2105 | Screen, mobile layout | S12 | Built: `/transport/assignments` at phone width |
+| A12.d7 Mid-term join or leave | 2099:859 | Screen, desktop layout | S12 | Built: `/transport/mid-term` |
+| A12.m7 Mid-term join or leave | 2099:1196 | Screen, mobile layout | S12 | Built: `/transport/mid-term` at phone width |
 
 ### 15 — A13 Calendar (page 2051:77)
 

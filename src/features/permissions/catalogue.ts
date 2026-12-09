@@ -1,7 +1,7 @@
 // Every permission the app knows, in the order the Permissions matrix shows them
 // (Figma A04.2, node 2040:372). Server code checks these keys; the UI only hides links.
 //
-// The default ticks for each group live in SQL (latest version: drizzle/0025_s11_rls.sql, function
+// The default ticks for each group live in SQL (latest version: drizzle/0027_s12_rls.sql, function
 // edupilot_seed_school) so new schools get them automatically when their row is created.
 // Later sprints enforce the keys they own (e.g. S9 enforces payments.confirm).
 
@@ -70,6 +70,15 @@ export const PERMISSIONS = [
   { key: "portal.view", label: "Use the parent portal" },
   { key: "result_links.manage", label: "Create and share result links" },
   { key: "result_links.view", label: "See and revoke result links" },
+  // S12. Not in Figma A04.2 (DESIGN-GAPS.md). Transport, role matrix A12: the Administrator sets
+  // up buses, crew, routes and zones; Administration and the Administrator put pupils on buses;
+  // zone fees are for Director, Administration and Accountant (the Administrator never handles
+  // fees); only the Accountant enters mid-term lines (drizzle/0027_s12_rls.sql).
+  { key: "transport.manage", label: "Set up buses, routes and zones" },
+  { key: "transport.view", label: "See transport" },
+  { key: "transport.assign", label: "Put pupils on buses" },
+  { key: "transport.fees", label: "Set zone fees" },
+  { key: "transport.midterm", label: "Enter mid-term bus charges and credits" },
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number]["key"];

@@ -3,6 +3,7 @@
 //   - Issue invoices: "View fees and revenue" (Accountant, Director).
 //   - Open invoices: that, "Record payments" or "Override the fee block" (access.ts).
 //   - Term and session totals: "View fees and revenue" only (plan S9 acceptance).
+// S12: a pupil on a bus also gets the zone fee as a line (transport/fees.ts).
 // An invoice is a snapshot: names and amounts are copied from the fee items when it is issued.
 import { desc, eq, inArray } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
@@ -20,6 +21,7 @@ import { itemApplies } from "./items";
 import { feeLinesNet } from "./ledger-calc";
 import { loadInvoice, loadInvoices, type InvoiceRow, type PaymentRow } from "./ledger";
 import { addDays } from "./money";
+import { busLinesForTerm } from "@/features/transport/fees";
 
 // "INV-1001", "INV-1002", … per school.
 async function nextInvoiceNumber(tx: TenantTx): Promise<number> {
@@ -40,7 +42,6 @@ export async function issueInvoices(actor: Actor, termId: string, now = new Date
       if (!term) throw new InputError("Choose the term to bill.");
       const { today, dueDays } = await feeToday(tx, now);
       const items = await tx.select().from(feeItems).where(eq(feeItems.status, "active")).orderBy(feeItems.createdAt);
-      if (items.length === 0) throw new InputError("Add at least one active fee item first (Fees → Fee items).");
 
       const people = await tx
         .select({
@@ -56,6 +57,8 @@ export async function issueInvoices(actor: Actor, termId: string, now = new Date
         .leftJoin(classes, eq(classes.id, classArms.classId))
         .where(eq(pupils.status, "active"))
         .orderBy(pupils.lastName, pupils.firstName);
+      const bus = await busLinesForTerm(tx, term, people.map((p) => p.id));
+      if (items.length === 0 && bus.size === 0) throw new InputError("Add at least one active fee item first (Fees → Fee items).");
       const billed = new Set((await tx.select({ pupilId: invoices.pupilId }).from(invoices).where(eq(invoices.termId, termId))).map((r) => r.pupilId));
 
       // Items billed before, for "once a session" and "once per pupil".
@@ -76,13 +79,18 @@ export async function issueInvoices(actor: Actor, termId: string, now = new Date
       let totalBilled = 0;
       for (const pupil of people) {
         if (billed.has(pupil.id)) continue;
-        const lines = items.filter((item) => {
+        const itemLines = items.filter((item) => {
           if (!itemApplies(item, { id: pupil.id, classId: pupil.classId, level: pupil.level })) return false;
           const key = `${pupil.id}:${item.id}`;
           if (item.schedule === "once") return !hadEver.has(key);
           if (item.schedule === "session") return !hadThisSession.has(key);
           return true;
         });
+        const busLine = bus.get(pupil.id);
+        const lines = [
+          ...itemLines.map((item) => ({ feeItemId: item.id as string | null, name: item.name, amount: item.amount, blocksAccess: item.blocksAccess, allowInstalments: item.allowInstalments })),
+          ...(busLine ? [{ feeItemId: null, name: busLine.name, amount: busLine.amount, blocksAccess: false, allowInstalments: false }] : []),
+        ];
         if (lines.length === 0) {
           nothingToBill += 1;
           continue;
@@ -94,17 +102,7 @@ export async function issueInvoices(actor: Actor, termId: string, now = new Date
           .values({ schoolId: actor.schoolId, pupilId: pupil.id, termId, number: invoiceNumber, issuedOn: today, dueOn, issuedBy: actor.userId })
           .returning({ id: invoices.id });
         await tx.insert(invoiceLines).values(
-          lines.map((item) => ({
-            schoolId: actor.schoolId,
-            invoiceId: invoice.id,
-            feeItemId: item.id,
-            kind: "fee" as const,
-            name: item.name,
-            amount: item.amount,
-            blocksAccess: item.blocksAccess,
-            allowInstalments: item.allowInstalments,
-            createdBy: actor.userId,
-          })),
+          lines.map((line) => ({ schoolId: actor.schoolId, invoiceId: invoice.id, kind: "fee" as const, ...line, createdBy: actor.userId })),
         );
         const total = lines.reduce((sum, l) => sum + l.amount, 0);
         totalBilled += total;

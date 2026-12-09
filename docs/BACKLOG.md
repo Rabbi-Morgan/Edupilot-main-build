@@ -84,3 +84,12 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Portal: Practice / homework card on the parent home (Figma A09).
 - Portal: in-app notifications (bell) for parents.
 - Result links: bulk Send on WhatsApp for a whole class.
+- Transport: scan on / off the bus (out of scope in S12).
+- Transport: late-bus messages to parents (out of scope in S12).
+- Transport: live bus tracking (out of scope in S12).
+- Transport: route optimisation (out of scope in S12).
+- Transport: "Asked for transport" requests from parents and the "Unassigned" tile (Figma A12.d1).
+- Transport: class teacher sees the buses of their own pupils (role matrix A12 "own").
+- Transport: weekly licence-expiry reminder email (today the crew page flags it).
+- Transport: drag to reorder stops (today ↑ / ↓ buttons).
+- Transport: automatic proration for mid-term joiners (today a manual line).

@@ -9,6 +9,7 @@ import { requireActor } from "@/features/auth/current-user";
 import { can, type Actor } from "@/features/permissions/actor";
 import { mayOpenFeeItems, mayOpenInvoices } from "@/features/fees/access";
 import { mayOpenNotices } from "@/features/notices/broadcasts";
+import { transportMenu } from "@/features/transport/access";
 import { isParentOnly, mayUsePortal } from "@/features/portal/children";
 import { mayOpenResultLinks } from "@/features/result-links/links";
 import { mayOpenReports } from "@/features/reports/access";
@@ -180,12 +181,18 @@ function sidebarFor(actor: Actor): SidebarLink[] {
     ...(can(actor, "school.manage") ? [{ href: "/setup/notifications", label: "Delivery settings" }] : []),
   ];
   const noticeLinks: SidebarLink[] = noticeChildren.length ? [{ href: noticeChildren[0].href, icon: "bell", label: "Notices", children: noticeChildren }] : [];
+  // Figma A12 sidebar: Transport with its six pages (S12), each shown by role (transport/access.ts).
+  const transportChildren = transportMenu(actor);
+  const transportLinks: SidebarLink[] = transportChildren.length
+    ? [{ href: transportChildren[0].href, icon: "bus", label: "Transport", children: transportChildren }]
+    : [];
   const setup = [
     ...pupilLinks,
     ...attendanceLinks,
     ...resultsLinks,
     ...feeLinks,
     ...noticeLinks,
+    ...transportLinks,
     ...admissionLinks,
     calendarLink,
     ...staffLinks,

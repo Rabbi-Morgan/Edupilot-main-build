@@ -179,3 +179,11 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | Result links: Administrator and Administration create and send; the Director sees and revokes (owner's choice, the matrix) | The office sends links; the head can stop one. |
 | Sign-in link lifetime stays 10 minutes (the brief says 15) | Unchanged from S1; shorter is safer. |
 | WhatsApp sharing uses wa.me click-to-chat from the staff member's phone; each send is logged | No WhatsApp API cost; the school's own number. |
+| Bus fee is a zone fee per term, added by `issueInvoices()` as its own line ("Transport · <zone>") that never blocks results | One invoice per term already exists (S9); a missed bus fee should not hide a report card. |
+| A pupil put on a bus after this term's invoices were issued is billed on the next term's invoice (owner's choice) | Invoices are a snapshot; the Accountant can add a mid-term charge if needed. |
+| Mid-term rule per school: "Full term fee" (default) or "Accountant decides for late joiners"; nothing is prorated automatically (owner's choice) | Proration rules differ per school; a manual line with a reason is clear and audited. |
+| Mid-term charge = a new fee line; credit = an adjustment of type credit against the bus fee line, at most what is left of it | Reuses the S9 ledger; lines are never edited. |
+| Drivers and assistants come from staff records (category "Drivers and support") (owner's choice) | One record per person; no second staff list. |
+| A full bus refuses another pupil; warnings at 80% and 95% of seats (owner's choice) | Seats are a safety limit; moves within the same route take no extra seat. |
+| The Administrator sets up transport but never sees or sets zone fees (role matrix A12) | Fees stay with Director, Administration and Accountant. |
+| Stops are reordered with up / down buttons instead of drag | Works on phones and keyboards; no drag library. |

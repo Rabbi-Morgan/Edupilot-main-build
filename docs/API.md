@@ -86,6 +86,12 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /results/links?term=, /results/links/new, /results/links/[id] | S11 | `result_links.view` (create, copy, send: `result_links.manage`) | Result links. Figma A07.15–17 |
 | /r/[token] | S11 | public; last four phone digits, then a 30-minute pass | A parent's result link |
 | /auth/link?token= | S11 | public | Sign in button page (replaces the S1 GET route) |
+| /transport | S12 | `transport.view`, `.manage` or `.assign` | Routes overview. Figma A12.d1 |
+| /transport/routes/new, /transport/routes/[id] | S12 | new: `transport.manage`; detail: as /transport | Route: stops, pupils, bus and driver. Figma A12.d2 |
+| /transport/vehicles, /transport/crew (`?edit=`) | S12 | as /transport (edit: `transport.manage`) | Buses; drivers and assistants. Figma A12.d3 / A12.d4 |
+| /transport/zones?edit= | S12 | as /transport, or `transport.fees` | Zones; fees and the mid-term rule only with `transport.fees`. Figma A12.d5 |
+| /transport/assignments | S12 | as /transport (assign: `transport.assign`) | Pupil assignment. Figma A12.d6 |
+| /transport/mid-term | S12 | `transport.midterm`, or `fees.view` + `transport.view` | Mid-term join or leave. Figma A12.d7 |
 
 ## Server actions
 
@@ -171,6 +177,11 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | revokeResultLinkAction | src/features/result-links/actions.ts | S11 | `result_links.view` | `result_link.revoked` | Stop a link |
 | unlockResultLinkAction, reissueResultLinkAction, shareResultLinkAction | src/features/result-links/actions.ts | S11 | `result_links.manage` | `result_link.unlocked`, `result_link.reissued`, event `shared` | Unlock, new link, open WhatsApp |
 | checkLinkDigitsAction | src/features/result-links/actions.ts | S11 | public | link events | The four-digit check; sets the pass cookie |
+| saveVehicleAction, saveCrewAction, saveZoneAction, saveRouteAction | src/features/transport/actions.ts | S12 | `transport.manage` | `vehicle.*`, `bus_crew.*`, `zone.added` / `zone.renamed`, `route.*` | Buses, crew, zones, routes |
+| addStopAction, moveStopAction, removeStopAction | src/features/transport/actions.ts | S12 | `transport.manage` | `route_stop.added`, `.moved`, `.removed` | Stops on a route |
+| saveZoneFeeAction, saveMidTermRuleAction | src/features/transport/actions.ts | S12 | `transport.fees` | `zone.fee_changed`, `transport.mid_term_rule_changed` | Zone fee per term; mid-term rule |
+| assignPupilAction, endAssignmentAction | src/features/transport/actions.ts | S12 | `transport.assign` | `transport.assigned`, `transport.moved`, `transport.ended` | Put a pupil on a bus, move them, take them off |
+| addMidTermChangeAction | src/features/transport/actions.ts | S12 | `transport.midterm` | `transport.mid_term_line` | Mid-term charge or credit on the invoice |
 
 ## Route handlers (HTTP endpoints)
 

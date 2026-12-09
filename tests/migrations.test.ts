@@ -31,6 +31,7 @@ describe("migrations", () => {
       "attendance_marks",
       "audit_log",
       "broadcasts",
+      "bus_crew",
       "calendar_events",
       "class_approvals",
       "class_arms",
@@ -60,6 +61,8 @@ describe("migrations", () => {
       "result_link_events",
       "result_links",
       "result_sheets",
+      "route_stops",
+      "routes",
       "rubric_levels",
       "school_notes",
       "school_profiles",
@@ -72,8 +75,12 @@ describe("migrations", () => {
       "subjects",
       "term_schemes",
       "terms",
+      "transport_assignments",
+      "transport_changes",
+      "transport_zones",
       "user_groups",
       "users",
+      "vehicles",
     ]);
   });
 
@@ -94,8 +101,9 @@ describe("migrations", () => {
         'attendance_corrections', 'report_schemes', 'term_schemes', 'subject_results', 'result_sheets',
         'class_approvals', 'pupil_comments', 'result_history', 'report_layouts', 'fee_items', 'invoices',
         'invoice_lines', 'payments', 'instalment_plans', 'fee_block_overrides', 'messages', 'broadcasts',
-        'messaging_channels', 'result_links', 'result_link_events') order by relname`;
-    expect(rows).toHaveLength(50);
+        'messaging_channels', 'result_links', 'result_link_events', 'vehicles', 'bus_crew', 'transport_zones', 'routes',
+        'route_stops', 'transport_assignments', 'transport_changes') order by relname`;
+    expect(rows).toHaveLength(57);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 

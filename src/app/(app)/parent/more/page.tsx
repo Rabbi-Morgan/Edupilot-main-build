@@ -44,7 +44,7 @@ export default async function ParentMorePage() {
 
       <h2 className={styles.sectionTitle}>Your children</h2>
       {profile.children.length === 0 && <p className={styles.empty}>No children on record.</p>}
-      {profile.children.map(({ child, classTeacher, subjects }) => (
+      {profile.children.map(({ child, classTeacher, subjects, bus }) => (
         <section key={child.id} className={styles.card} aria-label={child.name}>
           <div className={styles.cardHead}>
             <Avatar name={child.name} size={52} photoUrl={child.photoVersion ? photoUrlFor(child.id, child.photoVersion) : undefined} />
@@ -66,11 +66,18 @@ export default async function ParentMorePage() {
                 <span className={styles.rowTitle}>{s.teacher}</span>
               </li>
             ))}
-            {/* Transport (S12) fills this in. */}
             <li className={styles.row}>
               <span className={styles.rowMeta}>Bus route and zone</span>
-              <span className={styles.rowTitle}>Not on a school bus</span>
+              <span className={styles.rowTitle}>{bus ? `${bus.routeName} · ${bus.zoneName}` : "Not on a school bus"}</span>
             </li>
+            {bus && (
+              <li className={styles.row}>
+                <span className={styles.rowMeta}>Stop</span>
+                <span className={styles.rowTitle}>
+                  {[bus.stopName, bus.morningAt && `pick-up ${bus.morningAt}`, bus.afternoonAt && `drop-off ${bus.afternoonAt}`].filter(Boolean).join(" · ")}
+                </span>
+              </li>
+            )}
           </ul>
         </section>
       ))}

@@ -72,6 +72,7 @@ src/
       notices/            /notices (sent notices), /new (broadcast), /log (queue and log)
       parent/             parent portal: /parent (home), /results, /attendance, /fees, /notices, /more, /photo
       results/links/      result links for staff: list, /new, /[id]
+      transport/          /transport (routes), /routes/new, /routes/[id], /vehicles, /crew, /zones, /assignments, /mid-term
     gate/                 /gate — phone gate scanner (full screen, outside the menu layout)
     print/report-cards/   A4 report cards to print or save as PDF (outside the menu layout)
     print/receipts/       A4 receipt for a confirmed payment (outside the menu layout)
@@ -116,6 +117,8 @@ src/
     portal/               parent portal: children.ts (which children), summary.ts, pages.ts, account.ts
                           (bank reference, receipts, photo, own contact details)
     result-links/         rules.ts (token, digits, WhatsApp), links.ts (staff), viewer.ts (public, CROSS-SCHOOL)
+    transport/            rules.ts (seats, licence, mid-term rule), setup.ts (buses, crew, zones, routes, stops),
+                          assignments.ts, fees.ts (zone fees, bus lines for issueInvoices), midterm.ts, overview.ts, access.ts
   lib/                    names.ts (greetingName), format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
                           csv.ts (parseCsv, toCsv), input-error.ts (InputError: shown to the person)
   config/env.ts           environment validation (getEnv)

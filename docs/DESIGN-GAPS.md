@@ -108,3 +108,11 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 101 | A07.16 shows **Second check** as a choice | S11 | Always the last four phone digits | Field |
 | 102 | A07.m3 phone layout of the report card | S11 | A4 card, scrolls (BACKLOG) | Phone card |
 | 103 | Permissions matrix has no rows for **Use the parent portal**, **Create and share result links**, **See and revoke result links** | S11 | Rows added by the catalogue | Matrix rows |
+| 104 | No frame for **Add route**, **Add stop**, or the **add / edit bus** and **add / edit driver** forms | S12 | Card forms under the tables (A12 style); route edit on the route page | Four forms |
+| 105 | A12.d2 says pupils are "billed the Route 3 fee"; the brief bills **per zone** | S12 | Zone fee; route page shows each stop's zone | Wording |
+| 106 | A12.d1 **Unassigned · Asked for transport** tile | S12 | "Seats free" tile; requests not modelled (BACKLOG) | — |
+| 107 | A12.d2 stops are **dragged** to reorder | S12 | ↑ / ↓ buttons | — |
+| 108 | A12.d4 "Licence expiry is checked each week" | S12 | Shown on the page as a chip per driver; no weekly email (BACKLOG) | — |
+| 109 | A12.d6 class teacher's **own pupils** view | S12 | Not built (BACKLOG) | — |
+| 110 | No frame for the **mid-term rule** setting | S12 | Card on the zones page, for fee setters only | Setting |
+| 111 | Permissions matrix has no **transport** rows | S12 | Rows added by the catalogue | Matrix rows |

@@ -1,0 +1,10 @@
+/* Small layout pieces for the transport pages. Colours come from tokens.css via the shared
+   components; nothing is hard-coded here. */
+
+/* Up, down and Remove on one line in the stop table. */
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
