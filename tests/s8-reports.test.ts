@@ -255,7 +255,8 @@ describe("report cards", () => {
     for (const [name, call, refused, allowed] of cases) {
       it(`${name}: allowed groups succeed, others are refused`, async () => {
         for (const actor of refused()) await expect(call(actor)).rejects.toThrow(ForbiddenError);
-        for (const actor of allowed()) await expect(call(actor)).resolves.toBeDefined();
+        // Allowed: the call finishes without an error (saveReportSettings returns nothing).
+        for (const actor of allowed()) await call(actor);
       });
     }
 
