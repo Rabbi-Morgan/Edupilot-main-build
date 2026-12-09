@@ -83,10 +83,11 @@ Goal from the plan: teachers enter scores, authorised people approve.
 
 ## Not done / open
 
-- **The automated tests were not run.** Windows Application Control blocks Vitest's native
-  file `node_modules/@rolldown/binding-win32-x64-msvc/rolldown-binding.win32-x64-msvc.node`
-  ("An Application Control policy has blocked this file"). Lint and type-check pass. The S7
-  tests are written and must be run once the block is lifted (see `acceptance.md` step 1).
+- **The automated tests ran in GitHub CI, not on this computer.** Windows Application Control
+  blocks Vitest's native file
+  `node_modules/@rolldown/binding-win32-x64-msvc/rolldown-binding.win32-x64-msvc.node`
+  ("An Application Control policy has blocked this file"). Lint and type-check pass locally.
+  The full suite, including `s7-results`, passed in CI on commit e622ed0 (Linux).
 - **Speed**: on the dev database (about 1.5 s per round trip from here), a 5-pupil save took
   about 16 s and a page about 10–20 s. That is much slower next to the dev database than it
   would be in production, but measure it in S17.

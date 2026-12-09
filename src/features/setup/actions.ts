@@ -36,6 +36,7 @@ export async function saveProfileAction(_prev: SetupFormState, form: FormData): 
       name: text(form, "name"),
       shortName: text(form, "shortName"),
       motto: text(form, "motto"),
+      headName: text(form, "headName"),
       schoolType: text(form, "schoolType"),
       address: text(form, "address"),
       phone: text(form, "phone"),

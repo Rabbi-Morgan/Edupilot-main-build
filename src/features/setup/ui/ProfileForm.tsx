@@ -51,6 +51,12 @@ export function ProfileForm({ profile, logoUrl }: { profile: Profile; logoUrl: s
               <Input label="Short name" name="shortName" defaultValue={profile.shortName} />
               <Input label="Motto" name="motto" defaultValue={profile.motto} />
               <Input
+                label="Head of School name"
+                name="headName"
+                defaultValue={profile.headName}
+                helper="Printed under the Head of School signature on report cards."
+              />
+              <Input
                 className={styles.wide}
                 label="School type"
                 name="schoolType"

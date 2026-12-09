@@ -271,6 +271,14 @@ Indexes (school_id, status) and (school_id, guardian_phone). `school_profiles` g
 | pupil_comments | school_id, term_id, pupil_id (primary key together), class_teacher_comment, head_comment, updated_by, updated_at | |
 | result_history | id, school_id, term_id, class_arm_id, action (submitted / approved / reopened / edited), detail, by_user, created_at | approval history on the class page |
 
+### report_layouts (S8)
+
+| Table | Columns | Notes |
+|---|---|---|
+| report_layouts | school_id, level (primary key together), layout (classic / subject_comments / landscape, default classic), updated_by, updated_at | no row = classic; early years always prints the early years card |
+
+`subjects` gained `report_group` (text, default '') and `grade_only` (boolean, default false), and `school_profiles` gained `head_name` (text, default '') in S8.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A

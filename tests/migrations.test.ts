@@ -45,6 +45,7 @@ describe("migrations", () => {
       "pupil_comments",
       "pupil_subjects",
       "pupils",
+      "report_layouts",
       "report_schemes",
       "result_history",
       "result_sheets",
@@ -80,8 +81,8 @@ describe("migrations", () => {
         'pupils', 'pupil_subjects', 'staff', 'arm_class_teachers', 'subject_teachers',
         'applications', 'calendar_events', 'open_days', 'attendance_marks', 'class_registers',
         'attendance_corrections', 'report_schemes', 'term_schemes', 'subject_results', 'result_sheets',
-        'class_approvals', 'pupil_comments', 'result_history') order by relname`;
-    expect(rows).toHaveLength(38);
+        'class_approvals', 'pupil_comments', 'result_history', 'report_layouts') order by relname`;
+    expect(rows).toHaveLength(39);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 

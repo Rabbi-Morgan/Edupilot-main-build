@@ -152,10 +152,10 @@ Each sprint updates this file with the node ids it actually used.
 |---|---|---|---|---|
 | A07.1 Score entry | 2044:74 | Screen, desktop layout | S7 | Built: `/results/entry` (subject comment column, #63) |
 | A07.2 Results approval | 2044:325 | Screen, desktop layout | S7 | Built: `/results/approval` |
-| A07.3 Report card A4 | 2044:560 | Screen, desktop layout | S8 |  |
+| A07.3 Report card A4 | 2044:560 | Screen, desktop layout | S8 | Built: Classic layout, `/print/report-cards` |
 | A07.m1 Score entry | 2050:243 | Screen, mobile layout | S7 | Built: `/results/entry` at phone width |
 | A07.m2 Results approval | 2050:404 | Screen, mobile layout | S7 | Built: `/results/approval` at phone width |
-| A07.m3 Report card | 2050:492 | Screen, mobile layout | S8 |  |
+| A07.m3 Report card | 2050:492 | Screen, mobile layout | S8 | Not built: the A4 card scrolls on a phone (BACKLOG, S11) |
 | A07.4 Report schemes | 2120:537 | Screen, desktop layout | S7 or S8 (confirm with owner) | Built: `/results/schemes` (one per level, #66) |
 | A07.5 Scheme editor: components and max marks | 2120:1027 | Screen, desktop layout | S7 or S8 (confirm with owner) | Built: `/results/schemes/[level]` (no Display and layout tab, #64) |
 | A07.6 Scheme editor: grade bands | 2120:1490 | Screen, desktop layout | S7 | S2 reuses its table for the school default bands (`/setup/grading`); Built: `/results/schemes/[level]` |
@@ -165,8 +165,8 @@ Each sprint updates this file with the node ids it actually used.
 | A07.10 Comments: traits and homework | 2121:952 | Screen, desktop layout | S7 | Not built (BACKLOG, owner's choice) |
 | A07.11 Comments: class comment and comment bank | 2121:1418 | Screen, desktop layout | S7 | Built: `/results/class-comment` (no comment bank: BACKLOG) |
 | A07.12 Approval: reopen and history | 2121:1975 | Screen, desktop layout | S7 | Built: `/results/approval/[armId]` |
-| A07.13 Report generation | 2121:2458 | Screen, desktop layout | S7 or S8 (confirm with owner) | Not built (S8) |
-| A07.14 Generation queue and bulk print | 2121:2929 | Screen, desktop layout | S8 |  |
+| A07.13 Report generation | 2121:2458 | Screen, desktop layout | S7 or S8 (confirm with owner) | Built: `/results/reports` (layout per level, #70) |
+| A07.14 Generation queue and bulk print | 2121:2929 | Screen, desktop layout | S8 | Not built: Print class prints every card (#71) |
 | A07.15 Result links | 2121:3450 | Screen, desktop layout | S7 | Not built (S11, owner's choice) |
 | A07.16 Create result links | 2121:3971 | Screen, desktop layout | S7 | Not built (S11, owner's choice) |
 | A07.17 Result link detail | 2121:4240 | Screen, desktop layout | S7 | Not built (S11, owner's choice) |
@@ -179,26 +179,26 @@ Each sprint updates this file with the node ids it actually used.
 | A07.m10 Traits and homework | 2121:5495 | Screen, mobile layout | S7 or S8 (confirm with owner) | Not built (BACKLOG) |
 | A07.m11 Class comment | 2121:5673 | Screen, mobile layout | S7 | Built: `/results/class-comment` at phone width |
 | A07.m12 Approval history | 2121:5845 | Screen, mobile layout | S7 | Built: `/results/approval/[armId]` at phone width |
-| A07.m13 Report generation | 2121:5969 | Screen, mobile layout | S7 or S8 (confirm with owner) |  |
-| A07.m14 Generation queue | 2121:6082 | Screen, mobile layout | S7 or S8 (confirm with owner) |  |
+| A07.m13 Report generation | 2121:5969 | Screen, mobile layout | S7 or S8 (confirm with owner) | Built: `/results/reports` at phone width |
+| A07.m14 Generation queue | 2121:6082 | Screen, mobile layout | S7 or S8 (confirm with owner) | Not built (#71) |
 | A07.m15 Result links | 2121:6181 | Screen, mobile layout | S7 |  |
 | A07.m16 Create result links | 2121:6291 | Screen, mobile layout | S7 |  |
 | A07.m17 Result link detail | 2121:6388 | Screen, mobile layout | S7 |  |
-| A07.18 Early years report card A4 (rubric) | 2123:2034 | Screen, desktop layout | S8 |  |
+| A07.18 Early years report card A4 (rubric) | 2123:2034 | Screen, desktop layout | S8 | Built: Early years layout, `/print/report-cards` |
 | A07.19 Rubric entry: early years | 2124:1938 | Screen, desktop layout | S7 |  |
 | A07.20 Early years scheme: areas and rubric levels | 2124:2402 | Screen, desktop layout | S7 or S8 (confirm with owner) | S2 reuses its rubric levels table (`/setup/grading`) |
 | A07.21 Head of School comment | 2124:3022 | Screen, desktop layout | S7 |  |
 | A07.m18 Rubric entry: early years | 2124:3474 | Screen, mobile layout | S7 |  |
-| A07.m19 Early years report card | 2124:3668 | Screen, mobile layout | S8 |  |
+| A07.m19 Early years report card | 2124:3668 | Screen, mobile layout | S8 | Not built: the A4 card scrolls on a phone (BACKLOG, S11) |
 | A07.m20 Head of School comment | 2124:3799 | Screen, mobile layout | S7 |  |
 | A07.m21 Early years scheme | 2124:3917 | Screen, mobile layout | S7 or S8 (confirm with owner) |  |
 | A07.22 Signature: class teacher | 2129:2175 | Screen, desktop layout | S7 or S8 (confirm with owner) |  |
 | A07.23 Signature: Head of School | 2129:2439 | Screen, desktop layout | S7 or S8 (confirm with owner) |  |
 | A07.m22 Signature: class teacher | 2129:2763 | Screen, mobile layout | S7 or S8 (confirm with owner) |  |
 | A07.m23 Signature: Head of School | 2129:2927 | Screen, mobile layout | S7 or S8 (confirm with owner) |  |
-| A07.3b Report card A4: with subject teacher comments | 2140:2365 | Screen, desktop layout | S8 |  |
-| A07.3c Report card A4 landscape (page 1) | 2142:2380 | Screen, desktop layout | S8 |  |
-| A07.3c Report card A4 landscape (page 2) | 2142:2634 | Screen, desktop layout | S8 |  |
+| A07.3b Report card A4: with subject teacher comments | 2140:2365 | Screen, desktop layout | S8 | Built: With subject teacher comments layout |
+| A07.3c Report card A4 landscape (page 1) | 2142:2380 | Screen, desktop layout | S8 | Built: Landscape layout page 1 |
+| A07.3c Report card A4 landscape (page 2) | 2142:2634 | Screen, desktop layout | S8 | Built: Landscape layout page 2 (no traits or homework, #72) |
 
 ### 10 — A08 Fees and Payments (page 2017:277)
 

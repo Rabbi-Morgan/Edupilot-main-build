@@ -47,8 +47,13 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Measure the gate scan speed on a real mid-range phone against the production database (dev database is about 1 s per query).
 - Results: comment bank (Figma A07.11), traits and homework (A07.10), signatures.
 - Results: term scheme copies screen (A07.7) to view or reset a term's copy.
-- Results: report generation and bulk print (A07.13–14, S8), result links for parents (A07.15–17, S11).
+- Results: result links for parents (A07.15–17, S11).
 - Results: enter or correct scores for a past term (today only the open term).
 - Results: offline score entry that saves when back online.
-- Scheme editor "Display and layout" tab (S8 report layout).
 - Score entry list: one query for every sheet's pupil count instead of one per sheet (slow on the dev database).
+- Report cards: background generation queue with cached PDF files and bulk print status (Figma A07.14), for result day (S17 load test).
+- Report cards: effective traits (1–5) and homework rating, entered by class teachers, on the landscape card page 2.
+- Report cards: signature images for the class teacher and Head of School (Figma A07.22–23).
+- Report cards: the plan's "popular (coloured)" and "normal" layouts, once designed in Figma.
+- Report cards: a phone layout of the card (Figma A07.m3, A07.m19) for the parent portal (S11); today the A4 card scrolls sideways on a phone.
+- Report cards: keep the previous version when an approved, already-sent card is reopened (brief 13.5).

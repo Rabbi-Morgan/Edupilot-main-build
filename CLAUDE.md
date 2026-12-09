@@ -65,7 +65,9 @@ src/
       calendar/           /calendar (month), /events, /new, /[id], /approval, /import, /open-days
       attendance/         /attendance (monitor), /absentees (+ /export CSV), /register, /corrections, /new
       results/            /results (score entry list), /entry, /class-comment, /approval, /approval/[armId] (+ /head-comments), /schemes, /schemes/[level]
+                          /results/reports (report cards per class), /reports/[armId]
     gate/                 /gate — phone gate scanner (full screen, outside the menu layout)
+    print/report-cards/   A4 report cards to print or save as PDF (outside the menu layout)
     apply/[slug]/         public online application form (no sign-in), done page, logo
     sign-in/, welcome/    sign-in screens (Figma A02); auth/link/ is the emailed-link handler
     no-access/            shown when a page needs a permission you do not have
@@ -92,6 +94,8 @@ src/
                           (monitor, absentees), settings.ts (late / end of day), totals.ts (for reports)
     results/              calc.ts (totals, grades, averages: reuse in S8), schemes.ts, access.ts (who edits which sheet),
                           sheets.ts (score entry), approval.ts (approve / reopen), comments.ts, state.ts (history)
+    reports/              card-calc.ts (card numbers), cards.ts (getClassCards), layouts.ts (layout per level,
+                          subject groups), access.ts (who sees which class), list.ts, ui/ (one file per layout)
   lib/                    format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
                           csv.ts (parseCsv, toCsv), input-error.ts (InputError: shown to the person)
   config/env.ts           environment validation (getEnv)

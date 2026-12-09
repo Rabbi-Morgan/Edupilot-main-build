@@ -120,6 +120,20 @@
       "when": 1796807175652,
       "tag": "0016_s7_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796813199627,
+      "tag": "0017_s8_report_cards",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796813208823,
+      "tag": "0018_s8_rls",
+      "breakpoints": true
     }
   ]
 }

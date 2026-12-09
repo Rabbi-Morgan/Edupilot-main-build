@@ -20,6 +20,7 @@ const profileInput = (changes: Partial<ProfileInput> = {}): ProfileInput => ({
   name: "Wakefield International School",
   shortName: "WIS",
   motto: "Learning to lead",
+  headName: "",
   schoolType: "Primary and Secondary",
   address: "12 School Road, Lagos",
   phone: "+234 800 000 0000",

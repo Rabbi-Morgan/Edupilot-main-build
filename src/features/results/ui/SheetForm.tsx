@@ -5,12 +5,13 @@
 // Totals and grades update as you type with the same sums the server uses (calc.ts).
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { Button } from "@/components/Button/Button";
-import { StatusChip, type ChipTone } from "@/components/StatusChip/StatusChip";
+import { StatusChip } from "@/components/StatusChip/StatusChip";
 import type { SchemeBand, SchemeComponent } from "@/db/schema";
 import styles from "@/features/pupils/ui/people.module.css";
 import { saveSheetAction, type ResultsFormState } from "../actions";
 import { averageOf, bandFor, isMark, totalOf } from "../calc";
 import type { SheetRow } from "../sheets";
+import { gradeTone } from "./grade-tone";
 import own from "./results.module.css";
 
 type Props = {
@@ -26,13 +27,6 @@ type Props = {
 };
 
 // Grade chip colour (Figma A07.1): top band green, second blue, below the pass mark red, others amber.
-export function gradeTone(grade: string, total: number | null, bands: SchemeBand[], passMark: number): ChipTone {
-  if (total === null) return "neutral";
-  if (total < passMark) return "danger";
-  const index = bands.findIndex((b) => b.grade === grade);
-  return index === 0 ? "success" : index === 1 ? "info" : "warning";
-}
-
 type Marks = Record<string, Record<string, string>>;
 
 export function SheetForm({ armId, subjectId, components, bands, passMark, rubric, rows, editable, canSubmit }: Props) {

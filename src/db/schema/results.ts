@@ -29,6 +29,23 @@ export const reportSchemes = pgTable(
   (table) => [primaryKey({ columns: [table.schoolId, table.level] })],
 );
 
+// S8: which report card a level prints (Figma A07.3, A07.3b, A07.3c). A level without a row
+// prints "classic". Early years always prints the rubric card (A07.18), so it has no row.
+export type ReportLayout = "classic" | "subject_comments" | "landscape";
+export const reportLayouts = pgTable(
+  "report_layouts",
+  {
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id, { onDelete: "cascade" }),
+    level: text("level").notNull(),
+    layout: text("layout").$type<ReportLayout>().notNull().default("classic"),
+    updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.schoolId, table.level] })],
+);
+
 // The scheme a term used, copied when the term's first score for that level is saved, so a
 // scheme edit applies from the next term and past results never change (Figma A07.4 note).
 export const termSchemes = pgTable(

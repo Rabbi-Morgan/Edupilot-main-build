@@ -68,6 +68,9 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /results/approval/[armId] | S7 | the same | Subjects, Approve, Reopen with a reason, approval history. Figma A07.12 |
 | /results/approval/[armId]/head-comments | S7 | the same | Head of School comment per pupil |
 | /results/schemes, /results/schemes/[level] | S7 | `school.manage` | Report schemes per level: components, grade bands, pass mark. Figma A07.4–A07.6 |
+| /results/reports?term= | S8 | `reports.print`, `results.approve`, `results.edit_any`, or class teacher (own arms) | Report cards per class: layout, approved or preview, Print class. Figma A07.13 |
+| /results/reports/[armId]?term= | S8 | the same, for that arm | The class's pupils with days present, average, grade and a link to each card |
+| /print/report-cards?arm=&term=&pupil= | S8 | the same; a whole class only once approved | A4 report cards outside the menu, Print or save as PDF. Figma A07.3, A07.3b, A07.3c, A07.18 |
 
 ## Server actions
 
@@ -135,6 +138,7 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | approveClassAction, approveAllAction | src/features/results/actions.ts | S7 | `results.approve` | `results.approved` | Approve one class, or every class with all subjects in |
 | reopenClassAction | src/features/results/actions.ts | S7 | `results.approve` | `results.reopened` (with the reason) | Send every subject of a class back to draft |
 | saveSchemeAction | src/features/results/actions.ts | S7 | `school.manage` | `scheme.saved` | Components, grade bands and pass mark of a level |
+| saveReportSettingsAction | src/features/reports/actions.ts | S8 | `school.manage` | `report_layout.saved` | Report card layout of a level, subject groups and grade-only subjects |
 
 ## Route handlers (HTTP endpoints)
 

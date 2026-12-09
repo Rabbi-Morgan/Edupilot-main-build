@@ -1,0 +1,464 @@
+/* Report cards (Figma A07.3, A07.3b, A07.3c, A07.18). Sized in millimetres so the screen preview
+   and the printed A4 page are the same. Colours come from tokens.css; the school theme sets
+   --brand-*. Grade letters are always printed beside their colour (black-and-white printers). */
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6) 0;
+}
+
+.page {
+  position: relative;
+  box-sizing: border-box;
+  width: 210mm;
+  min-height: 297mm;
+  padding: 11mm 12mm 9mm;
+  display: flex;
+  flex-direction: column;
+  gap: 3mm;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-md);
+  font: 400 10pt/1.4 var(--font-ui);
+}
+
+.landscape {
+  width: 297mm;
+  min-height: 210mm;
+  height: 210mm;
+  padding: 8mm 9mm;
+  gap: 3mm;
+  font-size: 8.5pt;
+  page: landscape;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@page landscape {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@media print {
+  .sheet {
+    display: block;
+    padding: 0;
+  }
+  .page {
+    box-shadow: none;
+    break-after: page;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* Header: logo, school, report title. */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 4mm;
+  padding-bottom: 3mm;
+  border-bottom: 2px solid var(--brand-primary);
+}
+.logo {
+  width: 14mm;
+  height: 14mm;
+  flex: none;
+  border-radius: var(--radius-md);
+  object-fit: contain;
+}
+.logoText {
+  display: grid;
+  place-items: center;
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+  font: 700 10pt var(--font-heading);
+}
+.schoolBlock {
+  flex: 1;
+  min-width: 0;
+}
+.schoolName {
+  margin: 0;
+  font: 700 17pt/1.2 var(--font-heading);
+  letter-spacing: -0.3px;
+}
+.schoolLine {
+  margin: 1mm 0 0;
+  color: var(--color-text-secondary);
+  font-size: 8.5pt;
+}
+.titleBlock {
+  text-align: right;
+}
+.reportTitle {
+  margin: 0;
+  color: var(--brand-text);
+  font-size: 8.5pt;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.termTitle {
+  margin: 1mm 0 0;
+  font: 600 10.5pt var(--font-ui);
+}
+
+/* Preview strip until the class is approved. */
+.preview {
+  padding: 2mm 3mm;
+  border-radius: var(--radius-md);
+  background: var(--color-status-warning-bg);
+  color: var(--color-status-warning-fg);
+  font: 600 9pt var(--font-ui);
+  text-align: center;
+}
+
+/* Pupil panel (portrait cards). */
+.panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 2mm 5mm;
+  align-items: start;
+  padding: 3mm 4mm;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+}
+.label {
+  color: var(--color-text-secondary);
+  font-size: 8pt;
+}
+.value {
+  font-weight: 600;
+}
+.photo {
+  grid-row: span 2;
+  width: 22mm;
+  height: 22mm;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+}
+.initials {
+  display: grid;
+  place-items: center;
+  background: var(--brand-subtle);
+  border: 1px solid var(--brand-subtle-border);
+  color: var(--brand-text);
+  font: 700 16pt var(--font-heading);
+}
+
+/* Subject tables. */
+.tableWrap {
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th {
+  padding: 1.6mm 3mm;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  font-size: 8.5pt;
+  text-align: left;
+}
+/* Tight rows so 14 subjects still fit one A4 page. */
+.table td {
+  padding: 1.3mm 3mm;
+  border-top: 1px solid var(--color-border-default);
+  vertical-align: middle;
+}
+.subject {
+  font-weight: 600;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.total {
+  font-weight: 700;
+}
+.missing {
+  color: var(--color-text-muted);
+}
+
+/* Summary tiles: total score, average, overall grade. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3mm;
+}
+.tile {
+  padding: 3mm 4mm;
+  border-radius: var(--radius-lg);
+  background: var(--brand-subtle);
+}
+.tileValue {
+  margin: 1mm 0 0;
+  color: var(--brand-text);
+  font: 600 14pt var(--font-heading);
+}
+
+/* Comments. */
+.comment {
+  padding: 2.5mm 4mm;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+.commentText {
+  margin: 1mm 0 0;
+  white-space: pre-line;
+}
+.key {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 8pt;
+}
+
+/* Signatures and approval. */
+.footer {
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 8mm;
+}
+.signature {
+  width: 50mm;
+}
+.signName {
+  min-height: 7mm;
+  padding-bottom: 1mm;
+  border-bottom: 1px solid var(--color-border-strong);
+  font: italic 400 13pt var(--font-heading);
+}
+.signRole {
+  margin: 1.5mm 0 0;
+  color: var(--color-text-secondary);
+  font-size: 8pt;
+}
+.approved {
+  margin-left: auto;
+  padding: 2mm 4mm;
+  border: 1px solid var(--color-status-success-solid);
+  border-radius: var(--radius-md);
+  background: var(--color-status-success-bg);
+  color: var(--color-status-success-fg);
+  font: 500 8.5pt var(--font-ui);
+}
+
+/* Landscape (A07.3c). */
+.infoRow {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 0.9fr 1.1fr;
+  gap: 3mm;
+}
+.infoBox {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6mm 4mm;
+  padding: 3mm;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+}
+.photoBox {
+  display: flex;
+  gap: 4mm;
+  align-items: center;
+  padding: 2mm 3mm;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-subtle);
+}
+.bigAverage {
+  color: var(--brand-text);
+  font: 700 13pt var(--font-heading);
+}
+.band {
+  padding: 1.5mm;
+  border-radius: var(--radius-sm);
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+  font: 600 8pt var(--font-ui);
+  text-align: center;
+  text-transform: uppercase;
+}
+.wide {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--color-border-default);
+}
+.wide th {
+  padding: 1.2mm 1.5mm;
+  background: var(--brand-subtle);
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  text-align: center;
+}
+.wide td {
+  padding: 1mm 1.5mm;
+  border-top: 1px solid var(--color-border-default);
+  text-align: center;
+}
+.wide .left {
+  text-align: left;
+}
+.groupCell {
+  width: 6mm;
+  background: var(--color-bg-subtle);
+  color: var(--brand-text);
+  font-size: 7pt;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.remarkCell {
+  border-left: 1px solid var(--color-border-default);
+  text-align: left !important;
+}
+.small {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 7.5pt;
+}
+.pageTwoHeader {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 2mm;
+  border-bottom: 2px solid var(--brand-primary);
+  font-weight: 600;
+}
+.boxes {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 3mm;
+}
+.box {
+  padding: 3mm 4mm;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+}
+.boxTitle {
+  margin: 0 0 2mm;
+  color: var(--brand-text);
+  font-size: 7.5pt;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.keyGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5mm 4mm;
+}
+.twoComments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3mm;
+}
+.twoComments .box {
+  min-height: 35mm;
+}
+.nextTerm {
+  margin-left: auto;
+  min-width: 80mm;
+  padding: 3mm 5mm;
+  border-radius: var(--radius-lg);
+  background: var(--brand-subtle);
+}
+.nextTermDate {
+  margin: 1mm 0 0;
+  font: 700 13pt var(--font-heading);
+}
+
+/* Chart (pupil vs class average). */
+.chart {
+  width: 100%;
+  height: auto;
+}
+.barPupil {
+  fill: var(--brand-primary);
+}
+.barClass {
+  fill: var(--color-border-strong);
+}
+.axis {
+  stroke: var(--color-border-default);
+}
+.chartText {
+  fill: var(--color-text-secondary);
+  font: 400 7px var(--font-ui);
+}
+.chartValue {
+  fill: var(--color-text-primary);
+  font: 600 7px var(--font-ui);
+}
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 5mm;
+  font-size: 7.5pt;
+}
+.swatch {
+  display: inline-block;
+  width: 3mm;
+  height: 3mm;
+  margin-right: 1mm;
+  vertical-align: middle;
+  border-radius: 1px;
+}
+
+/* Early years (A07.18). */
+.dot {
+  display: inline-block;
+  width: 3mm;
+  height: 3mm;
+  border-radius: 50%;
+  background: var(--brand-primary);
+}
+.center {
+  text-align: center !important;
+}
+
+/* Toolbar on screen only. */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-border-default);
+}
+.toolbarTitle {
+  flex: 1;
+  font: 600 15px/22px var(--font-heading);
+}
+.canvas {
+  min-height: 100vh;
+  background: var(--color-bg-canvas);
+}
+@media print {
+  .toolbar {
+    display: none;
+  }
+  .canvas {
+    background: none;
+  }
+}
+
+/* Landscape signatures carry the date on the same line. */
+.landscape .signature {
+  width: 75mm;
+}

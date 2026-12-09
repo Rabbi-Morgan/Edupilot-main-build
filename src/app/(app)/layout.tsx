@@ -7,6 +7,7 @@ import { ToastProvider } from "@/components/Toast/Toast";
 import { signOutAction } from "@/features/auth/actions";
 import { requireActor } from "@/features/auth/current-user";
 import { can, type Actor } from "@/features/permissions/actor";
+import { mayOpenReports } from "@/features/reports/access";
 import { getBranding } from "@/features/setup/profile";
 import { getCurrentTerm } from "@/features/setup/terms";
 
@@ -124,6 +125,8 @@ function sidebarFor(actor: Actor): SidebarLink[] {
     ...(can(actor, "scores.enter") || seesApproval ? [{ href: "/results", label: "Score entry" }] : []),
     ...(seesApproval ? [{ href: "/results/approval", label: "Approval" }] : []),
     ...(can(actor, "school.manage") ? [{ href: "/results/schemes", label: "Report schemes" }] : []),
+    // S8: everyone who may open report cards (src/features/reports/access.ts decides which classes).
+    ...(mayOpenReports(actor) ? [{ href: "/results/reports", label: "Report cards" }] : []),
   ];
   const resultsLinks: SidebarLink[] = resultsChildren.length
     ? [{ href: resultsChildren[0].href, icon: "results", label: "Results", children: resultsChildren }]

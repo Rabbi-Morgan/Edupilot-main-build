@@ -12,6 +12,8 @@ export const schoolProfiles = pgTable("school_profiles", {
     .references(() => schools.id, { onDelete: "cascade" }),
   shortName: text("short_name").notNull().default(""),
   motto: text("motto").notNull().default(""),
+  // S8: the name printed under the Head of School signature line on report cards.
+  headName: text("head_name").notNull().default(""),
   schoolType: text("school_type").notNull().default(""),
   address: text("address").notNull().default(""),
   phone: text("phone").notNull().default(""),

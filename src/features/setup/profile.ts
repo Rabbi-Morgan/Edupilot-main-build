@@ -18,6 +18,8 @@ export type ProfileInput = {
   name: string;
   shortName: string;
   motto: string;
+  // S8: printed under the Head of School signature line on report cards.
+  headName: string;
   schoolType: string;
   address: string;
   phone: string;
@@ -35,6 +37,7 @@ export type Profile = ProfileInput & { hasLogo: boolean; logoUpdatedAt: Date | n
 const PROFILE_FIELDS = {
   shortName: schoolProfiles.shortName,
   motto: schoolProfiles.motto,
+  headName: schoolProfiles.headName,
   schoolType: schoolProfiles.schoolType,
   address: schoolProfiles.address,
   phone: schoolProfiles.phone,

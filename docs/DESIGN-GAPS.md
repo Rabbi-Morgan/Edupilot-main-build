@@ -73,3 +73,10 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 66 | A07.4 schemes **Applies to** chosen classes | S7 | One scheme per level (owner's choice); the list shows the level | — |
 | 67 | A07.1 shows one teacher per sheet; a subject with no assigned teacher has no design | S7 | "Not assigned" in the teacher column; the class teacher fills it | — |
 | 68 | No **Head of School comment** screen | S7 | Same layout as the class comment, one row per pupil, from the class approval page | Head comments |
+| 69 | No frame for the **Report card** settings of a level (layout, subject groups, grade only) | S8 | Card under the scheme editor: layout choices, then a Subject / Group / Grade only table | Report card settings |
+| 70 | A07.13 layout tabs **Classic / Detailed / Compact** and **Generate reports** | S8 | Layout is set per level and shown as a column; Print class per approved class; term picker | — |
+| 71 | A07.14 **Generation queue** | S8 | Not built: cards render when opened (owner's choice; BACKLOG) | — |
+| 72 | A07.3c page 2 **Effective traits** and **Homework rating**; its grade key box disagrees with its grade chips | S8 | Traits and homework left out (BACKLOG); the grade key prints the term's real bands | — |
+| 73 | Plan's **popular (coloured)** and **normal** layouts have no frames | S8 | Not built (owner's choice: Figma's four layouts) | Two layouts |
+| 74 | Permissions matrix has no **Print report cards** row | S8 | Row added by the catalogue | Matrix row |
+| 75 | No frame for the class's report card list (pupils with Open card) | S8 | Table: pupil, days present, average, grade, Open card / Preview | Class report cards |
