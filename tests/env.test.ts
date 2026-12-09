@@ -25,6 +25,8 @@ describe("environment validation", () => {
       APP_URL: "http://localhost:3000",
       EMAIL_FROM: "Edupilot <no-reply@localhost>",
       RESEND_API_KEY: undefined,
+      CRON_SECRET: undefined,
+      SECRETS_KEY: undefined,
       IS_PRODUCTION: false,
     });
   });

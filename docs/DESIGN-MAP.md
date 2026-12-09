@@ -133,7 +133,7 @@ Each sprint updates this file with the node ids it actually used.
 | A06.m5 Attendance monitor | 2049:2249 | Screen, mobile layout | S6 |  |
 | A06.6 Gate devices | 2107:343 | Screen, desktop layout | S6 |  |
 | A06.7 Class register (Class Teacher) | 2107:817 | Screen, desktop layout | S6 |  |
-| A06.8 Absentees dashboard | 2107:1389 | Screen, desktop layout | S6 |  |
+| A06.8 Absentees dashboard | 2107:1389 | Screen, desktop layout | S6 / S10 | S10: Caring message column, Send absence notices |  |
 | A06.9 Class absentees (Class Teacher) | 2107:2112 | Screen, desktop layout | S6 |  |
 | A06.10 Attendance corrections | 2107:2681 | Screen, desktop layout | S6 |  |
 | A06.11 New correction | 2107:3148 | Screen, desktop layout | S6 |  |
@@ -275,10 +275,10 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A14.d1 Messages | 2058:74 | Screen, desktop layout | S10 (confirm with owner) | Two-way messaging is not in the S10 list |
-| A14.d2 Broadcast | 2058:231 | Screen, desktop layout | S10 (confirm with owner) | Two-way messaging is not in the S10 list |
-| A14.m1 Notifications | 2058:370 | Screen, mobile layout | S10 (confirm with owner) | Two-way messaging is not in the S10 list |
-| A14.m2 Broadcast | 2058:456 | Screen, mobile layout | S10 (confirm with owner) | Two-way messaging is not in the S10 list |
+| A14.d1 Messages | 2058:74 | Screen, desktop layout | Later | Not built (owner's choice, S10): two-way messages in BACKLOG |
+| A14.d2 Broadcast | 2058:231 | Screen, desktop layout | S10 | Built: `/notices/new`; sent list `/notices` |
+| A14.m1 Notifications | 2058:370 | Screen, mobile layout | Later | Not built: needs two-way messages (BACKLOG) |
+| A14.m2 Broadcast | 2058:456 | Screen, mobile layout | S10 | Built: `/notices/new` at phone width (stacked) |
 
 ### 17 — A15 Reports and Dashboards (page 2051:79)
 
@@ -293,10 +293,10 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A16.1 Announcements list | 2064:74 | Screen, desktop layout | S10 (confirm with owner) | Announcements not named in any sprint |
-| A16.2 New announcement | 2064:343 | Screen, desktop layout | S10 (confirm with owner) | Announcements not named in any sprint |
-| A16.m1 Announcements | 2064:521 | Screen, mobile layout | S10 (confirm with owner) | Announcements not named in any sprint |
-| A16.m2 Announcement detail | 2064:604 | Screen, mobile layout | S10 (confirm with owner) | Announcements not named in any sprint |
+| A16.1 Announcements list | 2064:74 | Screen, desktop layout | Later | Not built in S10 (owner's choice: Broadcast only); DESIGN-GAPS #94 |
+| A16.2 New announcement | 2064:343 | Screen, desktop layout | Later | Not built in S10 (owner's choice: Broadcast only); DESIGN-GAPS #94 |
+| A16.m1 Announcements | 2064:521 | Screen, mobile layout | Later | Not built in S10 (owner's choice: Broadcast only); DESIGN-GAPS #94 |
+| A16.m2 Announcement detail | 2064:604 | Screen, mobile layout | Later | Not built in S10 (owner's choice: Broadcast only); DESIGN-GAPS #94 |
 
 ### 19 — A17 Practice Link (page 2061:75)
 

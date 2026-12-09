@@ -155,6 +155,20 @@
       "when": 1796822304942,
       "tag": "0021_s9_adjustment_target",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796824894402,
+      "tag": "0022_s10_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796824906628,
+      "tag": "0023_s10_rls",
+      "breakpoints": true
     }
   ]
 }

@@ -92,3 +92,11 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 85 | Permissions matrix has no rows for **Set up fee items**, **Override the fee block**, **Record payments** | S9 | Rows added by the catalogue | Matrix rows |
 | 86 | A08.2 block note says unpaid balances "stop gate release" | S9 | The brief's rule: results are hidden, gate is not touched | Note text |
 | 87 | No parent screen to enter the bank reference before A09 (S11) | S9 | Staff record it (owner's choice) | — |
+| 88 | A14.d1 / A14.m1 **Messages** (two-way conversations) | S10 | Not built: not in the plan (BACKLOG) | — |
+| 89 | A14 menu **Templates**, **Delivery settings**, **Queue and log** have no frames | S10 | Delivery settings: a card on School setup → Notifications; Queue and log: table with tabs (A06.8 log style); no templates | Three pages |
+| 90 | A14.d2 audiences **All staff**, **Route 3 parents**, **Unpaid balances**; **In app** channel; **Save draft** | S10 | All parents / levels / classes; email, SMS, WhatsApp; Send now only (BACKLOG) | — |
+| 91 | A14.d2 **SMS credits** banner (credits left) | S10 | Text under the message: SMS parts per parent | Credits source |
+| 92 | No frame for the **sent notices list** | S10 | /notices table: title, sent to, channels, result, sent by, date | Sent list |
+| 93 | A06.8 **Notice not yet sent / Excused** tiles, **Sent by** column, **Caring-message log** section | S10 | "Messages sent" tile, Caring message column with time; log on Notices → Queue and log; no excused (approved absence in BACKLOG) | — |
+| 94 | A16 **Announcements** (list, new, approval) | S10 | Not built: important notices are A14 Broadcast (owner's choice) | Confirm A16's sprint |
+| 95 | Permissions matrix has no rows for **Send important notices**, **See the message log** | S10 | Rows added by the catalogue | Matrix rows |

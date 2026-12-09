@@ -20,7 +20,7 @@ import { issueInvoicesAction } from "@/features/fees/actions";
 import { getFeesOverview, type ClaimRow } from "@/features/fees/invoices";
 import { INVOICE_STATUS, PAYMENT_STATUS } from "@/features/fees/ledger-calc";
 import { naira, nairaShort } from "@/features/fees/money";
-import { ActionForm } from "@/features/fees/ui/ActionForm";
+import { ActionForm } from "@/components/ActionForm/ActionForm";
 import { ConfirmPanel } from "@/features/fees/ui/ConfirmPanel";
 import feeStyles from "@/features/fees/ui/fees.module.css";
 import { can } from "@/features/permissions/actor";

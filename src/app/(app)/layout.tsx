@@ -8,6 +8,7 @@ import { signOutAction } from "@/features/auth/actions";
 import { requireActor } from "@/features/auth/current-user";
 import { can, type Actor } from "@/features/permissions/actor";
 import { mayOpenFeeItems, mayOpenInvoices } from "@/features/fees/access";
+import { mayOpenNotices } from "@/features/notices/broadcasts";
 import { mayOpenReports } from "@/features/reports/access";
 import { getBranding } from "@/features/setup/profile";
 import { getCurrentTerm } from "@/features/setup/terms";
@@ -145,11 +146,21 @@ function sidebarFor(actor: Actor): SidebarLink[] {
     ...(mayOpenFeeItems(actor) ? [{ href: "/fees/items", label: "Fee items" }] : []),
   ];
   const feeLinks: SidebarLink[] = feeChildren.length ? [{ href: feeChildren[0].href, icon: "wallet", label: "Fees", children: feeChildren }] : [];
+  // Figma A14 sidebar: "Notices" with Broadcast, Queue and log and Delivery settings. Messages
+  // (two-way) and Templates are not built (DESIGN-GAPS.md).
+  const noticeChildren = [
+    ...(mayOpenNotices(actor) ? [{ href: "/notices", label: "Broadcast" }] : []),
+    ...(can(actor, "notices.send") ? [{ href: "/notices/new", label: "New broadcast" }] : []),
+    ...(can(actor, "messages.view") ? [{ href: "/notices/log", label: "Queue and log" }] : []),
+    ...(can(actor, "school.manage") ? [{ href: "/setup/notifications", label: "Delivery settings" }] : []),
+  ];
+  const noticeLinks: SidebarLink[] = noticeChildren.length ? [{ href: noticeChildren[0].href, icon: "bell", label: "Notices", children: noticeChildren }] : [];
   const setup = [
     ...pupilLinks,
     ...attendanceLinks,
     ...resultsLinks,
     ...feeLinks,
+    ...noticeLinks,
     ...admissionLinks,
     calendarLink,
     ...staffLinks,
@@ -188,6 +199,7 @@ function bottomNavFor(actor: Actor): BottomNavTab[] {
   if (can(actor, "results.approve")) tabs.push({ href: "/results/approval", icon: "results", label: "Results" });
   else if (can(actor, "scores.enter")) tabs.push({ href: "/results", icon: "results", label: "Results" });
   if (mayOpenInvoices(actor)) tabs.push({ href: "/fees", icon: "wallet", label: "Fees" });
+  if (mayOpenNotices(actor)) tabs.push({ href: "/notices", icon: "bell", label: "Notices" });
   if (can(actor, "pupils.view")) tabs.push({ href: "/pupils", icon: "users", label: "Pupils" });
   if (can(actor, "admissions.view")) tabs.push({ href: "/admissions", icon: "cap", label: "Admissions" });
   tabs.push({ href: "/calendar", icon: "calendar", label: "Calendar" });

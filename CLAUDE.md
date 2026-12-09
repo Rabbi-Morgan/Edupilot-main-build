@@ -35,7 +35,8 @@ read and edit. Clarity over cleverness.
 - Never query a tenant table with `getDb()` directly. Use `withSchool(schoolId, tx => ...)`.
   The only exceptions are the sign-in lookups in `src/features/auth/sign-in.ts` and
   `sessions.ts`, and the public application form's school lookup in
-  `src/features/admissions/public.ts`, all marked "CROSS-SCHOOL ACCESS".
+  `src/features/admissions/public.ts`, and the list of schools in the message tick
+  (`src/features/notices/tick.ts`), all marked "CROSS-SCHOOL ACCESS".
 - Every server action gets the person with `requireActor()` and calls a service function that
   starts with `assertCan(actor, "<permission>")`. Pages use `requirePermission()`.
 - Every change that must be audited calls `recordAudit(tx, ...)` inside the same `withSchool`
@@ -67,9 +68,11 @@ src/
       results/            /results (score entry list), /entry, /class-comment, /approval, /approval/[armId] (+ /head-comments), /schemes, /schemes/[level]
                           /results/reports (report cards per class), /reports/[armId]
       fees/               /fees (overview, tabs), /items, /items/new, /items/[id], /invoices/[id]
+      notices/            /notices (sent notices), /new (broadcast), /log (queue and log)
     gate/                 /gate — phone gate scanner (full screen, outside the menu layout)
     print/report-cards/   A4 report cards to print or save as PDF (outside the menu layout)
     print/receipts/       A4 receipt for a confirmed payment (outside the menu layout)
+    jobs/tick/            POST /jobs/tick — the message tick, called by a scheduler with CRON_SECRET
     apply/[slug]/         public online application form (no sign-in), done page, logo
     sign-in/, welcome/    sign-in screens (Figma A02); auth/link/ is the emailed-link handler
     no-access/            shown when a page needs a permission you do not have
@@ -79,6 +82,7 @@ src/
     dev/mail/             /dev/mail — emails the app would have sent (dev only)
     layout.tsx, fonts.ts  root layout, font loading, theme attribute
   components/<Name>/      one folder per base component (Name.tsx + Name.module.css);
+                          ActionForm (small server-action form with error / saved message),
                           PageHeader (page title bar), Button/ButtonLink (link styled as a button)
   features/<feature>/     service.ts (rules + queries), actions.ts (server actions), ui/
     auth/                 sign-in, sessions, cookies, getActor/requireActor/requirePermission
@@ -101,6 +105,9 @@ src/
     fees/                 block-rule.ts + block.ts (fee block; resultsHiddenFromParents for S11), ledger.ts +
                           ledger-calc.ts (sums, payment order), items.ts, invoices.ts, payments.ts,
                           adjustments.ts (adjustments, instalments, overrides), receipt.ts, emails.ts, access.ts
+    notices/              queue.ts (enqueue, deliverDue, retries), send.ts (email, Termii SMS / WhatsApp),
+                          channels.ts + secret.ts (school's provider key, encrypted), recipients.ts,
+                          absence.ts, reminders.ts, broadcasts.ts, log.ts, tick.ts + dev-ticker.ts
   lib/                    format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
                           csv.ts (parseCsv, toCsv), input-error.ts (InputError: shown to the person)
   config/env.ts           environment validation (getEnv)
@@ -134,7 +141,8 @@ docs/                     architecture, data model, API, decisions, design map/g
 | Apply migrations | `npm run db:migrate` |
 | Browse the database | `npm run db:studio` |
 | Make a school's first Administrator | `npm run admin:create -- you@example.com "Your Name"` (add a school slug to target another school) |
-| See emails in development | http://localhost:3000/dev/mail (or the terminal) |
+| See emails in development | http://localhost:3000/dev/mail (or the terminal); SMS / WhatsApp show there too |
+| Stop the dev message tick | `EDUPILOT_DEV_TICK=off` in `.env.local` |
 
 Tests create a temporary database (`edupilot_test_xxxx`) on the server in `DATABASE_URL`,
 migrate it, and drop it afterwards, so the user in `DATABASE_URL` needs CREATEDB.

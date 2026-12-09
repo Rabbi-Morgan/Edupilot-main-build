@@ -292,6 +292,16 @@ Indexes (school_id, status) and (school_id, guardian_phone). `school_profiles` g
 
 `school_profiles` gained `fee_block_weeks` (default 6) and `invoice_due_days` (default 14) in S9. Details: `docs/sprints/S9/data-and-api.md`.
 
+### messages, broadcasts, messaging_channels (S10)
+
+| Table | Columns | Notes |
+|---|---|---|
+| messages | id, school_id, type, channel (email / sms / whatsapp), recipient, recipient_name, guardian_id, pupil_id, broadcast_id, subject, body, html, dedupe_key, status (queued / sending / sent / failed / skipped), attempts, next_attempt_at, locked_at, last_error, sent_at, created_by, created_at | the queue and the delivery log; dedupe_key unique per school |
+| broadcasts | id, school_id, title, body, audience (all / levels / classes), targets text[], channels text[], recipients, sent_by, created_at | important notices |
+| messaging_channels | school_id (PK), sms_enabled, whatsapp_enabled, api_key_encrypted, sender_id, updated_by, updated_at | the school's Termii account; key encrypted with SECRETS_KEY |
+
+`school_profiles` gained `absence_send_at` (default '10:30') in S10. Details: `docs/sprints/S10/data-and-api.md`.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A
@@ -316,7 +326,8 @@ Director and Administrator.
 
 S6 to S8 add their permissions the same way (see each sprint's data-and-api.md). S9
 (`drizzle/0020_s9_rls.sql`) adds `fees.items`, `fees.override` and `payments.record` for
-Administration, Accountant and Director.
+Administration, Accountant and Director. S10 (`drizzle/0023_s10_rls.sql`) adds `notices.send` (Administration,
+Director) and `messages.view` (Administrator, Director, Administration).
 
 The app role may update `schools.name` only (column grant), and only its own row
 (`schools_update_current_school` policy).

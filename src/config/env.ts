@@ -9,6 +9,12 @@ export type Env = {
   // Email sending. Without RESEND_API_KEY, emails go to the dev inbox (/dev/mail).
   EMAIL_FROM: string;
   RESEND_API_KEY: string | undefined;
+  // S10. Called by the scheduler on /jobs/tick ("Authorization: Bearer <CRON_SECRET>"). Without
+  // it the URL refuses every call; in development the app runs the tick itself.
+  CRON_SECRET: string | undefined;
+  // S10. 32 random bytes, base64. Encrypts each school's SMS / WhatsApp provider key. Without it
+  // (development only) a fixed development key is used; production refuses to save keys.
+  SECRETS_KEY: string | undefined;
   IS_PRODUCTION: boolean;
 };
 
@@ -53,6 +59,8 @@ export function readEnv(source: Record<string, string | undefined> = process.env
     APP_URL: appUrl,
     EMAIL_FROM: value("EMAIL_FROM") ?? "Edupilot <no-reply@localhost>",
     RESEND_API_KEY: value("RESEND_API_KEY"),
+    CRON_SECRET: value("CRON_SECRET"),
+    SECRETS_KEY: value("SECRETS_KEY"),
     IS_PRODUCTION: isProduction,
   };
 }

@@ -47,6 +47,9 @@ export const schoolProfiles = pgTable("school_profiles", {
   // hide results (brief 14.3: 6), and days from issue until an invoice is due.
   feeBlockWeeks: integer("fee_block_weeks").notNull().default(6),
   invoiceDueDays: integer("invoice_due_days").notNull().default(14),
+  // S10: the time the absence messages go out each school day (Notices → Delivery settings).
+  // 10:30 so they reach parents before the brief's 11:00 cutoff, with time for a retry.
+  absenceSendAt: text("absence_send_at").notNull().default("10:30"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

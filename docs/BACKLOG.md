@@ -66,3 +66,14 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Fees: Adjustments and Instalment plans as their own lists (Figma A08 sidebar).
 - Fees: outstanding fees by class report (role matrix).
 - Fees: block warning message to parents before day 43 (role matrix notification list).
+- Notices: two-way Messages with parents (Figma A14.d1, A14.m1).
+- Notices: Templates page with editable wording, placeholders and a test send (role matrix A14).
+- Notices: Save draft and scheduled notices (Figma A14.d2, A16).
+- Notices: audiences "All staff", "Route 3 parents" (S12), "Unpaid balances" (Figma A14.d2).
+- Notices: A16 Announcements list with Director approval for whole-school notices (Figma A16).
+- Notices: in-app channel (needs the S11 parent portal).
+- Notices: SMS credit balance from Termii on the broadcast form (Figma "You have 1,240 credits left").
+- Notices: per-type channel switches (e.g. absence by SMS, notices by email only).
+- Notices: WhatsApp click-to-chat links for staff, logged with the staff name (brief section 15).
+- Notices: parent message when an admission decision is made (S4, off by default).
+- Absentees: the caring-message log section under the table (Figma A06.8); today the log page filters by type.

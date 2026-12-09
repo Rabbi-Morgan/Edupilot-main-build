@@ -76,6 +76,11 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /fees/items/new, /fees/items/[id] | S9 | `fees.items` | Add or edit a fee item |
 | /fees/invoices/[id] | S9 | as /fees; each form checks its own permission | Invoice: items, payments, record / confirm / reverse, adjustments, instalments, fee block. Figma A08.2 / A08.m2 |
 | /print/receipts/[id] | S9 | as /fees | A4 receipt, Print or save as PDF. Figma A08.3 / A08.m4 |
+| /notices?sent= | S10 | `notices.send` or `messages.view` | Sent notices with results. Figma A14 Broadcast |
+| /notices/new | S10 | `notices.send` | New broadcast. Figma A14.d2 / A14.m2 |
+| /notices/log?tab=&type= | S10 | `messages.view` | Queue and log: every message with its result; Try again on failures |
+| /setup/notifications | S2, S10 | `school.manage` | S10 adds the channels card (SMS / WhatsApp via Termii, encrypted key) and the absence send time |
+| /attendance/absentees | S6, S10 | `attendance.view` | S10 adds the Caring message column and Send absence notices |
 
 ## Server actions
 
@@ -150,6 +155,10 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | confirmPaymentAction, rejectPaymentAction, reversePaymentAction | src/features/fees/actions.ts | S9 | `payments.confirm` (never the recorder, for confirm) | `payment.confirmed`, `payment.rejected`, `payment.reversed` | Decide a claim; undo a confirmed payment |
 | addAdjustmentAction, setInstalmentPlanAction | src/features/fees/actions.ts | S9 | `fees.view` | `invoice.adjusted`, `instalment_plan.approved` | Discount / scholarship / waiver / credit / late fee; instalment plan |
 | overrideFeeBlockAction | src/features/fees/actions.ts | S9 | `fees.override` | `fee_block.overridden` | Lift the fee block for a pupil |
+| sendBroadcastAction | src/features/notices/actions.ts | S10 | `notices.send` | `broadcast.sent` | Send an important notice to all parents, levels or classes |
+| saveDeliverySettingsAction | src/features/notices/actions.ts | S10 | `school.manage` | `messaging.settings_changed` | SMS / WhatsApp on or off, Termii sender ID and key, absence send time |
+| sendAbsenceNoticesAction | src/features/notices/actions.ts | S10 | `attendance.view` | `absence_notices.sent` | Send today's absence messages now |
+| retryMessageAction | src/features/notices/actions.ts | S10 | `messages.view` | `message.retried` | Try a failed message again |
 
 ## Route handlers (HTTP endpoints)
 
@@ -162,6 +171,7 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | GET | /calendar/import/template | S5 | `calendar.manage` | The calendar CSV template with a filled-in first term |
 | GET | /attendance/absentees/export?day= | S6 | `attendance.view` | The absentees of a day as CSV |
 | GET | /school/logo | S2 | signed in (own school only) | The school's logo; strict CSP and nosniff so an SVG cannot run scripts; 401 / 404 otherwise |
+| GET, POST | /jobs/tick | S10 | `Authorization: Bearer <CRON_SECRET>` | The message tick for every school (absence messages, reminders, sends and retries). Call every 5 minutes. 503 without CRON_SECRET, 401 with a wrong one |
 
 ## Command line
 

@@ -148,3 +148,24 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | Three new permissions: `fees.items`, `fees.override`, `payments.record` | Plan: fee-item editing by Administration, Director, Accountant; the office records transfers without seeing totals. |
 | Invoice and receipt emails are sent directly, after the change is saved, when their notification switch is on | S10 moves them onto the message queue; a mail failure never undoes a confirmation. |
 | PDF receipts by printing the A4 page (as report cards) | No PDF library. |
+
+## S10 Notifications
+
+| Decision | Why |
+|---|---|
+| Timed sends: a URL (`/jobs/tick`) a scheduler calls every 5 minutes, the queue in Postgres; the dev server runs it every minute (owner's choice) | No Redis or BullMQ to host and maintain yet; works on Vercel Cron or a server crontab. The brief's BullMQ can replace it at the S17 load test if needed. |
+| The `messages` table is both the queue and the delivery log | One row per message: nothing is sent that is not recorded, and the log cannot disagree with what was sent. |
+| A dedupe key per message ("absence:<pupil>:<day>:<channel>") | The tick can run any number of times, from any number of servers, without a parent getting a message twice. |
+| Rows are claimed with FOR UPDATE SKIP LOCKED before sending; a claimed row is reclaimed after 10 minutes | Two runs at once never send the same message; a crash mid-send does not lose it. |
+| Retries after 5, 15 and 60 minutes, then Failed with a Try again button | Plan: "a failed send retries and is logged"; four tries cover a provider outage of over an hour. |
+| A switched-off type queues nothing; a queued message whose type is then switched off is marked Not sent | Plan acceptance: "a switched-off type sends nothing". |
+| Absence: pupils with no scan-in and no morning present mark at the send time, one message per child to the primary guardian (owner's choice) | The brief's rule; approved absences do not exist yet (BACKLOG). |
+| Absence send time is a school setting, default 10:30 | The brief says "by 11:00"; 10:30 leaves time for a retry before 11. No messages after the school day ends. |
+| Calendar reminders for every approved event parents can see, from 08:00 school time; the week-before one is sent at the next run for events approved less than a week ahead | Brief "Notifications [DECIDED]" and its added rules; no reminders at night. Holidays are included ("important notices such as public holidays"). |
+| Important notices: Broadcast (send now) to all parents, levels or classes; Administration and the Director (owner's choice) | The plan's "important notice messages". A16 Announcements with approval wait (BACKLOG). |
+| Two new permissions: `notices.send`, `messages.view` | Sending to every parent and reading parents' contact details in the log are separate from setup. |
+| SMS and WhatsApp through Termii, the school's own key, encrypted with AES-256-GCM (Node crypto, no library) (owner's choice) | Brief: school-paid, optional, credentials encrypted, never in code. One provider for both channels. |
+| Outside production, SMS and WhatsApp go to the dev inbox, never to Termii | No accidental texts or charges from a development machine. |
+| Turning a channel on later sends already-sent reminders again on that channel | Dedupe is per channel; a parent who only had email now also gets the SMS. Accepted as rare. |
+| Fee emails (S9) moved onto the queue | Retries and one log for every parent message. |
+| `ActionForm` moved to `src/components/ActionForm` | Used by fees and notices; one shared form wrapper. |

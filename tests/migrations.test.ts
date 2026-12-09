@@ -30,6 +30,7 @@ describe("migrations", () => {
       "attendance_corrections",
       "attendance_marks",
       "audit_log",
+      "broadcasts",
       "calendar_events",
       "class_approvals",
       "class_arms",
@@ -45,6 +46,8 @@ describe("migrations", () => {
       "instalment_plans",
       "invoice_lines",
       "invoices",
+      "messages",
+      "messaging_channels",
       "notification_settings",
       "open_days",
       "payments",
@@ -88,8 +91,9 @@ describe("migrations", () => {
         'applications', 'calendar_events', 'open_days', 'attendance_marks', 'class_registers',
         'attendance_corrections', 'report_schemes', 'term_schemes', 'subject_results', 'result_sheets',
         'class_approvals', 'pupil_comments', 'result_history', 'report_layouts', 'fee_items', 'invoices',
-        'invoice_lines', 'payments', 'instalment_plans', 'fee_block_overrides') order by relname`;
-    expect(rows).toHaveLength(45);
+        'invoice_lines', 'payments', 'instalment_plans', 'fee_block_overrides', 'messages', 'broadcasts',
+        'messaging_channels') order by relname`;
+    expect(rows).toHaveLength(48);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 

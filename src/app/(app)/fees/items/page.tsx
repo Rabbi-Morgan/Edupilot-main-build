@@ -13,7 +13,7 @@ import { requireAnyPermission } from "@/features/auth/current-user";
 import { saveFeeSettingsAction } from "@/features/fees/actions";
 import { getFeeSettings, listFeeItems } from "@/features/fees/items";
 import { naira } from "@/features/fees/money";
-import { ActionForm } from "@/features/fees/ui/ActionForm";
+import { ActionForm } from "@/components/ActionForm/ActionForm";
 import feeStyles from "@/features/fees/ui/fees.module.css";
 import { can } from "@/features/permissions/actor";
 import styles from "@/features/pupils/ui/people.module.css";

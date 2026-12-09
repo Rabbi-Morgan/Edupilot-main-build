@@ -1,14 +1,14 @@
 // The invoice and receipt emails to parents. Each type has its on/off switch (School setup →
 // Notifications: "New invoice", "Payment confirmed"). The school's bank account is in the
-// invoice email, so the parent knows where to pay (brief 14.2). Sent after the change is saved:
-// a mail failure is logged and never undoes an invoice or a confirmation. S10 moves these onto
-// the message queue with retries.
+// invoice email, so the parent knows where to pay (brief 14.2). Queued after the change is saved
+// and sent at once through the S10 message queue: a failure retries, shows in Notices → Queue and
+// log, and never undoes an invoice or a confirmation.
 import { desc, eq } from "drizzle-orm";
-import type { Db } from "@/db/client";
+import { getDb, type Db } from "@/db/client";
 import { guardians, schoolProfiles, schools } from "@/db/schema";
-import type { TenantTx } from "@/db/tenant";
-import { sendEmail, type EmailMessage } from "@/features/email/send";
-import { isNotificationEnabled } from "@/features/setup/notifications";
+import { withSchool, type TenantTx } from "@/db/tenant";
+import type { EmailMessage } from "@/features/email/send";
+import { deliverDue, enqueue } from "@/features/notices/queue";
 import { formatDay } from "@/lib/format";
 import { naira } from "./money";
 
@@ -80,16 +80,16 @@ export function receiptEmail(input: {
   ]);
 }
 
-export async function sendFeeEmails(schoolId: string, emails: FeeEmail[], db?: Db): Promise<void> {
+export async function sendFeeEmails(schoolId: string, emails: FeeEmail[], db: Db = getDb()): Promise<void> {
   if (emails.length === 0) return;
-  const on = new Map<string, boolean>();
-  for (const email of emails) {
-    if (!on.has(email.type)) on.set(email.type, await isNotificationEnabled(schoolId, email.type, db));
-    if (!on.get(email.type)) continue;
-    try {
-      await sendEmail(email);
-    } catch (error) {
-      console.error(`Fee email to ${email.to} was not sent:`, error);
-    }
+  try {
+    await withSchool(
+      schoolId,
+      (tx) => enqueue(tx, schoolId, emails.map((e) => ({ type: e.type, channel: "email" as const, recipient: e.to, subject: e.subject, body: e.text, html: e.html }))),
+      db,
+    );
+    await deliverDue(schoolId, new Date(), db);
+  } catch (error) {
+    console.error("Fee emails were not queued:", error);
   }
 }

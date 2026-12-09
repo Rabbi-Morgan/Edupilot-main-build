@@ -23,7 +23,7 @@ export async function getNotificationSwitches(actor: Actor, db: Db = getDb()) {
   );
 }
 
-// For the S10 sender: send this type for this school?
+// Send this type for this school? (The S10 queue reads all switches at once: notices/queue.ts.)
 export async function isNotificationEnabled(
   schoolId: string,
   type: NotificationType,

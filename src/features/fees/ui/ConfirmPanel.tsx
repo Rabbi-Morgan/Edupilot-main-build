@@ -10,7 +10,7 @@ import { formatDateTime, formatDay } from "@/lib/format";
 import { confirmPaymentAction, rejectPaymentAction } from "../actions";
 import type { ClaimRow } from "../invoices";
 import { naira } from "../money";
-import { ActionForm } from "./ActionForm";
+import { ActionForm } from "@/components/ActionForm/ActionForm";
 import feeStyles from "./fees.module.css";
 
 export function ConfirmPanel({ claim, canConfirm, back }: { claim: ClaimRow; canConfirm: boolean; back: "overview" | "invoice" }) {
