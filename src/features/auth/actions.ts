@@ -14,7 +14,7 @@ import {
 } from "./cookies";
 import { requireActor } from "./current-user";
 import { revokeMyOtherSessions, revokeMySession } from "./my-sessions";
-import { isValidEmail, normaliseEmail, requestSignIn, signInWithCode } from "./sign-in";
+import { isValidEmail, normaliseEmail, requestSignIn, signInWithCode, signInWithLink } from "./sign-in";
 
 export type FormState = { error?: string };
 
@@ -51,6 +51,17 @@ export async function verifyCodeAction(_prev: FormState, form: FormData): Promis
           : "That code is wrong or has expired.",
     };
   }
+  await setSessionCookie(result.sessionToken);
+  await clearPendingEmail();
+  redirect("/welcome");
+}
+
+// The Sign in button on the page the emailed link opens (/auth/link, S11). Only this press uses
+// the link, so a mail scanner opening the link first does no harm.
+export async function signInWithLinkAction(form: FormData): Promise<void> {
+  const token = String(form.get("token") ?? "");
+  const result = await signInWithLink(getDb(), token, (await headers()).get("user-agent"));
+  if (!result.ok) redirect("/sign-in?expired=1");
   await setSessionCookie(result.sessionToken);
   await clearPendingEmail();
   redirect("/welcome");

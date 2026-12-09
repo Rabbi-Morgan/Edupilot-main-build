@@ -1,0 +1,299 @@
+/* Parent portal (Figma A09). Built phone-first (375 px, A09 mobile frames); from 768 px the
+   child cards sit side by side and notices and events share a row (A09.d1). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 1040px;
+}
+
+.greeting {
+  margin: 0;
+  font: 700 22px/30px var(--font-heading);
+  color: var(--color-text-primary);
+}
+
+.lead {
+  margin: 2px 0 0;
+  font: 400 14px/20px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+/* Child switcher (Figma A09 Home: pills "Amina" · "Tobi"). */
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 6px 16px 6px 6px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  font: 600 14px/20px var(--font-ui);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.pillOn {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+}
+
+.pillInitial {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  background: var(--brand-subtle);
+  color: var(--brand-text);
+  font: 600 12px/16px var(--font-ui);
+}
+
+.pillOn .pillInitial {
+  background: color-mix(in srgb, var(--brand-on-primary) 25%, transparent);
+  color: var(--brand-on-primary);
+}
+
+.cards {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.photo {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  flex: none;
+}
+
+.name {
+  margin: 0;
+  font: 600 18px/26px var(--font-heading);
+  color: var(--color-text-primary);
+}
+
+.meta {
+  margin: 0;
+  font: 400 14px/20px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.tile {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.tileValue {
+  margin: 0;
+  font: 700 28px/36px var(--font-heading);
+  color: var(--color-text-primary);
+}
+
+.tileLabel {
+  margin: 0;
+  font: 400 13px/18px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.sectionTitle {
+  margin: var(--space-2) 0 0;
+  font: 500 12px/16px var(--font-ui);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.cardTitle {
+  margin: 0;
+  font: 600 16px/24px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One row: label on the left, a value or chip on the right (A09.m3–m5 list cards). */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.rowTitle {
+  margin: 0;
+  font: 600 15px/22px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+.rowMeta {
+  margin: 0;
+  font: 400 13px/18px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.amount {
+  font: 600 15px/22px var(--font-ui);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+
+/* Balance due (A09.m4): the school colour. */
+.balance {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+}
+
+.balance p {
+  margin: 0;
+}
+
+.balanceValue {
+  font: 700 34px/42px var(--font-heading);
+}
+
+.balanceNote {
+  font: 400 13px/18px var(--font-ui);
+  opacity: 0.9;
+}
+
+.bank {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px var(--space-3);
+  margin: 0;
+  font: 400 14px/20px var(--font-ui);
+}
+
+.bank dt {
+  color: var(--color-text-secondary);
+}
+
+.bank dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.textLink {
+  font: 600 14px/20px var(--font-ui);
+  color: var(--brand-text);
+}
+
+.notice + .notice {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border-default);
+}
+
+.noticeBody {
+  margin: 4px 0 0;
+  font: 400 14px/20px var(--font-ui);
+  color: var(--color-text-secondary);
+  white-space: pre-wrap;
+}
+
+.empty {
+  margin: 0;
+  font: 400 14px/20px var(--font-ui);
+  color: var(--color-text-muted);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* The A4 report card is wider than a phone: it scrolls sideways (phone layout: BACKLOG). */
+.cardScroll {
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 768px) {
+  .greeting {
+    font-size: 28px;
+    line-height: 36px;
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+}
+
+/* Phones show the chosen child only (A09 mobile); wider screens show every child (A09.d1). */
+.otherChild {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .otherChild {
+    display: flex;
+  }
+}

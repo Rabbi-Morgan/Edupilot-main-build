@@ -1,7 +1,7 @@
 // Encrypts a school's SMS / WhatsApp provider key before it is stored (brief section 12:
 // "credentials are entered in school settings and stored encrypted"). AES-256-GCM from Node's
 // own crypto module: no library. The key comes from SECRETS_KEY (see .env.example).
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { getEnv } from "@/config/env";
 import { InputError } from "@/lib/input-error";
 
@@ -33,4 +33,20 @@ export function decryptSecret(stored: string): string {
   const decipher = createDecipheriv("aes-256-gcm", key(), Buffer.from(iv, "base64"));
   decipher.setAuthTag(Buffer.from(tag, "base64"));
   return Buffer.concat([decipher.update(Buffer.from(data, "base64")), decipher.final()]).toString("utf8");
+}
+
+// A tamper-proof stamp for a short value kept in a cookie (S11 result links: "this browser passed
+// the second check"). HMAC-SHA256 with the same key.
+export function signValue(value: string): string {
+  return `${value}.${createHmac("sha256", key()).update(value).digest("base64url")}`;
+}
+
+// The value, if the stamp is genuine; otherwise null.
+export function readSigned(signed: string): string | null {
+  const at = signed.lastIndexOf(".");
+  if (at < 0) return null;
+  const value = signed.slice(0, at);
+  const expected = Buffer.from(signValue(value));
+  const given = Buffer.from(signed);
+  return expected.length === given.length && timingSafeEqual(expected, given) ? value : null;
 }

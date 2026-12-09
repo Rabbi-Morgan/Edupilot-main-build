@@ -1,0 +1,53 @@
+/* Result link viewer (no sign-in): a calm single column on the school's colours. */
+.page {
+  min-height: 100vh;
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-bg-canvas);
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 420px;
+  margin: 0 auto;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+
+.school {
+  margin: 0;
+  font: 600 14px/20px var(--font-ui);
+  color: var(--brand-text);
+}
+
+.title {
+  margin: 0;
+  font: 700 22px/30px var(--font-heading);
+  color: var(--color-text-primary);
+}
+
+.text {
+  margin: 0;
+  font: 400 14px/20px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.digits {
+  font-family: var(--font-mono);
+  letter-spacing: 0.3em;
+}
+
+.error {
+  margin: 0;
+  font: 500 14px/20px var(--font-ui);
+  color: var(--color-status-danger-fg);
+}

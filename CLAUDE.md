@@ -36,7 +36,8 @@ read and edit. Clarity over cleverness.
   The only exceptions are the sign-in lookups in `src/features/auth/sign-in.ts` and
   `sessions.ts`, and the public application form's school lookup in
   `src/features/admissions/public.ts`, and the list of schools in the message tick
-  (`src/features/notices/tick.ts`), all marked "CROSS-SCHOOL ACCESS".
+  (`src/features/notices/tick.ts`), and the result link lookup by token
+  (`src/features/result-links/viewer.ts`), all marked "CROSS-SCHOOL ACCESS".
 - Every server action gets the person with `requireActor()` and calls a service function that
   starts with `assertCan(actor, "<permission>")`. Pages use `requirePermission()`.
 - Every change that must be audited calls `recordAudit(tx, ...)` inside the same `withSchool`
@@ -69,12 +70,16 @@ src/
                           /results/reports (report cards per class), /reports/[armId]
       fees/               /fees (overview, tabs), /items, /items/new, /items/[id], /invoices/[id]
       notices/            /notices (sent notices), /new (broadcast), /log (queue and log)
+      parent/             parent portal: /parent (home), /results, /attendance, /fees, /notices, /more, /photo
+      results/links/      result links for staff: list, /new, /[id]
     gate/                 /gate — phone gate scanner (full screen, outside the menu layout)
     print/report-cards/   A4 report cards to print or save as PDF (outside the menu layout)
     print/receipts/       A4 receipt for a confirmed payment (outside the menu layout)
+    print/child-card/     a parent's A4 report card
+    r/[token]/            public result link page (last four digits, then the card)
     jobs/tick/            POST /jobs/tick — the message tick, called by a scheduler with CRON_SECRET
     apply/[slug]/         public online application form (no sign-in), done page, logo
-    sign-in/, welcome/    sign-in screens (Figma A02); auth/link/ is the emailed-link handler
+    sign-in/, welcome/    sign-in screens (Figma A02); auth/link/ is the Sign in button page for the emailed link
     no-access/            shown when a page needs a permission you do not have
     school/logo/          GET /school/logo — the signed-in school's logo
     health/               /health — app and database status
@@ -108,7 +113,10 @@ src/
     notices/              queue.ts (enqueue, deliverDue, retries), send.ts (email, Termii SMS / WhatsApp),
                           channels.ts + secret.ts (school's provider key, encrypted), recipients.ts,
                           absence.ts, reminders.ts, broadcasts.ts, log.ts, tick.ts + dev-ticker.ts
-  lib/                    format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
+    portal/               parent portal: children.ts (which children), summary.ts, pages.ts, account.ts
+                          (bank reference, receipts, photo, own contact details)
+    result-links/         rules.ts (token, digits, WhatsApp), links.ts (staff), viewer.ts (public, CROSS-SCHOOL)
+  lib/                    names.ts (greetingName), format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
                           csv.ts (parseCsv, toCsv), input-error.ts (InputError: shown to the person)
   config/env.ts           environment validation (getEnv)
   db/

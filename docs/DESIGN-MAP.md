@@ -167,9 +167,9 @@ Each sprint updates this file with the node ids it actually used.
 | A07.12 Approval: reopen and history | 2121:1975 | Screen, desktop layout | S7 | Built: `/results/approval/[armId]` |
 | A07.13 Report generation | 2121:2458 | Screen, desktop layout | S7 or S8 (confirm with owner) | Built: `/results/reports` (layout per level, #70) |
 | A07.14 Generation queue and bulk print | 2121:2929 | Screen, desktop layout | S8 | Not built: Print class prints every card (#71) |
-| A07.15 Result links | 2121:3450 | Screen, desktop layout | S7 | Not built (S11, owner's choice) |
-| A07.16 Create result links | 2121:3971 | Screen, desktop layout | S7 | Not built (S11, owner's choice) |
-| A07.17 Result link detail | 2121:4240 | Screen, desktop layout | S7 | Not built (S11, owner's choice) |
+| A07.15 Result links | 2121:3450 | Screen, desktop layout | S11 | Built: `/results/links` |
+| A07.16 Create result links | 2121:3971 | Screen, desktop layout | S11 | Built: `/results/links/new` (gap #101) |
+| A07.17 Result link detail | 2121:4240 | Screen, desktop layout | S11 | Built: `/results/links/[id]` |
 | A07.m4 Report schemes | 2121:4674 | Screen, mobile layout | S7 or S8 (confirm with owner) | Built: `/results/schemes` at phone width |
 | A07.m5 Scheme editor | 2121:4798 | Screen, mobile layout | S7 or S8 (confirm with owner) | Built: `/results/schemes/[level]` at phone width |
 | A07.m6 Grade bands | 2121:4930 | Screen, mobile layout | S7 | Built: `/results/schemes/[level]` at phone width |
@@ -216,14 +216,14 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A09 Parent / 1 Home · Amina · Mobile 375 | 2031:2 | Screen, mobile layout | S11 |  |
-| A09 Parent / 2 Home · Tobi · Mobile 375 | 2031:92 | Screen, mobile layout | S11 |  |
-| A09.m3 Child results | 2050:1088 | Screen, mobile layout | S11 |  |
-| A09.m4 Child fees | 2050:1183 | Screen, mobile layout | S11 |  |
-| A09.m5 Child attendance | 2050:1272 | Screen, mobile layout | S11 |  |
-| A09.d1 Parent home | 2052:232 | Screen, desktop layout | S11 |  |
-| A09.d2 Child results | 2052:388 | Screen, desktop layout | S11 |  |
-| A09.d3 Child fees | 2052:620 | Screen, desktop layout | S11 |  |
+| A09 Parent / 1 Home · Amina · Mobile 375 | 2031:2 | Screen, mobile layout | S11 | Built: `/parent` |
+| A09 Parent / 2 Home · Tobi · Mobile 375 | 2031:92 | Screen, mobile layout | S11 | Built: `/parent?child=` |
+| A09.m3 Child results | 2050:1088 | Screen, mobile layout | S11 | Built: `/parent/results` |
+| A09.m4 Child fees | 2050:1183 | Screen, mobile layout | S11 | Built: `/parent/fees` |
+| A09.m5 Child attendance | 2050:1272 | Screen, mobile layout | S11 | Built: `/parent/attendance` |
+| A09.d1 Parent home | 2052:232 | Screen, desktop layout | S11 | Partly: the phone layout widens (BACKLOG) |
+| A09.d2 Child results | 2052:388 | Screen, desktop layout | S11 | Partly: the phone layout widens (BACKLOG) |
+| A09.d3 Child fees | 2052:620 | Screen, desktop layout | S11 | Partly: the phone layout widens (BACKLOG) |
 
 ### 12 — A10 Promotion (page 2051:74)
 

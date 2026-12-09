@@ -31,44 +31,44 @@ async function referenceUsedOn(tx: TenantTx, reference: string): Promise<string 
 
 export async function recordPayment(actor: Actor, input: RecordInput, now = new Date(), db: Db = getDb()): Promise<string> {
   assertCan(actor, "payments.record");
+  return withSchool(actor.schoolId, (tx) => insertClaim(tx, actor, input, now), db);
+}
+
+// The claim itself, shared by the office (recordPayment) and the parent portal (S11, where the
+// parent enters their own bank reference). The caller checks who may claim on this invoice.
+export async function insertClaim(tx: TenantTx, actor: Actor, input: RecordInput, now: Date): Promise<string> {
   const reference = input.reference.trim();
   if (!reference) throw new InputError("Enter the bank reference from the transfer.");
   const amount = parseAmount(input.amount);
   const transferDate = parseDate(input.transferDate);
   if (!transferDate) throw new InputError("Enter the date of the transfer.");
-  return withSchool(
-    actor.schoolId,
-    async (tx) => {
-      const { today } = await feeToday(tx, now);
-      if (transferDate > today) throw new InputError("The transfer date cannot be in the future.");
-      const invoice = await loadInvoice(tx, input.invoiceId, today);
-      if (!invoice) throw new InputError("That invoice was not found.");
-      const usedOn = await referenceUsedOn(tx, reference);
-      if (usedOn) throw new InputError(`This bank reference was already used on ${usedOn}. Check the transfer before recording it again.`);
-      const open = invoice.balance - invoice.awaiting;
-      if (amount > open) {
-        throw new InputError(
-          open <= 0
-            ? `${invoice.number} has nothing left to pay once the payments waiting for confirmation are confirmed.`
-            : `The amount is more than what is left to pay on ${invoice.number} (${naira(open)}). Overpayments are not handled yet.`,
-        );
-      }
-      const [row] = await tx
-        .insert(payments)
-        .values({ schoolId: actor.schoolId, invoiceId: invoice.id, reference, claimedAmount: amount, transferDate, recordedBy: actor.userId })
-        .returning({ id: payments.id });
-      await auditAs(tx, actor, {
-        action: "payment.recorded",
-        summary: `Recorded a ${naira(amount)} transfer for ${invoice.pupilName} (${invoice.number})`,
-        recordType: "payment",
-        recordId: row.id,
-        recordLabel: `${invoice.number} · ${reference}`,
-        newValue: { reference, amount, transferDate, status: "claimed" },
-      });
-      return row.id;
-    },
-    db,
-  );
+  const { today } = await feeToday(tx, now);
+  if (transferDate > today) throw new InputError("The transfer date cannot be in the future.");
+  const invoice = await loadInvoice(tx, input.invoiceId, today);
+  if (!invoice) throw new InputError("That invoice was not found.");
+  const usedOn = await referenceUsedOn(tx, reference);
+  if (usedOn) throw new InputError(`This bank reference was already used on ${usedOn}. Check the transfer before recording it again.`);
+  const open = invoice.balance - invoice.awaiting;
+  if (amount > open) {
+    throw new InputError(
+      open <= 0
+        ? `${invoice.number} has nothing left to pay once the payments waiting for confirmation are confirmed.`
+        : `The amount is more than what is left to pay on ${invoice.number} (${naira(open)}). Overpayments are not handled yet.`,
+    );
+  }
+  const [row] = await tx
+    .insert(payments)
+    .values({ schoolId: actor.schoolId, invoiceId: invoice.id, reference, claimedAmount: amount, transferDate, recordedBy: actor.userId })
+    .returning({ id: payments.id });
+  await auditAs(tx, actor, {
+    action: "payment.recorded",
+    summary: `Recorded a ${naira(amount)} transfer for ${invoice.pupilName} (${invoice.number})`,
+    recordType: "payment",
+    recordId: row.id,
+    recordLabel: `${invoice.number} · ${reference}`,
+    newValue: { reference, amount, transferDate, status: "claimed" },
+  });
+  return row.id;
 }
 
 async function paymentWithInvoice(tx: TenantTx, paymentId: string, today: string) {

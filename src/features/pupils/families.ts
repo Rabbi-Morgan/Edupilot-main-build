@@ -7,6 +7,7 @@ import { getDb, type Db } from "@/db/client";
 import { classArms, classes, families, guardians, pupils } from "@/db/schema";
 import { withSchool, type TenantTx } from "@/db/tenant";
 import { auditAs } from "@/features/audit/record";
+import { deliverDue, enqueue } from "@/features/notices/queue";
 import { assertCan, type Actor } from "@/features/permissions/actor";
 import { armDisplayName } from "@/features/setup/arm-label";
 import { InputError } from "@/lib/input-error";
@@ -180,6 +181,7 @@ export async function updateGuardian(
 ): Promise<void> {
   assertCan(actor, "pupils.edit");
   const clean = cleanGuardian(input);
+  let notifyOld = false;
   await withSchool(
     actor.schoolId,
     async (tx) => {
@@ -208,9 +210,30 @@ export async function updateGuardian(
         oldValue: { fullName: current.fullName, relationship: current.relationship, phone: current.phone, email: current.email, isPrimary: current.isPrimary },
         newValue: { ...clean, isPrimary },
       });
+      // S11: the parent portal follows the guardian's email, so a new email moves portal access.
+      // The old address is told (brief 15.2 "lost access": "the old email notified").
+      if (current.email && current.email.toLowerCase() !== clean.email.toLowerCase()) {
+        await enqueue(tx, actor.schoolId, [
+          {
+            type: "contact_changed",
+            channel: "email",
+            recipient: current.email,
+            recipientName: current.fullName,
+            guardianId,
+            subject: `Your email for ${actor.schoolName} was changed`,
+            body: [
+              `The school changed the email address on your record to ${clean.email || "none"}.`,
+              "Parent portal sign-in now uses the new address. If you did not ask for this, contact the school office.",
+            ].join("\n"),
+            createdBy: actor.userId,
+          },
+        ]);
+        notifyOld = true;
+      }
     },
     db,
   );
+  if (notifyOld) await deliverDue(actor.schoolId, new Date(), db).catch((error) => console.error("Guardian email change:", error));
 }
 
 export async function removeGuardian(actor: Actor, guardianId: string, db: Db = getDb()): Promise<void> {

@@ -81,6 +81,11 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /notices/log?tab=&type= | S10 | `messages.view` | Queue and log: every message with its result; Try again on failures |
 | /setup/notifications | S2, S10 | `school.manage` | S10 adds the channels card (SMS / WhatsApp via Termii, encrypted key) and the absence send time |
 | /attendance/absentees | S6, S10 | `attendance.view` | S10 adds the Caring message column and Send absence notices |
+| /parent, /parent/results, /parent/attendance, /parent/fees, /parent/notices, /parent/more (`?child=`) | S11 | `portal.view`, own children only | Parent portal. Figma A09 |
+| /print/child-card?child=&term= | S11 | `portal.view`, own child, not fee blocked | A4 report card for a parent |
+| /results/links?term=, /results/links/new, /results/links/[id] | S11 | `result_links.view` (create, copy, send: `result_links.manage`) | Result links. Figma A07.15–17 |
+| /r/[token] | S11 | public; last four phone digits, then a 30-minute pass | A parent's result link |
+| /auth/link?token= | S11 | public | Sign in button page (replaces the S1 GET route) |
 
 ## Server actions
 
@@ -159,12 +164,20 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | saveDeliverySettingsAction | src/features/notices/actions.ts | S10 | `school.manage` | `messaging.settings_changed` | SMS / WhatsApp on or off, Termii sender ID and key, absence send time |
 | sendAbsenceNoticesAction | src/features/notices/actions.ts | S10 | `attendance.view` | `absence_notices.sent` | Send today's absence messages now |
 | retryMessageAction | src/features/notices/actions.ts | S10 | `messages.view` | `message.retried` | Try a failed message again |
+| signInWithLinkAction | src/features/auth/actions.ts | S11 | the emailed token | sign-in | Finish signing in from the button page |
+| claimPaymentAction | src/features/portal/actions.ts | S11 | `portal.view`, own child | `payment.recorded` | A parent enters the bank reference |
+| updateMyContactAction | src/features/portal/actions.ts | S11 | `portal.view` | `guardian.contact_changed` | A parent changes their phone or email |
+| createResultLinksAction | src/features/result-links/actions.ts | S11 | `result_links.manage` | `result_links.created` | One link per pupil of a class |
+| revokeResultLinkAction | src/features/result-links/actions.ts | S11 | `result_links.view` | `result_link.revoked` | Stop a link |
+| unlockResultLinkAction, reissueResultLinkAction, shareResultLinkAction | src/features/result-links/actions.ts | S11 | `result_links.manage` | `result_link.unlocked`, `result_link.reissued`, event `shared` | Unlock, new link, open WhatsApp |
+| checkLinkDigitsAction | src/features/result-links/actions.ts | S11 | public | link events | The four-digit check; sets the pass cookie |
 
 ## Route handlers (HTTP endpoints)
 
 | Method | Path | Added in | Permission | Purpose |
 |---|---|---|---|---|
-| GET | /auth/link?token=… | S1 | none (the token is the proof) | Sign in from the emailed link, then go to /welcome; a used or expired link goes to /sign-in?expired=1 |
+| GET | /auth/link?token=… | S1 (removed in S11) | — | Replaced by the Sign in button page so email scanners cannot use the link up |
+| GET | /parent/photo?child=, /r/[token]/photo | S11 | own child; a valid link pass | The child's photo |
 | GET | /pupils/[id]/photo | S3 | `pupils.view` (own school only) | The pupil's photo; 404 if none |
 | GET | /pupils/import/template | S3 | `pupils.edit` | The import template CSV |
 | GET | /apply/[slug]/logo | S4 | public | The school's logo on the online application form |

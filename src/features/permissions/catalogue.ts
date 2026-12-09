@@ -1,7 +1,7 @@
 // Every permission the app knows, in the order the Permissions matrix shows them
 // (Figma A04.2, node 2040:372). Server code checks these keys; the UI only hides links.
 //
-// The default ticks for each group live in SQL (latest version: drizzle/0023_s10_rls.sql, function
+// The default ticks for each group live in SQL (latest version: drizzle/0025_s11_rls.sql, function
 // edupilot_seed_school) so new schools get them automatically when their row is created.
 // Later sprints enforce the keys they own (e.g. S9 enforces payments.confirm).
 
@@ -63,6 +63,13 @@ export const PERMISSIONS = [
   // Administration (role matrix A14; drizzle/0023_s10_rls.sql).
   { key: "notices.send", label: "Send important notices" },
   { key: "messages.view", label: "See the message log" },
+  // S11. Not in Figma A04.2 (DESIGN-GAPS.md). The parent portal (Parent group): a parent sees only
+  // children whose guardian email is their sign-in email. Result links (role matrix A07): create,
+  // share, unlock, revoke for Administrator and Administration; see and revoke for the Director
+  // (owner's choice; drizzle/0025_s11_rls.sql).
+  { key: "portal.view", label: "Use the parent portal" },
+  { key: "result_links.manage", label: "Create and share result links" },
+  { key: "result_links.view", label: "See and revoke result links" },
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number]["key"];

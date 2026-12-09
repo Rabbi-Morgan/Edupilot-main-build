@@ -57,6 +57,8 @@ describe("migrations", () => {
       "report_layouts",
       "report_schemes",
       "result_history",
+      "result_link_events",
+      "result_links",
       "result_sheets",
       "rubric_levels",
       "school_notes",
@@ -92,8 +94,8 @@ describe("migrations", () => {
         'attendance_corrections', 'report_schemes', 'term_schemes', 'subject_results', 'result_sheets',
         'class_approvals', 'pupil_comments', 'result_history', 'report_layouts', 'fee_items', 'invoices',
         'invoice_lines', 'payments', 'instalment_plans', 'fee_block_overrides', 'messages', 'broadcasts',
-        'messaging_channels') order by relname`;
-    expect(rows).toHaveLength(48);
+        'messaging_channels', 'result_links', 'result_link_events') order by relname`;
+    expect(rows).toHaveLength(50);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 

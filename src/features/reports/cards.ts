@@ -117,105 +117,129 @@ async function attendanceRange(tx: TenantTx, term: ReportTerm) {
 
 export type CardsRequest = { armId: string; termId?: string; pupilId?: string };
 
+// Where a card's photo comes from. Staff pages use the staff photo route; the parent portal and
+// result links (S11) pass their own, which check the parent or the link instead.
+export type PhotoUrl = (pupilId: string, version: number) => string;
+const staffPhoto: PhotoUrl = (id, version) => `/pupils/${id}/photo?v=${version}`;
+
 export async function getClassCards(actor: Actor, request: CardsRequest, db: Db = getDb()): Promise<ClassCards> {
   return withSchool(
     actor.schoolId,
     async (tx) => {
       await assertArmReports(tx, actor, request.armId);
-      const arm = await armInfo(tx, request.armId);
-      const { term, terms } = await reportTerm(tx, request.termId);
-      const school = await schoolOf(tx);
-      const scheme = await termScheme(tx, term.id, arm.level);
-      const rubric = isRubricLevel(arm.level) ? await rubricWithMeaning(tx) : [];
-
-      const results = await tx
-        .select({
-          pupilId: subjectResults.pupilId,
-          subjectId: subjectResults.subjectId,
-          marks: subjectResults.marks,
-          rubricLevel: subjectResults.rubricLevel,
-          comment: subjectResults.comment,
-        })
-        .from(subjectResults)
-        .where(and(eq(subjectResults.termId, term.id), eq(subjectResults.classArmId, arm.id)));
-      const pupilIds = [...new Set(results.map((r) => r.pupilId))];
-      const subjectIds = [...new Set(results.map((r) => r.subjectId))];
-
-      const subjectRows: CardSubjectInfo[] = subjectIds.length
-        ? await tx
-            .select({ id: subjects.id, name: subjects.name, group: subjects.reportGroup, gradeOnly: subjects.gradeOnly })
-            .from(subjects)
-            .where(inArray(subjects.id, subjectIds))
-        : [];
-      const numbers = classNumbers(results, subjectRows, scheme.components, scheme.bands);
-
-      const wanted = request.pupilId ? pupilIds.filter((id) => id === request.pupilId) : pupilIds;
-      if (request.pupilId && wanted.length === 0) throw new InputError("That pupil has no results in this class for the term.");
-      const people = wanted.length
-        ? await tx
-            .select({
-              id: pupils.id,
-              firstName: pupils.firstName,
-              lastName: pupils.lastName,
-              admissionNumber: pupils.admissionNumber,
-              gender: pupils.gender,
-              dateOfBirth: pupils.dateOfBirth,
-              photoUpdatedAt: pupils.photoUpdatedAt,
-            })
-            .from(pupils)
-            .where(inArray(pupils.id, wanted))
-            .orderBy(pupils.firstName, pupils.lastName)
-        : [];
-      const comments = wanted.length
-        ? await tx
-            .select({ pupilId: pupilComments.pupilId, classTeacher: pupilComments.classTeacherComment, head: pupilComments.headComment })
-            .from(pupilComments)
-            .where(and(eq(pupilComments.termId, term.id), inArray(pupilComments.pupilId, wanted)))
-        : [];
-      const commentOf = new Map(comments.map((c) => [c.pupilId, c]));
-      const range = await attendanceRange(tx, term);
-      const attendance = await attendanceTotalsIn(tx, wanted, range.from, range.to);
-      const blocked = await blockedPupils(tx, wanted);
-
-      const cards: PupilCard[] = people.map((p) => {
-        const days = attendance.get(p.id) ?? { openDays: 0, present: 0 };
-        return {
-          pupil: {
-            id: p.id,
-            name: `${p.firstName} ${p.lastName}`,
-            admissionNumber: p.admissionNumber,
-            gender: p.gender === "female" ? "Female" : "Male",
-            age: ageOn(p.dateOfBirth, term.opensOn),
-            photoUrl: p.photoUpdatedAt ? `/pupils/${p.id}/photo?v=${p.photoUpdatedAt.getTime()}` : null,
-          },
-          numbers: numbers.pupils.get(p.id)!,
-          attendance: { openDays: days.openDays, present: days.present, absent: days.openDays - days.present },
-          comments: { classTeacher: commentOf.get(p.id)?.classTeacher ?? "", head: commentOf.get(p.id)?.head ?? "" },
-          feeBlocked: blocked.has(p.id),
-        };
-      });
-
-      const { headName, ...card } = school;
-      return {
-        school: card,
-        term,
-        arm,
-        layout: await layoutOf(tx, arm.level),
-        components: scheme.components,
-        bands: scheme.bands,
-        passMark: scheme.passMark,
-        rubric,
-        classSize: pupilIds.length,
-        classAverage: numbers.classAverage,
-        nextTermBegins: nextTermOpens(terms, term),
-        classTeacher: await classTeacherOf(tx, arm.id),
-        headName,
-        approval: await approvalFor(tx, term.id, arm.id),
-        cards,
-      };
+      return buildCards(tx, request, staffPhoto);
     },
     db,
   );
+}
+
+// The cards themselves, with no permission check: callers check who may see them first.
+export async function buildCards(tx: TenantTx, request: CardsRequest, photoUrl: PhotoUrl): Promise<ClassCards> {
+  const arm = await armInfo(tx, request.armId);
+  const { term, terms } = await reportTerm(tx, request.termId);
+  const school = await schoolOf(tx);
+  const scheme = await termScheme(tx, term.id, arm.level);
+  const rubric = isRubricLevel(arm.level) ? await rubricWithMeaning(tx) : [];
+
+  const results = await tx
+    .select({
+      pupilId: subjectResults.pupilId,
+      subjectId: subjectResults.subjectId,
+      marks: subjectResults.marks,
+      rubricLevel: subjectResults.rubricLevel,
+      comment: subjectResults.comment,
+    })
+    .from(subjectResults)
+    .where(and(eq(subjectResults.termId, term.id), eq(subjectResults.classArmId, arm.id)));
+  const pupilIds = [...new Set(results.map((r) => r.pupilId))];
+  const subjectIds = [...new Set(results.map((r) => r.subjectId))];
+
+  const subjectRows: CardSubjectInfo[] = subjectIds.length
+    ? await tx
+        .select({ id: subjects.id, name: subjects.name, group: subjects.reportGroup, gradeOnly: subjects.gradeOnly })
+        .from(subjects)
+        .where(inArray(subjects.id, subjectIds))
+    : [];
+  const numbers = classNumbers(results, subjectRows, scheme.components, scheme.bands);
+
+  const wanted = request.pupilId ? pupilIds.filter((id) => id === request.pupilId) : pupilIds;
+  if (request.pupilId && wanted.length === 0) throw new InputError("That pupil has no results in this class for the term.");
+  const people = wanted.length
+    ? await tx
+        .select({
+          id: pupils.id,
+          firstName: pupils.firstName,
+          lastName: pupils.lastName,
+          admissionNumber: pupils.admissionNumber,
+          gender: pupils.gender,
+          dateOfBirth: pupils.dateOfBirth,
+          photoUpdatedAt: pupils.photoUpdatedAt,
+        })
+        .from(pupils)
+        .where(inArray(pupils.id, wanted))
+        .orderBy(pupils.firstName, pupils.lastName)
+    : [];
+  const comments = wanted.length
+    ? await tx
+        .select({ pupilId: pupilComments.pupilId, classTeacher: pupilComments.classTeacherComment, head: pupilComments.headComment })
+        .from(pupilComments)
+        .where(and(eq(pupilComments.termId, term.id), inArray(pupilComments.pupilId, wanted)))
+    : [];
+  const commentOf = new Map(comments.map((c) => [c.pupilId, c]));
+  const range = await attendanceRange(tx, term);
+  const attendance = await attendanceTotalsIn(tx, wanted, range.from, range.to);
+  const blocked = await blockedPupils(tx, wanted);
+
+  const cards: PupilCard[] = people.map((p) => {
+    const days = attendance.get(p.id) ?? { openDays: 0, present: 0 };
+    return {
+      pupil: {
+        id: p.id,
+        name: `${p.firstName} ${p.lastName}`,
+        admissionNumber: p.admissionNumber,
+        gender: p.gender === "female" ? "Female" : "Male",
+        age: ageOn(p.dateOfBirth, term.opensOn),
+        photoUrl: p.photoUpdatedAt ? photoUrl(p.id, p.photoUpdatedAt.getTime()) : null,
+      },
+      numbers: numbers.pupils.get(p.id)!,
+      attendance: { openDays: days.openDays, present: days.present, absent: days.openDays - days.present },
+      comments: { classTeacher: commentOf.get(p.id)?.classTeacher ?? "", head: commentOf.get(p.id)?.head ?? "" },
+      feeBlocked: blocked.has(p.id),
+    };
+  });
+
+  const { headName, ...card } = school;
+  return {
+    school: card,
+    term,
+    arm,
+    layout: await layoutOf(tx, arm.level),
+    components: scheme.components,
+    bands: scheme.bands,
+    passMark: scheme.passMark,
+    rubric,
+    classSize: pupilIds.length,
+    classAverage: numbers.classAverage,
+    nextTermBegins: nextTermOpens(terms, term),
+    classTeacher: await classTeacherOf(tx, arm.id),
+    headName,
+    approval: await approvalFor(tx, term.id, arm.id),
+    cards,
+  };
+}
+
+// One pupil's card for one term, for parents (S11): only once the class's results are approved
+// (brief: parents see published terms only). The arm is the one the results were entered in.
+// Null when there is no approved card. The caller checks the parent or the link first.
+export async function approvedPupilCard(tx: TenantTx, pupilId: string, termId: string, photoUrl: PhotoUrl): Promise<ClassCards | null> {
+  const [row] = await tx
+    .select({ armId: subjectResults.classArmId })
+    .from(subjectResults)
+    .innerJoin(classApprovals, and(eq(classApprovals.termId, subjectResults.termId), eq(classApprovals.classArmId, subjectResults.classArmId)))
+    .where(and(eq(subjectResults.pupilId, pupilId), eq(subjectResults.termId, termId)))
+    .limit(1);
+  if (!row?.armId) return null;
+  return buildCards(tx, { armId: row.armId, termId, pupilId }, photoUrl);
 }
 
 // The early-years scale with its meaning, for the rubric key (Figma A07.18).

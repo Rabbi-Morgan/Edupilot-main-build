@@ -302,6 +302,15 @@ Indexes (school_id, status) and (school_id, guardian_phone). `school_profiles` g
 
 `school_profiles` gained `absence_send_at` (default '10:30') in S10. Details: `docs/sprints/S10/data-and-api.md`.
 
+### result_links, result_link_events (S11)
+
+| Table | Columns | Notes |
+|---|---|---|
+| result_links | id, school_id, pupil_id, term_id, token_hash (unique), token_encrypted, expires_on, failed_attempts, locked_at, revoked_at, open_count, last_opened_at, created_by, created_at | a parent's link to one report card; looked up by token hash (CROSS-SCHOOL in `result-links/viewer.ts`) |
+| result_link_events | id, school_id, link_id, event, by_user_id, by_name, detail, created_at | created / shared / opened / wrong_digits / locked / unlocked / revoked / fee_blocked |
+
+Parents have no table of their own: a Parent-group user sees pupils whose family has a guardian with the same email. Details: `docs/sprints/S11/data-and-api.md`.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A

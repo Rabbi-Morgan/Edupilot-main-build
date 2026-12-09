@@ -1,5 +1,10 @@
 // Passwordless sign-in: one email with a link AND a 6-digit code (owner decision, S1).
-// Either one signs the person in, once, within 10 minutes.
+// Either one signs the person in, once, within 10 minutes. The link opens a page with a
+// Sign in button (S11, brief 15.2): only the press uses the link, so a mail scanner that opens
+// links does not use it up.
+//
+// Parents (S11): parents never register. The first time a guardian's email asks for a link,
+// a parent account is made at that school (Parent group), so the link can be sent.
 //
 // CROSS-SCHOOL ACCESS: before sign-in we only know an email address, which may belong to
 // people at several schools. This file therefore uses the owner connection (no RLS) and
@@ -8,7 +13,7 @@
 import { and, desc, eq, gt, inArray, isNull, lt, ne, sql } from "drizzle-orm";
 import { getEnv } from "@/config/env";
 import type { Db } from "@/db/client";
-import { schools, signInTokens, users } from "@/db/schema";
+import { families, groups, guardians, pupils, schools, signInTokens, userGroups, users } from "@/db/schema";
 import { recordAudit } from "@/features/audit/record";
 import { sendEmail } from "@/features/email/send";
 import { signInEmail } from "@/features/email/sign-in-email";
@@ -36,6 +41,7 @@ export function isValidEmail(email: string): boolean {
 export async function requestSignIn(db: Db, rawEmail: string): Promise<void> {
   const email = normaliseEmail(rawEmail);
   if (!isValidEmail(email)) return;
+  await ensureParentAccounts(db, email);
 
   const accounts = await db
     .select({
@@ -78,6 +84,54 @@ export async function requestSignIn(db: Db, rawEmail: string): Promise<void> {
         minutesValid: LINK_MINUTES,
       }),
     );
+  }
+}
+
+// For every school where a guardian of an active pupil has this email: make sure there is an
+// account with the email in the Parent group. A staff member who is also a parent keeps their
+// account and is added to Parent. A disabled account is left alone (the school turned it off).
+export async function ensureParentAccounts(db: Db, email: string): Promise<void> {
+  const found = await db
+    .selectDistinct({ schoolId: guardians.schoolId, fullName: guardians.fullName })
+    .from(guardians)
+    .innerJoin(families, eq(families.id, guardians.familyId))
+    .innerJoin(pupils, and(eq(pupils.familyId, families.id), eq(pupils.status, "active")))
+    .where(sql`lower(${guardians.email}) = ${email}`);
+  const schoolIds = [...new Set(found.map((f) => f.schoolId))];
+  for (const schoolId of schoolIds) {
+    await db.transaction(async (tx) => {
+      const [parentGroup] = await tx
+        .select({ id: groups.id })
+        .from(groups)
+        .where(and(eq(groups.schoolId, schoolId), eq(groups.key, "parent")));
+      if (!parentGroup) return;
+      let [account] = await tx
+        .select({ id: users.id, status: users.status, fullName: users.fullName })
+        .from(users)
+        .where(and(eq(users.schoolId, schoolId), eq(users.email, email)));
+      if (account?.status === "disabled") return;
+      const created = !account;
+      if (!account) {
+        const fullName = found.find((f) => f.schoolId === schoolId)!.fullName;
+        [account] = await tx.insert(users).values({ schoolId, email, fullName }).returning({ id: users.id, status: users.status, fullName: users.fullName });
+      }
+      const added = await tx
+        .insert(userGroups)
+        .values({ schoolId, userId: account.id, groupId: parentGroup.id })
+        .onConflictDoNothing()
+        .returning({ userId: userGroups.userId });
+      if (added.length === 0) return;
+      await recordAudit(tx, {
+        schoolId,
+        actorUserId: null,
+        actorName: "System",
+        action: created ? "parent.account_created" : "parent.group_added",
+        summary: created ? `Made a parent account for ${account.fullName}` : `Added ${account.fullName} to Parent (guardian on record)`,
+        recordType: "user",
+        recordId: account.id,
+        recordLabel: email,
+      });
+    });
   }
 }
 

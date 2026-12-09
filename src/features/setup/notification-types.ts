@@ -40,6 +40,11 @@ export const NOTIFICATION_TYPES = [
     label: "Results ready",
     description: "When a report card or result link is available to parents.",
   },
+  {
+    key: "contact_changed",
+    label: "Parent changed their contact details",
+    description: "When a parent changes their phone or email in the portal: an email to the school office, and to the old email address.",
+  },
 ] as const;
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]["key"];

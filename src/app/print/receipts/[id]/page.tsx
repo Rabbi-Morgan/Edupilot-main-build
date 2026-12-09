@@ -2,6 +2,7 @@
 // Outside the menu layout so it prints cleanly; "Print or save as PDF" opens the browser's print
 // dialog (no PDF library, as for report cards). The receipt and the invoice are two documents
 // (owner's choice): the invoice asks for payment, the receipt proves it.
+// Parents (S11) open receipts of their own children's payments from the portal's Fees page.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -9,6 +10,8 @@ import { requireActor } from "@/features/auth/current-user";
 import { mayOpenInvoices } from "@/features/fees/access";
 import { naira } from "@/features/fees/money";
 import { getReceipt } from "@/features/fees/receipt";
+import { getMyReceipt } from "@/features/portal/account";
+import { mayUsePortal, NotYourChildError } from "@/features/portal/children";
 import feeStyles from "@/features/fees/ui/fees.module.css";
 import { CardHeader, Field } from "@/features/reports/ui/CardParts";
 import { PrintButton } from "@/features/reports/ui/PrintButton";
@@ -22,14 +25,15 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 export default async function ReceiptPage({ params }: PageProps<"/print/receipts/[id]">) {
   const actor = await requireActor();
-  if (!mayOpenInvoices(actor)) redirect("/no-access");
+  const staff = mayOpenInvoices(actor);
+  if (!staff && !mayUsePortal(actor)) redirect("/no-access");
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   let receipt;
   try {
-    receipt = await getReceipt(actor, id);
+    receipt = staff ? await getReceipt(actor, id) : await getMyReceipt(actor, id);
   } catch (error) {
-    if (error instanceof InputError) notFound();
+    if (error instanceof InputError || error instanceof NotYourChildError) notFound();
     throw error;
   }
   const { school, invoice, payment } = receipt;
@@ -37,7 +41,7 @@ export default async function ReceiptPage({ params }: PageProps<"/print/receipts
   return (
     <div className={styles.canvas} data-theme={school.theme}>
       <div className={styles.toolbar}>
-        <Link href={`/fees/invoices/${invoice.id}`}>← Invoice {invoice.number}</Link>
+        {staff ? <Link href={`/fees/invoices/${invoice.id}`}>← Invoice {invoice.number}</Link> : <Link href={`/parent/fees?child=${invoice.pupilId}`}>← Fees</Link>}
         <span className={styles.toolbarTitle}>
           Receipt {payment.receiptNumber} · {invoice.pupilName}
         </span>

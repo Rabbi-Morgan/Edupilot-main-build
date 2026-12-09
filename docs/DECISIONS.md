@@ -169,3 +169,13 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | Turning a channel on later sends already-sent reminders again on that channel | Dedupe is per channel; a parent who only had email now also gets the SMS. Accepted as rare. |
 | Fee emails (S9) moved onto the queue | Retries and one log for every parent message. |
 | `ActionForm` moved to `src/components/ActionForm` | Used by fees and notices; one shared form wrapper. |
+| Parent accounts are made on the first sign-in request from a guardian's email (owner's choice) | No invitation step for hundreds of parents; the guardian record is the proof. |
+| The emailed link opens a page with a Sign in button, for everyone (owner's choice) | Email scanners open links; a GET that signs in would use the link up. |
+| A parent sees pupils whose family has a guardian with their email | Same email rule as the S5 calendar; no separate parent–pupil table. |
+| A staff member who is also a guardian joins the Parent group and keeps the staff menu, plus "My children" | One account per person per school. |
+| A parent's email change also changes their sign-in email; the office and the old address are told (owner's choice) | Guardian record and account never disagree; the old address warns of a takeover. |
+| Result link token stored as a SHA-256 hash for lookup and encrypted (not only hashed) | Staff can copy or resend the same link without re-issuing it. |
+| Result link second check: last four digits of a guardian's phone, locks after 5 wrong tries; a pass cookie lasts 30 minutes | A forwarded link alone does not show the report. |
+| Result links: Administrator and Administration create and send; the Director sees and revokes (owner's choice, the matrix) | The office sends links; the head can stop one. |
+| Sign-in link lifetime stays 10 minutes (the brief says 15) | Unchanged from S1; shorter is safer. |
+| WhatsApp sharing uses wa.me click-to-chat from the staff member's phone; each send is logged | No WhatsApp API cost; the school's own number. |

@@ -77,3 +77,10 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Notices: WhatsApp click-to-chat links for staff, logged with the staff name (brief section 15).
 - Notices: parent message when an admission decision is made (S4, off by default).
 - Absentees: the caring-message log section under the table (Figma A06.8); today the log page filters by type.
+- Portal: A09 desktop layouts (A09.d1–d3) as a separate wide design; today the phone layout widens.
+- Portal: A07.m3 phone layout of the report card (today the A4 card scrolls).
+- Portal: parent upload of a transfer receipt image (Figma "Upload proof").
+- Portal: Messages tab with two-way messages (Figma A09 tab bar).
+- Portal: Practice / homework card on the parent home (Figma A09).
+- Portal: in-app notifications (bell) for parents.
+- Result links: bulk Send on WhatsApp for a whole class.

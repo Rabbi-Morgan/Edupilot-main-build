@@ -18,3 +18,4 @@ export * from "./attendance";
 export * from "./results";
 export * from "./fees";
 export * from "./messages";
+export * from "./result-links";

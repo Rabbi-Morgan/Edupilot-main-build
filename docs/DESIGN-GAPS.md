@@ -100,3 +100,11 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 93 | A06.8 **Notice not yet sent / Excused** tiles, **Sent by** column, **Caring-message log** section | S10 | "Messages sent" tile, Caring message column with time; log on Notices → Queue and log; no excused (approved absence in BACKLOG) | — |
 | 94 | A16 **Announcements** (list, new, approval) | S10 | Not built: important notices are A14 Broadcast (owner's choice) | Confirm A16's sprint |
 | 95 | Permissions matrix has no rows for **Send important notices**, **See the message log** | S10 | Rows added by the catalogue | Matrix rows |
+| 96 | No frame for the **public result link page** (digits, locked, expired, withdrawn, fee notice) | S11 | Small centred card per state with the school name | Viewer states |
+| 97 | No frame for the **Sign in button page** at /auth/link | S11 | A02 card with one button | Button page |
+| 98 | No frame for **More / Profile** (contact details, children's teachers, bus route) | S11 | Card list in A09 style | More page |
+| 99 | No frame for the **parent Notices list** | S11 | Card list with title and date | Notices list |
+| 100 | A09 **Practice** card, **Messages** tab, **Upload proof** | S11 | Not built (BACKLOG); tabs are Home, Attendance, Results, Fees, More | — |
+| 101 | A07.16 shows **Second check** as a choice | S11 | Always the last four phone digits | Field |
+| 102 | A07.m3 phone layout of the report card | S11 | A4 card, scrolls (BACKLOG) | Phone card |
+| 103 | Permissions matrix has no rows for **Use the parent portal**, **Create and share result links**, **See and revoke result links** | S11 | Rows added by the catalogue | Matrix rows |

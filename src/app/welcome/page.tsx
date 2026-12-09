@@ -5,12 +5,13 @@ import { Icon } from "@/components/Icon/Icon";
 import { requireActor } from "@/features/auth/current-user";
 import { AuthLayout } from "@/features/auth/ui/AuthLayout";
 import styles from "@/features/auth/ui/auth-forms.module.css";
+import { greetingName } from "@/lib/names";
 
 export const metadata: Metadata = { title: "Welcome · Edupilot" };
 
 export default async function WelcomePage() {
   const actor = await requireActor();
-  const firstName = actor.fullName.split(" ")[0];
+  const firstName = greetingName(actor.fullName);
   const groups = actor.groups.map((g) => g.name).join(", ") || "no group yet";
 
   return (

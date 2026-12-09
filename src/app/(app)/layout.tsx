@@ -9,6 +9,8 @@ import { requireActor } from "@/features/auth/current-user";
 import { can, type Actor } from "@/features/permissions/actor";
 import { mayOpenFeeItems, mayOpenInvoices } from "@/features/fees/access";
 import { mayOpenNotices } from "@/features/notices/broadcasts";
+import { isParentOnly, mayUsePortal } from "@/features/portal/children";
+import { mayOpenResultLinks } from "@/features/result-links/links";
 import { mayOpenReports } from "@/features/reports/access";
 import { getBranding } from "@/features/setup/profile";
 import { getCurrentTerm } from "@/features/setup/terms";
@@ -33,7 +35,28 @@ const SETUP_LINK: SidebarLink = {
   ],
 };
 
+// Parents (S11, Figma A09.d1 sidebar and A09 mobile bottom nav: Home, Attendance, Results, Fees,
+// More). Figma's "Messages" is two-way messaging, not in the plan (docs/DESIGN-GAPS.md).
+const PARENT_NAV: SidebarLink[] = [
+  { href: "/parent", icon: "home", label: "Home" },
+  { href: "/parent/attendance", icon: "attendance", label: "Attendance" },
+  { href: "/parent/results", icon: "results", label: "Results" },
+  { href: "/parent/fees", icon: "wallet", label: "Fees" },
+  { href: "/calendar", icon: "calendar", label: "Calendar" },
+  { href: "/parent/notices", icon: "bell", label: "Notices" },
+  { href: "/parent/more", icon: "users", label: "More" },
+];
+
+const PARENT_TABS: BottomNavTab[] = [
+  { href: "/parent", icon: "home", label: "Home" },
+  { href: "/parent/attendance", icon: "attendance", label: "Attendance" },
+  { href: "/parent/results", icon: "results", label: "Results" },
+  { href: "/parent/fees", icon: "wallet", label: "Fees" },
+  { href: "/parent/more", icon: "sliders", label: "More" },
+];
+
 function sidebarFor(actor: Actor): SidebarLink[] {
+  if (isParentOnly(actor)) return PARENT_NAV;
   // Figma A04.1 sidebar: "Users and access" with its pages underneath.
   // Support access is not built yet (docs/BACKLOG.md).
   // Figma A05.1 sidebar: "Pupils and families" with Pupils, Guardians, Families and QR.
@@ -121,7 +144,7 @@ function sidebarFor(actor: Actor): SidebarLink[] {
     : [];
   // Figma A07 sidebar: "Results" with Score entry, Approval and Report schemes. Comments are on
   // the score sheet and the Class comment row (owner's choice); Term schemes, Report generation
-  // and Result links are later work (BACKLOG, S8, S11).
+  // are later work (BACKLOG).
   const seesApproval = can(actor, "results.approve") || can(actor, "results.edit_any");
   const resultsChildren = [
     ...(can(actor, "scores.enter") || seesApproval ? [{ href: "/results", label: "Score entry" }] : []),
@@ -129,6 +152,8 @@ function sidebarFor(actor: Actor): SidebarLink[] {
     ...(can(actor, "school.manage") ? [{ href: "/results/schemes", label: "Report schemes" }] : []),
     // S8: everyone who may open report cards (src/features/reports/access.ts decides which classes).
     ...(mayOpenReports(actor) ? [{ href: "/results/reports", label: "Report cards" }] : []),
+    // S11 (Figma A07.15): links parents open without signing in.
+    ...(mayOpenResultLinks(actor) ? [{ href: "/results/links", label: "Result links" }] : []),
   ];
   const resultsLinks: SidebarLink[] = resultsChildren.length
     ? [{ href: resultsChildren[0].href, icon: "results", label: "Results", children: resultsChildren }]
@@ -165,6 +190,8 @@ function sidebarFor(actor: Actor): SidebarLink[] {
     calendarLink,
     ...staffLinks,
     ...(can(actor, "school.manage") ? [SETUP_LINK] : []),
+    // A staff member who is also a parent at the school (S11).
+    ...(mayUsePortal(actor) ? [{ href: "/parent", icon: "home" as const, label: "My children" }] : []),
   ];
   if (can(actor, "users.view")) {
     return [
@@ -192,6 +219,7 @@ function sidebarFor(actor: Actor): SidebarLink[] {
 }
 
 function bottomNavFor(actor: Actor): BottomNavTab[] {
+  if (isParentOnly(actor)) return PARENT_TABS;
   const tabs: BottomNavTab[] = [];
   if (can(actor, "attendance.gate")) tabs.push({ href: "/gate", icon: "qr", label: "Gate" });
   if (can(actor, "attendance.take")) tabs.push({ href: "/attendance/register", icon: "attendance", label: "Register" });
