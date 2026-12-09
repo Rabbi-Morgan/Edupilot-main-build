@@ -27,9 +27,12 @@ describe("migrations", () => {
       "academic_sessions",
       "applications",
       "arm_class_teachers",
+      "attendance_corrections",
+      "attendance_marks",
       "audit_log",
       "calendar_events",
       "class_arms",
+      "class_registers",
       "classes",
       "families",
       "grade_bands",
@@ -68,8 +71,9 @@ describe("migrations", () => {
         'school_profiles', 'academic_sessions', 'terms', 'classes', 'class_arms', 'subjects',
         'grade_bands', 'rubric_levels', 'notification_settings', 'families', 'guardians',
         'pupils', 'pupil_subjects', 'staff', 'arm_class_teachers', 'subject_teachers',
-        'applications', 'calendar_events', 'open_days') order by relname`;
-    expect(rows).toHaveLength(28);
+        'applications', 'calendar_events', 'open_days', 'attendance_marks', 'class_registers',
+        'attendance_corrections') order by relname`;
+    expect(rows).toHaveLength(31);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 

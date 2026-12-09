@@ -1,4 +1,4 @@
-# Design map
+ Not built (BACKLOG) | Built: `/attendance/corrections/new` at phone width | Built: `/attendance/corrections` at phone width | Not built (see A06.9) | Built: `/attendance/absentees` at phone width | Built: `/attendance/register` at phone width | Not built (BACKLOG) | Not built (BACKLOG, owner's choice) | Built: `/attendance/corrections/new` | Built: `/attendance/corrections` | Not built: a class teacher sees absentees on the register | Built: `/attendance/absentees` (no notice columns: S10) | Built: `/attendance/register` | Not built (BACKLOG, owner's choice) | Built: `/attendance` at phone width | Built: `/attendance` (no Send absence notices / device card) | Built: "No connection" message; nothing is queued offline (BACKLOG) | Built: Late count on `/gate`, Late chip on the register | Built: `/gate` done screen; first the family list with ticks (DESIGN-GAPS #59) | Built: `/gate` (camera + School ID) |# Design map
 
 Every page and frame of the Figma file "Edupilot | Product Design System"
 (key `Kdf1Qr842Z4olLfFuE6pT0`, v2 board), mapped to what it becomes in code and the sprint

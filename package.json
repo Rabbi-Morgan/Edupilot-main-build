@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
+    "jsqr": "^1.4.0",
     "next": "16.5.1",
     "postgres": "^4.2.0",
     "qrcode": "^1.5.4",

@@ -249,6 +249,16 @@ Indexes (school_id, status) and (school_id, guardian_phone). `school_profiles` g
 
 `school_profiles` gained `calendar_used` (boolean, default true) in S5.
 
+### attendance_marks, class_registers, attendance_corrections (S6)
+
+| Table | Columns | Notes |
+|---|---|---|
+| attendance_marks | school_id, pupil_id (FK → pupils, cascade), day (primary key together with pupil_id), class_arm_id (FK → class_arms, set null), morning, afternoon (boolean, default false), arrived_at, left_at (timestamptz), marked_by (FK → users, set null), updated_at | index (school_id, day). No row = absent. Day value: both halves 1, one half 0.5 |
+| class_registers | school_id, class_arm_id (FK, cascade), day (primary key together), confirmed_by (FK → users, set null), confirmed_at | a row = the class teacher confirmed. After "School day ends at" an unconfirmed register counts as auto-confirmed (worked out, not stored) |
+| attendance_corrections | id, school_id, pupil_id (FK, cascade), day, was, now (present / morning / afternoon / absent), reason, changed_by (FK → users, set null), created_at | index (school_id, created_at). Also written to the audit log |
+
+`school_profiles` gained `time_zone` (default 'Africa/Lagos'), `late_after` (default '08:00') and `day_ends_at` (default '14:00') in S6.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A

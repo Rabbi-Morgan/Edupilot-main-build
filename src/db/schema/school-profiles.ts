@@ -34,6 +34,13 @@ export const schoolProfiles = pgTable("school_profiles", {
   // S5: true = open days come from the calendar (term weekdays minus holidays); false =
   // "calendar not used", an admin ticks open days by hand (table open_days).
   calendarUsed: boolean("calendar_used").notNull().default(true),
+  // S6 attendance settings (School setup → Attendance). The time zone decides what "today" and
+  // "08:10" mean at the gate; the two times are "HH:MM" in that zone.
+  timeZone: text("time_zone").notNull().default("Africa/Lagos"),
+  lateAfter: text("late_after").notNull().default("08:00"),
+  // After this time a scan-out no longer removes the afternoon, and registers the class teacher
+  // did not confirm count as confirmed automatically (owner's choice, S6).
+  dayEndsAt: text("day_ends_at").notNull().default("14:00"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

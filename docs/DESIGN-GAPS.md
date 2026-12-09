@@ -63,3 +63,7 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 56 | No School setup **Calendar** tab | S5 | Card with "Use the calendar for open days" | Setup tab |
 | 57 | A13.d2 **Repeats** and **Send a notice when saved**; event types differ from the plan | S5 | Last day field instead of Repeats; no notice (S10); Figma's five types (owner's choice) | — |
 | 58 | Permissions matrix has no **See staff calendar / Manage calendar / Approve calendar events** rows | S5 | Three rows added by the catalogue | Matrix rows |
+| 59 | A06 Gate has no **family list** frame (scan → tick children → Arrived / Leaving) | S6 | Dark gate screen with one checkbox row per child, all ticked, Arrived (n) / Leaving (n) / Cancel | Gate family step |
+| 60 | No School setup **Attendance** tab (time zone, Late after, School day ends at) | S6 | Card with a time-zone select and two time fields | Setup tab |
+| 61 | A06.5 **Send absence notices** button, gate **Devices** card; A06.8 notice columns | S6 | Left out (S10 notices, devices in BACKLOG) | — |
+| 62 | Permissions matrix has no **Scan at the gate / Correct attendance / See attendance and absentees** rows | S6 | Three rows added by the catalogue | Matrix rows |

@@ -1,0 +1,171 @@
+/* Attendance pages (Figma A06.5 monitor, A06.7 register, A06.8 absentees, A06.10 corrections).
+   Shared page, card and form classes come from features/pupils/ui/people.module.css. */
+.statRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.dayPicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+/* The date field (an Input) keeps a date-sized width instead of filling the row. */
+.dayPicker > div {
+  flex: 0 1 240px;
+}
+
+/* A06.5: classes table beside the gate feed; stacked when the screen is too narrow for both. */
+.monitor {
+  display: grid;
+  grid-template-columns: minmax(0, 2.4fr) minmax(240px, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .monitor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+/* A06.5 "Attendance" column: a bar that turns amber below 90 % and red below 80 %. */
+.bar {
+  display: block;
+  width: 80px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  overflow: hidden;
+}
+
+.barFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-status-success-solid);
+}
+
+.barWarning {
+  background: var(--color-status-warning-solid);
+}
+
+.barDanger {
+  background: var(--color-status-danger-solid);
+}
+
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.feedItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.feedItem:last-child {
+  border-bottom: none;
+}
+
+.feedName {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.feedMeta {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+/* A06.7 Morning / Afternoon switch: two pill buttons, the current one filled. */
+.parts {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.part {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.partActive {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: var(--brand-on-primary);
+}
+
+.part:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.footnote {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.pickList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pick {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.pick:hover {
+  border-color: var(--brand-primary);
+}
+
+.pick:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+@media (max-width: 767px) {
+  .statRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

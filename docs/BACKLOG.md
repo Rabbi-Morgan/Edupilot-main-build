@@ -39,3 +39,9 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Calendar: repeating events (Figma "Repeats"), "Send a notice when saved" (S10), an iCal feed parents can subscribe to, print/PDF of the term calendar.
 - Calendar: "Online · synced" chip in the top bar (offline work, S6/S15).
 - Calendar: reject an event with a reason (today an approver edits or deletes it).
+- Gate: offline scanning that queues scans on the phone and sends them when back online (Figma A06 Gate / 4 Offline).
+- Gate devices screen (Figma A06.6 / A06.m6): name and sign out each gate phone.
+- Approved absence (Figma A06.12 / A06.m12): a parent's or office's reason that marks a day as excused.
+- Class absentees screen for class teachers (Figma A06.9 / A06.m9).
+- Absentees "Notice sent" / "Send absence notices" columns and buttons (S10 notifications).
+- Measure the gate scan speed on a real mid-range phone against the production database (dev database is about 1 s per query).

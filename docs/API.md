@@ -55,6 +55,12 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /calendar/import | S5 | `calendar.manage` | CSV or .ics import: check, then import |
 | /calendar/open-days | S5 | `calendar.manage` | Open days of a month; tick by hand when the calendar is not used |
 | /setup/calendar | S5 | `school.manage` | "Use the calendar for open days" switch |
+| /gate | S6 | `attendance.gate` | Phone gate scanner: camera QR or School ID → family → Arrived / Leaving. Figma A06 Gate |
+| /attendance | S6 | `attendance.view` | Attendance monitor: totals, classes and register status, live gate feed. Figma A06.5 / A06.m5 |
+| /attendance/absentees | S6 | `attendance.view` | Absent and half-day pupils of a day, with Correct links. Figma A06.8 |
+| /attendance/register | S6 | `attendance.take` (own classes) | Class register, morning and afternoon; save or confirm. Figma A06.7 / A06.m7 |
+| /attendance/corrections, /attendance/corrections/new | S6 | `attendance.correct` | Corrections list; find a pupil and day, new mark and reason. Figma A06.10 / A06.11 |
+| /setup/attendance | S6 | `school.manage` | Time zone, Late after, School day ends at |
 
 ## Server actions
 
@@ -112,6 +118,11 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | runCalendarImportAction | src/features/calendar/actions.ts | S5 | `calendar.manage` | `events.imported` (counts) | Import the ready events |
 | setCalendarUsedAction | src/features/calendar/actions.ts | S5 | `school.manage` | `calendar.mode_changed` | Calendar used / not used for open days |
 | setOpenDayAction | src/features/calendar/actions.ts | S5 | `calendar.manage` | `open_day.added` / `open_day.removed` | Tick a day open or closed (calendar not used) |
+| lookupGateAction | src/features/attendance/actions.ts | S6 | `attendance.gate` | — (nothing saved) | Find the family of a scanned code or School ID |
+| recordGateScanAction | src/features/attendance/actions.ts | S6 | `attendance.gate` | — (each mark keeps marked_by and the time) | Arrived or Leaving for the ticked children |
+| saveRegisterAction | src/features/attendance/actions.ts | S6 | `attendance.take` (own classes) | `register.saved` / `register.confirmed` (old and new mark per changed pupil) | Save or confirm the class register |
+| correctAttendanceAction | src/features/attendance/actions.ts | S6 | `attendance.correct` | `attendance.corrected` (old mark; new mark and reason) | Correct a pupil's mark for a past or today's day |
+| saveAttendanceSettingsAction | src/features/attendance/actions.ts | S6 | `school.manage` | `attendance.settings_changed` | Time zone, Late after, School day ends at |
 
 ## Route handlers (HTTP endpoints)
 
@@ -122,6 +133,7 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | GET | /pupils/import/template | S3 | `pupils.edit` | The import template CSV |
 | GET | /apply/[slug]/logo | S4 | public | The school's logo on the online application form |
 | GET | /calendar/import/template | S5 | `calendar.manage` | The calendar CSV template with a filled-in first term |
+| GET | /attendance/absentees/export?day= | S6 | `attendance.view` | The absentees of a day as CSV |
 | GET | /school/logo | S2 | signed in (own school only) | The school's logo; strict CSP and nosniff so an SVG cannot run scripts; 401 / 404 otherwise |
 
 ## Command line

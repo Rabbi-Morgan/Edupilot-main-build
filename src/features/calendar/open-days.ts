@@ -35,7 +35,8 @@ async function calendarUsed(tx: TenantTx): Promise<boolean> {
   return profile?.used ?? true;
 }
 
-async function openDaysIn(tx: TenantTx, from: string, to: string): Promise<string[]> {
+// Exported for services that are already inside withSchool (S6 attendance).
+export async function openDaysIn(tx: TenantTx, from: string, to: string): Promise<string[]> {
   if (!(await calendarUsed(tx))) {
     const rows = await tx
       .select({ day: openDays.day })

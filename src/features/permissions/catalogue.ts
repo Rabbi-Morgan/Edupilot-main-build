@@ -1,13 +1,14 @@
 // Every permission the app knows, in the order the Permissions matrix shows them
 // (Figma A04.2, node 2040:372). Server code checks these keys; the UI only hides links.
 //
-// The default ticks for each group live in SQL (latest version: drizzle/0012_s5_rls.sql, function
+// The default ticks for each group live in SQL (latest version: drizzle/0014_s6_rls.sql, function
 // edupilot_seed_school) so new schools get them automatically when their row is created.
 // Later sprints enforce the keys they own (e.g. S9 enforces payments.confirm).
 
 export const PERMISSIONS = [
   { key: "pupils.view", label: "View pupils" },
   { key: "pupils.edit", label: "Edit pupils and families" },
+  // S6: the class register, for the class teacher's own classes only (Class Teacher).
   { key: "attendance.take", label: "Take attendance" },
   { key: "scores.enter", label: "Enter scores" },
   { key: "results.approve", label: "Approve results" },
@@ -35,6 +36,12 @@ export const PERMISSIONS = [
   { key: "calendar.staff", label: "See staff calendar" },
   { key: "calendar.manage", label: "Manage calendar" },
   { key: "calendar.approve", label: "Approve calendar events" },
+  // S6. Not in Figma A04.2 (DESIGN-GAPS.md). Gate: Gate Staff, Administration, Administrator.
+  // Correct: Administration, Management, Administrator (plan S6). View (monitor, absentees):
+  // those three plus Director (owner's choice; drizzle/0014_s6_rls.sql).
+  { key: "attendance.gate", label: "Scan at the gate" },
+  { key: "attendance.correct", label: "Correct attendance" },
+  { key: "attendance.view", label: "See attendance and absentees" },
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number]["key"];

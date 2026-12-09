@@ -1,0 +1,260 @@
+/* Gate scanner, Figma A06 Gate (2029:2 Ready, 2029:33 Arrived): dark full screen, white
+   scan frame, three stat tiles and a white "Enter pupil manually" button at the bottom.
+   Arrived turns the whole screen green. */
+.gate {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-4) var(--space-4);
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+  font-family: var(--font-ui);
+}
+
+.success {
+  background: var(--color-status-success-solid);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.place {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.device {
+  margin: 0;
+  font-size: 0.8125rem;
+  opacity: 0.8;
+}
+
+.exit {
+  color: var(--color-text-inverse);
+  font-size: 0.875rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-full);
+  text-decoration: none;
+}
+
+.middle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.frame {
+  position: relative;
+  width: min(280px, 75vw);
+  aspect-ratio: 1;
+  border: 3px solid var(--color-text-inverse);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.frame[hidden] {
+  display: none;
+}
+
+.video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.9375rem;
+  opacity: 0.9;
+}
+
+.panel {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: left;
+}
+
+.child {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-text-inverse) 10%, transparent);
+  cursor: pointer;
+}
+
+.child input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--color-status-success-solid);
+}
+
+.childName {
+  display: block;
+  font-weight: 600;
+  font-size: 1.0625rem;
+}
+
+.childMeta {
+  display: block;
+  font-size: 0.8125rem;
+  opacity: 0.85;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.primary,
+.secondary,
+.manualButton {
+  min-height: 48px;
+  border-radius: var(--radius-lg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary,
+.manualButton {
+  border: none;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
+
+.secondary {
+  border: 1px solid var(--color-text-inverse);
+  background: transparent;
+  color: var(--color-text-inverse);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.manualButton:focus-visible,
+.linkButton:focus-visible,
+.result:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.linkButton {
+  background: none;
+  border: none;
+  color: var(--color-text-inverse);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.manual {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.codeInput {
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-lg);
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 1.125rem;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tick {
+  width: 120px;
+  height: 120px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  color: var(--color-status-success-solid);
+  display: grid;
+  place-items: center;
+}
+
+.names {
+  font-family: var(--font-heading);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.bottom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.stat {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-text-inverse) 12%, transparent);
+  font-size: 0.8125rem;
+}
+
+.statNumber {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+}

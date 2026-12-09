@@ -12,7 +12,7 @@ import { getCurrentTerm } from "@/features/setup/terms";
 
 // Figma A03.1 sidebar: "School setup" with its pages underneath. General settings and
 // Integrations are not built yet (docs/BACKLOG.md); Online applications (S4), Calendar (S5),
-// Grading and Notifications are not in Figma (docs/DESIGN-GAPS.md).
+// Attendance (S6), Grading and Notifications are not in Figma (docs/DESIGN-GAPS.md).
 const SETUP_LINK: SidebarLink = {
   href: "/setup",
   icon: "sliders",
@@ -24,6 +24,7 @@ const SETUP_LINK: SidebarLink = {
     { href: "/setup/assignments", label: "Teacher assignments" },
     { href: "/setup/admissions", label: "Online applications" },
     { href: "/setup/calendar", label: "Calendar" },
+    { href: "/setup/attendance", label: "Attendance" },
     { href: "/setup/grading", label: "Grading" },
     { href: "/setup/notifications", label: "Notifications" },
   ],
@@ -98,8 +99,26 @@ function sidebarFor(actor: Actor): SidebarLink[] {
         : []),
     ],
   };
+  // Figma A06 sidebar: "Attendance" with Attendance monitor, Absentees, Corrections (A06.8) and,
+  // for a class teacher, Class register (A06.7). Approved absence is not built (BACKLOG); the
+  // gate scanner opens full screen at /gate.
+  const attendanceChildren = [
+    ...(can(actor, "attendance.view")
+      ? [
+          { href: "/attendance", label: "Attendance monitor" },
+          { href: "/attendance/absentees", label: "Absentees" },
+        ]
+      : []),
+    ...(can(actor, "attendance.correct") ? [{ href: "/attendance/corrections", label: "Corrections" }] : []),
+    ...(can(actor, "attendance.take") ? [{ href: "/attendance/register", label: "Class register" }] : []),
+    ...(can(actor, "attendance.gate") ? [{ href: "/gate", label: "Gate scanner" }] : []),
+  ];
+  const attendanceLinks: SidebarLink[] = attendanceChildren.length
+    ? [{ href: attendanceChildren[0].href, icon: "attendance", label: "Attendance", children: attendanceChildren }]
+    : [];
   const setup = [
     ...pupilLinks,
+    ...attendanceLinks,
     ...admissionLinks,
     calendarLink,
     ...staffLinks,
@@ -132,6 +151,9 @@ function sidebarFor(actor: Actor): SidebarLink[] {
 
 function bottomNavFor(actor: Actor): BottomNavTab[] {
   const tabs: BottomNavTab[] = [];
+  if (can(actor, "attendance.gate")) tabs.push({ href: "/gate", icon: "qr", label: "Gate" });
+  if (can(actor, "attendance.take")) tabs.push({ href: "/attendance/register", icon: "attendance", label: "Register" });
+  if (can(actor, "attendance.view")) tabs.push({ href: "/attendance", icon: "attendance", label: "Attendance" });
   if (can(actor, "pupils.view")) tabs.push({ href: "/pupils", icon: "users", label: "Pupils" });
   if (can(actor, "admissions.view")) tabs.push({ href: "/admissions", icon: "cap", label: "Admissions" });
   tabs.push({ href: "/calendar", icon: "calendar", label: "Calendar" });

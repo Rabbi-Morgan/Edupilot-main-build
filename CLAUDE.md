@@ -58,11 +58,13 @@ src/
     (app)/                signed-in pages; layout.tsx checks sign-in and builds the menu
       access/             /access/users, /users/[id], /groups, /permissions, /audit
       account/sessions/   /account/sessions — your signed-in devices
-      setup/              /setup/profile, /terms, /classes, /assignments, /grading, /notifications, /admissions, /calendar
+      setup/              /setup/profile, /terms, /classes, /assignments, /grading, /notifications, /admissions, /calendar, /attendance
       pupils/             /pupils, /new, /[id], /[id]/edit, /[id]/photo, /guardians, /families, /import
       staff/              /staff, /staff/new, /staff/[id]
       admissions/         /admissions (pipeline), /new, /[id], /[id]/edit
       calendar/           /calendar (month), /events, /new, /[id], /approval, /import, /open-days
+      attendance/         /attendance (monitor), /absentees (+ /export CSV), /register, /corrections, /new
+    gate/                 /gate — phone gate scanner (full screen, outside the menu layout)
     apply/[slug]/         public online application form (no sign-in), done page, logo
     sign-in/, welcome/    sign-in screens (Figma A02); auth/link/ is the emailed-link handler
     no-access/            shown when a page needs a permission you do not have
@@ -85,6 +87,8 @@ src/
     staff/                staff records, teacher assignments
     admissions/           applications, statuses, admit → pupil, public form (public.ts)
     calendar/             events + approval, CSV/ICS import, open days (open-days.ts, used by S6)
+    attendance/           gate.ts (scans), register.ts (class register), corrections.ts, overview.ts
+                          (monitor, absentees), settings.ts (late / end of day), totals.ts (for reports)
   lib/                    format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
                           csv.ts (parseCsv, toCsv), input-error.ts (InputError: shown to the person)
   config/env.ts           environment validation (getEnv)

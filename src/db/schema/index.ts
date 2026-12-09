@@ -14,3 +14,4 @@ export * from "./people";
 export * from "./staff";
 export * from "./admissions";
 export * from "./events";
+export * from "./attendance";
