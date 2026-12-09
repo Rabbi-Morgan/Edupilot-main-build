@@ -134,6 +134,27 @@
       "when": 1796813208823,
       "tag": "0018_s8_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796822202447,
+      "tag": "0019_s9_fees",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796822212684,
+      "tag": "0020_s9_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796822304942,
+      "tag": "0021_s9_adjustment_target",
+      "breakpoints": true
     }
   ]
 }

@@ -71,6 +71,11 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /results/reports?term= | S8 | `reports.print`, `results.approve`, `results.edit_any`, or class teacher (own arms) | Report cards per class: layout, approved or preview, Print class. Figma A07.13 |
 | /results/reports/[armId]?term= | S8 | the same, for that arm | The class's pupils with days present, average, grade and a link to each card |
 | /print/report-cards?arm=&term=&pupil= | S8 | the same; a whole class only once approved | A4 report cards outside the menu, Print or save as PDF. Figma A07.3, A07.3b, A07.3c, A07.18 |
+| /fees?term=&tab=&q=&payment= | S9 | `fees.view`, `payments.record` or `fees.override`; tiles and session totals only with `fees.view` | Fees and payments: tabs All invoices / To confirm / Overdue / Receipts, Issue invoices. Figma A08 |
+| /fees/items | S9 | `fees.items` or `fees.view` | Fee items and fee settings. Figma A08.4 / A08.m3 |
+| /fees/items/new, /fees/items/[id] | S9 | `fees.items` | Add or edit a fee item |
+| /fees/invoices/[id] | S9 | as /fees; each form checks its own permission | Invoice: items, payments, record / confirm / reverse, adjustments, instalments, fee block. Figma A08.2 / A08.m2 |
+| /print/receipts/[id] | S9 | as /fees | A4 receipt, Print or save as PDF. Figma A08.3 / A08.m4 |
 
 ## Server actions
 
@@ -139,6 +144,12 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | reopenClassAction | src/features/results/actions.ts | S7 | `results.approve` | `results.reopened` (with the reason) | Send every subject of a class back to draft |
 | saveSchemeAction | src/features/results/actions.ts | S7 | `school.manage` | `scheme.saved` | Components, grade bands and pass mark of a level |
 | saveReportSettingsAction | src/features/reports/actions.ts | S8 | `school.manage` | `report_layout.saved` | Report card layout of a level, subject groups and grade-only subjects |
+| saveFeeItemAction, saveFeeSettingsAction | src/features/fees/actions.ts | S9 | `fees.items` | `fee_item.created`, `fee_item.changed`, `fee_settings.changed` | Fee items; weeks before the block, days until due |
+| issueInvoicesAction | src/features/fees/actions.ts | S9 | `fees.view` | `invoices.issued` | Invoice every pupil without one for the term; emails parents |
+| recordPaymentAction | src/features/fees/actions.ts | S9 | `payments.record` | `payment.recorded` | A parent's bank transfer: reference, amount, date |
+| confirmPaymentAction, rejectPaymentAction, reversePaymentAction | src/features/fees/actions.ts | S9 | `payments.confirm` (never the recorder, for confirm) | `payment.confirmed`, `payment.rejected`, `payment.reversed` | Decide a claim; undo a confirmed payment |
+| addAdjustmentAction, setInstalmentPlanAction | src/features/fees/actions.ts | S9 | `fees.view` | `invoice.adjusted`, `instalment_plan.approved` | Discount / scholarship / waiver / credit / late fee; instalment plan |
+| overrideFeeBlockAction | src/features/fees/actions.ts | S9 | `fees.override` | `fee_block.overridden` | Lift the fee block for a pupil |
 
 ## Route handlers (HTTP endpoints)
 

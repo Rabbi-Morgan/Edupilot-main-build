@@ -27,6 +27,7 @@ import type { Actor } from "@/features/permissions/actor";
 import { armInfo, type Arm } from "@/features/results/access";
 import { isRubricLevel, termScheme } from "@/features/results/schemes";
 import { formatDay } from "@/lib/format";
+import { blockedPupils } from "@/features/fees/block";
 import { InputError } from "@/lib/input-error";
 import { assertArmReports, nextTermOpens, reportTerm, type ReportTerm } from "./access";
 import { ageOn, classNumbers, type CardSubjectInfo, type PupilNumbers } from "./card-calc";
@@ -39,6 +40,8 @@ export type PupilCard = {
   numbers: PupilNumbers;
   attendance: { openDays: number; present: number; absent: number };
   comments: { classTeacher: string; head: string };
+  // S9: unpaid school fees after the block date. Staff still see the card; parents will not (S11).
+  feeBlocked: boolean;
 };
 
 export type ClassCards = {
@@ -60,7 +63,7 @@ export type ClassCards = {
   cards: PupilCard[];
 };
 
-async function schoolOf(tx: TenantTx): Promise<CardSchool & { headName: string }> {
+export async function schoolOf(tx: TenantTx): Promise<CardSchool & { headName: string }> {
   const [school] = await tx.select({ name: schools.name }).from(schools);
   const [p] = await tx
     .select({
@@ -172,6 +175,7 @@ export async function getClassCards(actor: Actor, request: CardsRequest, db: Db 
       const commentOf = new Map(comments.map((c) => [c.pupilId, c]));
       const range = await attendanceRange(tx, term);
       const attendance = await attendanceTotalsIn(tx, wanted, range.from, range.to);
+      const blocked = await blockedPupils(tx, wanted);
 
       const cards: PupilCard[] = people.map((p) => {
         const days = attendance.get(p.id) ?? { openDays: 0, present: 0 };
@@ -187,6 +191,7 @@ export async function getClassCards(actor: Actor, request: CardsRequest, db: Db 
           numbers: numbers.pupils.get(p.id)!,
           attendance: { openDays: days.openDays, present: days.present, absent: days.openDays - days.present },
           comments: { classTeacher: commentOf.get(p.id)?.classTeacher ?? "", head: commentOf.get(p.id)?.head ?? "" },
+          feeBlocked: blocked.has(p.id),
         };
       });
 

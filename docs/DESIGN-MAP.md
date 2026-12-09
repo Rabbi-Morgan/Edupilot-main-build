@@ -1,4 +1,4 @@
- Not built (BACKLOG) | Built: `/attendance/corrections/new` at phone width | Built: `/attendance/corrections` at phone width | Not built (see A06.9) | Built: `/attendance/absentees` at phone width | Built: `/attendance/register` at phone width | Not built (BACKLOG) | Not built (BACKLOG, owner's choice) | Built: `/attendance/corrections/new` | Built: `/attendance/corrections` | Not built: a class teacher sees absentees on the register | Built: `/attendance/absentees` (no notice columns: S10) | Built: `/attendance/register` | Not built (BACKLOG, owner's choice) | Built: `/attendance` at phone width | Built: `/attendance` (no Send absence notices / device card) | Built: "No connection" message; nothing is queued offline (BACKLOG) | Built: Late count on `/gate`, Late chip on the register | Built: `/gate` done screen; first the family list with ticks (DESIGN-GAPS #59) | Built: `/gate` (camera + School ID) |# Design map
+ Built: same A4 page, scrolls | Built: same page, stacked | Built: same page, stacked | Built: /fees/items | Built: /print/receipts/[id] | Built: /fees/invoices/[id] | Built: /fees (tabs, tiles, Confirm panel) | Not built (BACKLOG) | Built: `/attendance/corrections/new` at phone width | Built: `/attendance/corrections` at phone width | Not built (see A06.9) | Built: `/attendance/absentees` at phone width | Built: `/attendance/register` at phone width | Not built (BACKLOG) | Not built (BACKLOG, owner's choice) | Built: `/attendance/corrections/new` | Built: `/attendance/corrections` | Not built: a class teacher sees absentees on the register | Built: `/attendance/absentees` (no notice columns: S10) | Built: `/attendance/register` | Not built (BACKLOG, owner's choice) | Built: `/attendance` at phone width | Built: `/attendance` (no Send absence notices / device card) | Built: "No connection" message; nothing is queued offline (BACKLOG) | Built: Late count on `/gate`, Late chip on the register | Built: `/gate` done screen; first the family list with ticks (DESIGN-GAPS #59) | Built: `/gate` (camera + School ID) |# Design map
 
 Every page and frame of the Figma file "Edupilot | Product Design System"
 (key `Kdf1Qr842Z4olLfFuE6pT0`, v2 board), mapped to what it becomes in code and the sprint
@@ -30,7 +30,7 @@ Each sprint updates this file with the node ids it actually used.
 | Mobile header (inside A02.m3) | 2049:253 | `AppShell` mobile header | S0 | |
 | Bottom nav (inside A02.m3) | 2049:262 | `src/components/AppShell/BottomNav` | S0 | |
 | Table (inside A02.4) | 2046:413 | `src/components/Table` | S0 | |
-| Confirm payment drawer (inside A08) | 2030:242 | `src/components/Modal` styling; full Drawer later | S0 / S9 | |
+| Confirm payment drawer (inside A08) | 2030:242 | `src/components/Modal` styling; full Drawer later | S0 / S9 | S9: ConfirmPanel on /fees (no drawer) |
 | Pagination (inside A05) | 2042:332 | Pagination component | S3 | Built as Previous / Next in the pupil list (gap #43) |
 | Tab "To confirm (5)" (inside A08) | 2030:126 | `src/components/Tabs` | S1 | Not on Components page; built for A04 |
 | Checkboxes | 2110:913 | `src/components/Checkbox` | S1 | Not on Components page; built for the matrix and group pickers |
@@ -204,13 +204,13 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A08 Fees / Accountant · Payments to confirm · Desktop 1440 | 2030:2 | Screen, desktop layout | S9 |  |
-| A08.2 Invoice detail | 2045:173 | Screen, desktop layout | S9 |  |
-| A08.3 Receipt A4 | 2045:359 | Screen, desktop layout | S9 |  |
-| A08.4 Fee items | 2045:452 | Screen, desktop layout | S9 |  |
-| A08.m2 Invoice detail | 2050:803 | Screen, mobile layout | S9 |  |
-| A08.m3 Fee items | 2050:890 | Screen, mobile layout | S9 |  |
-| A08.m4 Receipt | 2050:962 | Screen, mobile layout | S9 |  |
+| A08 Fees / Accountant · Payments to confirm · Desktop 1440 | 2030:2 | Screen, desktop layout | S9 | Built: /fees (tabs, tiles, Confirm panel) |
+| A08.2 Invoice detail | 2045:173 | Screen, desktop layout | S9 | Built: /fees/invoices/[id] |
+| A08.3 Receipt A4 | 2045:359 | Screen, desktop layout | S9 | Built: /print/receipts/[id] |
+| A08.4 Fee items | 2045:452 | Screen, desktop layout | S9 | Built: /fees/items |
+| A08.m2 Invoice detail | 2050:803 | Screen, mobile layout | S9 | Built: same page, stacked |
+| A08.m3 Fee items | 2050:890 | Screen, mobile layout | S9 | Built: same page, stacked |
+| A08.m4 Receipt | 2050:962 | Screen, mobile layout | S9 | Built: same A4 page, scrolls |
 
 ### 11 — A09 Parent Portal (page 2017:278)
 

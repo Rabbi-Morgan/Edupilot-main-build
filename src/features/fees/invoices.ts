@@ -1,0 +1,250 @@
+// Invoices (Figma A08, A08.2): issuing a term's invoices, the fees overview with its tabs, and
+// one invoice with its payments.
+//   - Issue invoices: "View fees and revenue" (Accountant, Director).
+//   - Open invoices: that, "Record payments" or "Override the fee block" (access.ts).
+//   - Term and session totals: "View fees and revenue" only (plan S9 acceptance).
+// An invoice is a snapshot: names and amounts are copied from the fee items when it is issued.
+import { desc, eq, inArray } from "drizzle-orm";
+import { getDb, type Db } from "@/db/client";
+import { classArms, classes, feeItems, guardians, invoiceLines, invoices, payments, pupils, terms } from "@/db/schema";
+import { withSchool, type TenantTx } from "@/db/tenant";
+import { auditAs } from "@/features/audit/record";
+import { assertCan, can, type Actor } from "@/features/permissions/actor";
+import { reportTerm, type ReportTerm } from "@/features/reports/access";
+import { InputError } from "@/lib/input-error";
+import { assertInvoices } from "./access";
+import { overrideInForce } from "./block-rule";
+import { blockedPupils, feeToday, invoiceBlockInfo, overridesFor } from "./block";
+import { bankDetails, invoiceEmail, payerEmail, sendFeeEmails, type FeeEmail } from "./emails";
+import { itemApplies } from "./items";
+import { feeLinesNet } from "./ledger-calc";
+import { loadInvoice, loadInvoices, type InvoiceRow, type PaymentRow } from "./ledger";
+import { addDays } from "./money";
+
+// "INV-1001", "INV-1002", … per school.
+async function nextInvoiceNumber(tx: TenantTx): Promise<number> {
+  const rows = await tx.select({ number: invoices.number }).from(invoices);
+  const used = rows.map((r) => Number(r.number.replace(/\D/g, ""))).filter(Number.isFinite);
+  return Math.max(1000, ...used) + 1;
+}
+
+export type IssueResult = { issued: number; alreadyHad: number; nothingToBill: number };
+
+export async function issueInvoices(actor: Actor, termId: string, now = new Date(), db: Db = getDb()): Promise<IssueResult> {
+  assertCan(actor, "fees.view");
+  const emails: FeeEmail[] = [];
+  const result = await withSchool(
+    actor.schoolId,
+    async (tx) => {
+      const [term] = await tx.select().from(terms).where(eq(terms.id, termId));
+      if (!term) throw new InputError("Choose the term to bill.");
+      const { today, dueDays } = await feeToday(tx, now);
+      const items = await tx.select().from(feeItems).where(eq(feeItems.status, "active")).orderBy(feeItems.createdAt);
+      if (items.length === 0) throw new InputError("Add at least one active fee item first (Fees → Fee items).");
+
+      const people = await tx
+        .select({
+          id: pupils.id,
+          firstName: pupils.firstName,
+          lastName: pupils.lastName,
+          familyId: pupils.familyId,
+          classId: classArms.classId,
+          level: classes.level,
+        })
+        .from(pupils)
+        .leftJoin(classArms, eq(classArms.id, pupils.classArmId))
+        .leftJoin(classes, eq(classes.id, classArms.classId))
+        .where(eq(pupils.status, "active"))
+        .orderBy(pupils.lastName, pupils.firstName);
+      const billed = new Set((await tx.select({ pupilId: invoices.pupilId }).from(invoices).where(eq(invoices.termId, termId))).map((r) => r.pupilId));
+
+      // Items billed before, for "once a session" and "once per pupil".
+      const before = await tx
+        .select({ pupilId: invoices.pupilId, feeItemId: invoiceLines.feeItemId, sessionId: terms.sessionId })
+        .from(invoiceLines)
+        .innerJoin(invoices, eq(invoices.id, invoiceLines.invoiceId))
+        .innerJoin(terms, eq(terms.id, invoices.termId))
+        .where(eq(invoiceLines.kind, "fee"));
+      const hadEver = new Set(before.map((b) => `${b.pupilId}:${b.feeItemId}`));
+      const hadThisSession = new Set(before.filter((b) => b.sessionId === term.sessionId).map((b) => `${b.pupilId}:${b.feeItemId}`));
+
+      const bank = await bankDetails(tx);
+      const termLabel = (await reportTerm(tx, termId)).term.label;
+      let number = await nextInvoiceNumber(tx);
+      let issued = 0;
+      let nothingToBill = 0;
+      let totalBilled = 0;
+      for (const pupil of people) {
+        if (billed.has(pupil.id)) continue;
+        const lines = items.filter((item) => {
+          if (!itemApplies(item, { id: pupil.id, classId: pupil.classId, level: pupil.level })) return false;
+          const key = `${pupil.id}:${item.id}`;
+          if (item.schedule === "once") return !hadEver.has(key);
+          if (item.schedule === "session") return !hadThisSession.has(key);
+          return true;
+        });
+        if (lines.length === 0) {
+          nothingToBill += 1;
+          continue;
+        }
+        const invoiceNumber = `INV-${number++}`;
+        const dueOn = addDays(today, dueDays);
+        const [invoice] = await tx
+          .insert(invoices)
+          .values({ schoolId: actor.schoolId, pupilId: pupil.id, termId, number: invoiceNumber, issuedOn: today, dueOn, issuedBy: actor.userId })
+          .returning({ id: invoices.id });
+        await tx.insert(invoiceLines).values(
+          lines.map((item) => ({
+            schoolId: actor.schoolId,
+            invoiceId: invoice.id,
+            feeItemId: item.id,
+            kind: "fee" as const,
+            name: item.name,
+            amount: item.amount,
+            blocksAccess: item.blocksAccess,
+            allowInstalments: item.allowInstalments,
+            createdBy: actor.userId,
+          })),
+        );
+        const total = lines.reduce((sum, l) => sum + l.amount, 0);
+        totalBilled += total;
+        issued += 1;
+        const to = await payerEmail(tx, pupil.familyId);
+        if (to) {
+          emails.push(
+            invoiceEmail({
+              to,
+              schoolName: bank.schoolName,
+              number: invoiceNumber,
+              pupilName: `${pupil.firstName} ${pupil.lastName}`,
+              termLabel,
+              lines,
+              total,
+              dueOn,
+              bank,
+            }),
+          );
+        }
+      }
+      if (issued > 0) {
+        await auditAs(tx, actor, {
+          action: "invoices.issued",
+          summary: `Issued ${issued} invoice${issued === 1 ? "" : "s"} for ${termLabel}`,
+          recordType: "term",
+          recordId: termId,
+          recordLabel: termLabel,
+          newValue: { invoices: issued, totalBilled },
+        });
+      }
+      return { issued, alreadyHad: billed.size, nothingToBill };
+    },
+    db,
+  );
+  await sendFeeEmails(actor.schoolId, emails, db);
+  return result;
+}
+
+export type Totals = { billed: number; collected: number; outstanding: number; invoices: number; owing: number };
+
+function totalsOf(list: InvoiceRow[]): Totals {
+  const billed = list.reduce((sum, i) => sum + i.total, 0);
+  const collected = list.reduce((sum, i) => sum + i.paid, 0);
+  return { billed, collected, outstanding: billed - collected, invoices: list.length, owing: new Set(list.filter((i) => i.balance > 0).map((i) => i.pupilId)).size };
+}
+
+export type ClaimRow = PaymentRow & { invoiceId: string; invoiceNumber: string; pupilName: string; className: string };
+
+export type FeesOverview = {
+  term: ReportTerm;
+  terms: ReportTerm[];
+  today: string;
+  invoices: InvoiceRow[];
+  // Every claim waiting for confirmation, whatever the term.
+  toConfirm: ClaimRow[];
+  // Confirmed and reversed payments on this term's invoices.
+  receipts: ClaimRow[];
+  // Only for "View fees and revenue" (Accountant, Director).
+  termTotals: Totals | null;
+  sessionTotals: Totals | null;
+  blockedCount: number;
+};
+
+function claimsOf(list: InvoiceRow[], wanted: (p: PaymentRow) => boolean): ClaimRow[] {
+  return list.flatMap((i) =>
+    i.payments.filter(wanted).map((p) => ({ ...p, invoiceId: i.id, invoiceNumber: i.number, pupilName: i.pupilName, className: i.className })),
+  );
+}
+
+export async function getFeesOverview(actor: Actor, termId: string | undefined, now = new Date(), db: Db = getDb()): Promise<FeesOverview> {
+  assertInvoices(actor);
+  return withSchool(
+    actor.schoolId,
+    async (tx) => {
+      const { today } = await feeToday(tx, now);
+      const { term, terms: list } = await reportTerm(tx, termId);
+      const [sessionRow] = await tx.select({ sessionId: terms.sessionId }).from(terms).where(eq(terms.id, term.id));
+      const sessionInvoices = await loadInvoices(tx, eq(terms.sessionId, sessionRow.sessionId), today);
+      const termInvoices = sessionInvoices.filter((i) => i.termId === term.id);
+      // Claims can be on any term's invoice (a parent may pay last term's balance late).
+      const claimed = await invoicesWithClaims(tx, today);
+      const seesTotals = can(actor, "fees.view");
+      return {
+        term,
+        terms: list,
+        today,
+        invoices: termInvoices,
+        toConfirm: claimsOf(claimed, (p) => p.status === "claimed"),
+        receipts: claimsOf(termInvoices, (p) => p.status === "confirmed" || p.status === "reversed"),
+        termTotals: seesTotals ? totalsOf(termInvoices) : null,
+        sessionTotals: seesTotals ? totalsOf(sessionInvoices) : null,
+        blockedCount: (await blockedPupils(tx, null, now)).size,
+      };
+    },
+    db,
+  );
+}
+
+async function invoicesWithClaims(tx: TenantTx, today: string): Promise<InvoiceRow[]> {
+  const rows = await tx.selectDistinct({ id: payments.invoiceId }).from(payments).where(eq(payments.status, "claimed"));
+  return rows.length ? loadInvoices(tx, inArray(invoices.id, rows.map((r) => r.id)), today) : [];
+}
+
+export type InvoicePage = {
+  invoice: InvoiceRow;
+  today: string;
+  payer: { name: string; relationship: string; phone: string; email: string } | null;
+  block: ReturnType<typeof invoiceBlockInfo> & { overridden: boolean };
+  overrides: Awaited<ReturnType<typeof overridesFor>>;
+  feeLines: ReturnType<typeof feeLinesNet>;
+  bank: Awaited<ReturnType<typeof bankDetails>>;
+};
+
+export async function getInvoicePage(actor: Actor, invoiceId: string, now = new Date(), db: Db = getDb()): Promise<InvoicePage | null> {
+  assertInvoices(actor);
+  return withSchool(
+    actor.schoolId,
+    async (tx) => {
+      const { today, weeks } = await feeToday(tx, now);
+      const invoice = await loadInvoice(tx, invoiceId, today);
+      if (!invoice) return null;
+      const [payer] = await tx
+        .select({ name: guardians.fullName, relationship: guardians.relationship, phone: guardians.phone, email: guardians.email, isPrimary: guardians.isPrimary })
+        .from(guardians)
+        .where(eq(guardians.familyId, invoice.familyId))
+        .orderBy(desc(guardians.isPrimary), guardians.createdAt);
+      const overrides = await overridesFor(tx, [invoice.pupilId]);
+      const info = invoiceBlockInfo(invoice, weeks, today);
+      const overridden = overrides.some((o) => overrideInForce(o, today));
+      return {
+        invoice,
+        today,
+        payer: payer ?? null,
+        block: { ...info, overridden },
+        overrides,
+        feeLines: feeLinesNet(invoice.lines),
+        bank: await bankDetails(tx),
+      };
+    },
+    db,
+  );
+}

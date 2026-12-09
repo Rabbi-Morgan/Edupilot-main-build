@@ -57,3 +57,12 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Report cards: the plan's "popular (coloured)" and "normal" layouts, once designed in Figma.
 - Report cards: a phone layout of the card (Figma A07.m3, A07.m19) for the parent portal (S11); today the A4 card scrolls sideways on a phone.
 - Report cards: keep the previous version when an approved, already-sent card is reopened (brief 13.5).
+- Fees: Export statement (Figma A08 header button) as CSV.
+- Fees: upload of the parent's transfer proof, shown in the Confirm payment panel (Figma A08).
+- Fees: Send reminder on an invoice (Figma A08.2), through the S10 message queue.
+- Fees: overpayments and carry-forward credit to the next term.
+- Fees: end a fee block override early.
+- Fees: one-invoice-at-a-time issuing for a pupil who joins mid-term (today: Issue invoices again bills only pupils without one).
+- Fees: Adjustments and Instalment plans as their own lists (Figma A08 sidebar).
+- Fees: outstanding fees by class report (role matrix).
+- Fees: block warning message to parents before day 43 (role matrix notification list).

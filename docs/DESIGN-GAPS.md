@@ -80,3 +80,15 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 73 | Plan's **popular (coloured)** and **normal** layouts have no frames | S8 | Not built (owner's choice: Figma's four layouts) | Two layouts |
 | 74 | Permissions matrix has no **Print report cards** row | S8 | Row added by the catalogue | Matrix row |
 | 75 | No frame for the class's report card list (pupils with Open card) | S8 | Table: pupil, days present, average, grade, Open card / Preview | Class report cards |
+| 76 | No frame for **Add / Edit fee item** (A08.4 shows the list only) | S9 | Form with the brief 14.1 fields: name, category, amount, billed, applies to, status, fee block and instalments ticks | Fee item form |
+| 77 | A08 sidebar **Adjustments** and **Instalment plans** pages | S9 | Both are forms on the invoice page; Fees menu has Invoices, Payments to confirm, Receipts, Fee items | Two list pages |
+| 78 | A08 header **Export statement**, top search bar and **Record payment** button | S9 | Search on the invoice tabs; Record payment on each invoice; export in BACKLOG | — |
+| 79 | A08 Confirm panel **transfer proof** file | S9 | Not built (BACKLOG) | — |
+| 80 | A08.2 **Send reminder** | S9 | Not built (S10 messages, BACKLOG) | — |
+| 81 | A08 banner "Only the Director can lift a block" | S9 | Owner's choice: Administration, Accountant and Director; banner text says so | Banner text |
+| 82 | No frame for **lifting the fee block** (reason, last day) or the invoice's block states | S9 | Banner on the invoice (on / applies from / lifted / instalments / paid) and a fold-out form | Override form |
+| 83 | No frame for **fee settings** (weeks before the block, days until due) | S9 | Card under the fee item list | Fee settings |
+| 84 | No frame for **Issue invoices** | S9 | Card on Fees for the Accountant and the Director | Issue invoices |
+| 85 | Permissions matrix has no rows for **Set up fee items**, **Override the fee block**, **Record payments** | S9 | Rows added by the catalogue | Matrix rows |
+| 86 | A08.2 block note says unpaid balances "stop gate release" | S9 | The brief's rule: results are hidden, gate is not touched | Note text |
+| 87 | No parent screen to enter the bank reference before A09 (S11) | S9 | Staff record it (owner's choice) | — |

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertBanner } from "@/components/AlertBanner/AlertBanner";
+import { StatusChip } from "@/components/StatusChip/StatusChip";
 import { ButtonLink } from "@/components/Button/ButtonLink";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { Table } from "@/components/Table/Table";
@@ -64,6 +65,12 @@ export default async function ClassReportsPage({ params, searchParams }: PagePro
           Each card shows &quot;Preview&quot;. The class prints once an approver approves its results.
         </AlertBanner>
       )}
+      {data.cards.some((c) => c.feeBlocked) && (
+        <AlertBanner tone="info" title="Fee block">
+          Pupils marked “Fee block” have unpaid school fees past the block date. Staff still see and print their cards; parents will not see
+          them until the fees are paid and confirmed.
+        </AlertBanner>
+      )}
       <Table<PupilCard, "name" | "days" | "average" | "grade" | "action">
         caption="Pupils"
         columns={[
@@ -80,7 +87,17 @@ export default async function ClassReportsPage({ params, searchParams }: PagePro
         rows={data.cards}
         rowKey={(c) => c.pupil.id}
         render={{
-          name: (c) => <strong>{c.pupil.name}</strong>,
+          name: (c) => (
+            <span>
+              <strong>{c.pupil.name}</strong>
+              {c.feeBlocked && (
+                <>
+                  {" "}
+                  <StatusChip tone="warning">Fee block</StatusChip>
+                </>
+              )}
+            </span>
+          ),
           days: (c) => `${formatDays(c.attendance.present)} of ${c.attendance.openDays}`,
           average: (c) => (c.numbers.average === null ? "–" : `${c.numbers.average}%`),
           grade: (c) => c.numbers.grade || "–",

@@ -16,3 +16,4 @@ export * from "./admissions";
 export * from "./events";
 export * from "./attendance";
 export * from "./results";
+export * from "./fees";

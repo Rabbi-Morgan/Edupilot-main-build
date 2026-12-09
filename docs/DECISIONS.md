@@ -135,3 +135,16 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | A class prints only once its results are approved; a single card can be previewed before, marked "Preview" | Plan: "preview before approval"; an unapproved card can never be mistaken for the real one. |
 | Signatures are typed names in italics; the Head of School name is a School profile field (owner's choice) | No signature images to collect yet; the approver may not be the Head. |
 | Attendance on the card runs from the first day of term to today (or the last day once the term has ended) | A card printed mid-term shows the days so far, not days still to come. |
+| Payments are confirmed by the Accountant and the Director only (owner's choice; brief 14.2, role matrix, Figma A08) | The plan's "Administration, Management or IT in charge" conflicted with every other source; no "IT in charge" group exists. |
+| Nobody confirms a payment they recorded; a bank reference is used once (rejected claims free it) | Brief 14.2 fraud controls. |
+| Fee block override: Administration, Accountant, Director, with a reason and optional last day (owner's choice; brief 14.3) | Figma's "Only the Director can lift a block" banner and the plan's list disagreed. |
+| Staff record the parent's bank reference until the S11 parent portal (owner's choice) | No parent screens exist in A08; nothing invented. |
+| Invoice and receipt are two documents (owner's choice; Figma A08.2, A08.3) | The invoice asks for payment, the receipt proves it. |
+| Amounts are whole naira (integer columns) | School fees are never billed in kobo; integers never round wrongly. |
+| Invoices are snapshots: lines copy name, amount and flags; nothing is edited, adjustments and reversals are new rows or states | Brief 14.1/14.2: editing a fee item never changes issued invoices; payments are append-only. |
+| Confirmed money pays fee-block lines (school fees) first, then the rest in order | One rule for the fee block and the receipt's "paid now"; a parent's payment lifts the block soonest. |
+| The fee block is worked out when results are opened, never stored | A confirmation lifts it at once (brief 14.3); nothing to keep in step. |
+| An instalment plan exempts while each instalment is covered by its due date (by transfer date); one miss ends it for good | Brief 14.3. |
+| Three new permissions: `fees.items`, `fees.override`, `payments.record` | Plan: fee-item editing by Administration, Director, Accountant; the office records transfers without seeing totals. |
+| Invoice and receipt emails are sent directly, after the change is saved, when their notification switch is on | S10 moves them onto the message queue; a mail failure never undoes a confirmation. |
+| PDF receipts by printing the A4 page (as report cards) | No PDF library. |

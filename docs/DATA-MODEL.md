@@ -279,6 +279,19 @@ Indexes (school_id, status) and (school_id, guardian_phone). `school_profiles` g
 
 `subjects` gained `report_group` (text, default '') and `grade_only` (boolean, default false), and `school_profiles` gained `head_name` (text, default '') in S8.
 
+### fee_items, invoices, invoice_lines, payments, instalment_plans, fee_block_overrides (S9)
+
+| Table | Columns | Notes |
+|---|---|---|
+| fee_items | id, school_id, name, category, amount (naira), blocks_access, applies_to (all / levels / classes / pupils), targets text[], schedule (term / session / once), allow_instalments, status (active / draft), updated_by, created_at, updated_at | nothing predefined |
+| invoices | id, school_id, pupil_id, term_id, number (INV-1001), issued_on, due_on, issued_by, created_at | unique (pupil_id, term_id) and (school_id, number) |
+| invoice_lines | id, school_id, invoice_id, fee_item_id, kind (fee / adjustment), name, amount, blocks_access, allow_instalments, adjustment_type, adjusts_line_id, reason, created_by, created_at | snapshot; never edited |
+| payments | id, school_id, invoice_id, reference, claimed_amount, transfer_date, status (claimed / confirmed / rejected / reversed), confirmed_amount, receipt_number, note, recorded_by/at, decided_by/at, reversed_by/at | reference unique (lower case) among non-rejected; only confirmed_amount counts |
+| instalment_plans | invoice_id (PK), school_id, instalments jsonb [{dueOn, amount}], approved_by, approved_at | |
+| fee_block_overrides | id, school_id, pupil_id, reason, expires_on (null = no last day), created_by, created_at | |
+
+`school_profiles` gained `fee_block_weeks` (default 6) and `invoice_due_days` (default 14) in S9. Details: `docs/sprints/S9/data-and-api.md`.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A
@@ -300,6 +313,10 @@ Administration and Registrar.
 S5 (`drizzle/0012_s5_rls.sql`) redefines it again: `calendar.staff` for every staff group,
 `calendar.manage` for Administrator, Administration and Director, `calendar.approve` for
 Director and Administrator.
+
+S6 to S8 add their permissions the same way (see each sprint's data-and-api.md). S9
+(`drizzle/0020_s9_rls.sql`) adds `fees.items`, `fees.override` and `payments.record` for
+Administration, Accountant and Director.
 
 The app role may update `schools.name` only (column grant), and only its own row
 (`schools_update_current_school` policy).

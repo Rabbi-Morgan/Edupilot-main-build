@@ -1,4 +1,4 @@
-import { boolean, customType, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, customType, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { schools } from "./schools";
 
 // Postgres "bytea" (raw bytes), used for the logo. Drizzle has no built-in type for it.
@@ -43,6 +43,10 @@ export const schoolProfiles = pgTable("school_profiles", {
   // After this time a scan-out no longer removes the afternoon, and registers the class teacher
   // did not confirm count as confirmed automatically (owner's choice, S6).
   dayEndsAt: text("day_ends_at").notNull().default("14:00"),
+  // S9 fee settings (Fees → Fee items): weeks after the term opens before unpaid school fees
+  // hide results (brief 14.3: 6), and days from issue until an invoice is due.
+  feeBlockWeeks: integer("fee_block_weeks").notNull().default(6),
+  invoiceDueDays: integer("invoice_due_days").notNull().default(14),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

@@ -7,6 +7,7 @@ import { ToastProvider } from "@/components/Toast/Toast";
 import { signOutAction } from "@/features/auth/actions";
 import { requireActor } from "@/features/auth/current-user";
 import { can, type Actor } from "@/features/permissions/actor";
+import { mayOpenFeeItems, mayOpenInvoices } from "@/features/fees/access";
 import { mayOpenReports } from "@/features/reports/access";
 import { getBranding } from "@/features/setup/profile";
 import { getCurrentTerm } from "@/features/setup/terms";
@@ -131,10 +132,24 @@ function sidebarFor(actor: Actor): SidebarLink[] {
   const resultsLinks: SidebarLink[] = resultsChildren.length
     ? [{ href: resultsChildren[0].href, icon: "results", label: "Results", children: resultsChildren }]
     : [];
+  // Figma A08 sidebar: "Fees" with Invoices, Fee items, Payments to confirm and Receipts. The
+  // lists are tabs of /fees. Adjustments and instalment plans are on each invoice (DESIGN-GAPS).
+  const feeChildren = [
+    ...(mayOpenInvoices(actor)
+      ? [
+          { href: "/fees", label: "Invoices" },
+          { href: "/fees?tab=confirm", label: "Payments to confirm" },
+          { href: "/fees?tab=receipts", label: "Receipts" },
+        ]
+      : []),
+    ...(mayOpenFeeItems(actor) ? [{ href: "/fees/items", label: "Fee items" }] : []),
+  ];
+  const feeLinks: SidebarLink[] = feeChildren.length ? [{ href: feeChildren[0].href, icon: "wallet", label: "Fees", children: feeChildren }] : [];
   const setup = [
     ...pupilLinks,
     ...attendanceLinks,
     ...resultsLinks,
+    ...feeLinks,
     ...admissionLinks,
     calendarLink,
     ...staffLinks,
@@ -172,6 +187,7 @@ function bottomNavFor(actor: Actor): BottomNavTab[] {
   if (can(actor, "attendance.view")) tabs.push({ href: "/attendance", icon: "attendance", label: "Attendance" });
   if (can(actor, "results.approve")) tabs.push({ href: "/results/approval", icon: "results", label: "Results" });
   else if (can(actor, "scores.enter")) tabs.push({ href: "/results", icon: "results", label: "Results" });
+  if (mayOpenInvoices(actor)) tabs.push({ href: "/fees", icon: "wallet", label: "Fees" });
   if (can(actor, "pupils.view")) tabs.push({ href: "/pupils", icon: "users", label: "Pupils" });
   if (can(actor, "admissions.view")) tabs.push({ href: "/admissions", icon: "cap", label: "Admissions" });
   tabs.push({ href: "/calendar", icon: "calendar", label: "Calendar" });

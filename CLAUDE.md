@@ -66,8 +66,10 @@ src/
       attendance/         /attendance (monitor), /absentees (+ /export CSV), /register, /corrections, /new
       results/            /results (score entry list), /entry, /class-comment, /approval, /approval/[armId] (+ /head-comments), /schemes, /schemes/[level]
                           /results/reports (report cards per class), /reports/[armId]
+      fees/               /fees (overview, tabs), /items, /items/new, /items/[id], /invoices/[id]
     gate/                 /gate — phone gate scanner (full screen, outside the menu layout)
     print/report-cards/   A4 report cards to print or save as PDF (outside the menu layout)
+    print/receipts/       A4 receipt for a confirmed payment (outside the menu layout)
     apply/[slug]/         public online application form (no sign-in), done page, logo
     sign-in/, welcome/    sign-in screens (Figma A02); auth/link/ is the emailed-link handler
     no-access/            shown when a page needs a permission you do not have
@@ -96,6 +98,9 @@ src/
                           sheets.ts (score entry), approval.ts (approve / reopen), comments.ts, state.ts (history)
     reports/              card-calc.ts (card numbers), cards.ts (getClassCards), layouts.ts (layout per level,
                           subject groups), access.ts (who sees which class), list.ts, ui/ (one file per layout)
+    fees/                 block-rule.ts + block.ts (fee block; resultsHiddenFromParents for S11), ledger.ts +
+                          ledger-calc.ts (sums, payment order), items.ts, invoices.ts, payments.ts,
+                          adjustments.ts (adjustments, instalments, overrides), receipt.ts, emails.ts, access.ts
   lib/                    format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
                           csv.ts (parseCsv, toCsv), input-error.ts (InputError: shown to the person)
   config/env.ts           environment validation (getEnv)

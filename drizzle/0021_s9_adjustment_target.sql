@@ -1,0 +1,2 @@
+ALTER TABLE "invoice_lines" ADD COLUMN "adjusts_line_id" uuid;--> statement-breakpoint
+ALTER TABLE "invoice_lines" ADD CONSTRAINT "invoice_lines_adjusts_line_id_invoice_lines_id_fk" FOREIGN KEY ("adjusts_line_id") REFERENCES "public"."invoice_lines"("id") ON DELETE cascade ON UPDATE no action;

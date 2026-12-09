@@ -1,7 +1,7 @@
 // Every permission the app knows, in the order the Permissions matrix shows them
 // (Figma A04.2, node 2040:372). Server code checks these keys; the UI only hides links.
 //
-// The default ticks for each group live in SQL (latest version: drizzle/0018_s8_rls.sql, function
+// The default ticks for each group live in SQL (latest version: drizzle/0020_s9_rls.sql, function
 // edupilot_seed_school) so new schools get them automatically when their row is created.
 // Later sprints enforce the keys they own (e.g. S9 enforces payments.confirm).
 
@@ -23,6 +23,13 @@ export const PERMISSIONS = [
   { key: "reports.print", label: "Print report cards" },
   { key: "fees.view", label: "View fees and revenue", locked: true },
   { key: "payments.confirm", label: "Confirm payments", locked: true },
+  // S9. Not in Figma A04.2 (DESIGN-GAPS.md). Fee items and fee settings: Administration,
+  // Director, Accountant (plan S9). Block override: Administration, Accountant, Director (brief
+  // 14.3). Recording a parent's bank transfer: the same three; a person never confirms a
+  // payment they recorded (drizzle/0020_s9_rls.sql).
+  { key: "fees.items", label: "Set up fee items" },
+  { key: "fees.override", label: "Override the fee block" },
+  { key: "payments.record", label: "Record payments" },
   { key: "users.view", label: "View users and groups" },
   { key: "users.manage", label: "Manage users and roles" },
   { key: "audit.view", label: "View audit log" },
