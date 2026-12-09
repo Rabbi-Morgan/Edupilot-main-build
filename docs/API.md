@@ -61,6 +61,13 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /attendance/register | S6 | `attendance.take` (own classes) | Class register, morning and afternoon; save or confirm. Figma A06.7 / A06.m7 |
 | /attendance/corrections, /attendance/corrections/new | S6 | `attendance.correct` | Corrections list; find a pupil and day, new mark and reason. Figma A06.10 / A06.11 |
 | /setup/attendance | S6 | `school.manage` | Time zone, Late after, School day ends at |
+| /results | S7 | `scores.enter`, `results.approve` or `results.edit_any` | Score entry list: your class and subject sheets, class comments. Figma A07.8 |
+| /results/entry?arm=&subject= | S7 | the same, plus the sheet check in `access.ts` | Score sheet: marks, live totals, grades, comments; save draft or submit. Figma A07.1 / A07.m1 |
+| /results/class-comment?arm= | S7 | edit: class teacher of the arm or `results.edit_any`; view: `results.approve` | Class teacher comment per pupil. Figma A07.11 |
+| /results/approval | S7 | `results.approve` or `results.edit_any` | Class arms with subjects in, average, status; Approve all ready. Figma A07.2 |
+| /results/approval/[armId] | S7 | the same | Subjects, Approve, Reopen with a reason, approval history. Figma A07.12 |
+| /results/approval/[armId]/head-comments | S7 | the same | Head of School comment per pupil |
+| /results/schemes, /results/schemes/[level] | S7 | `school.manage` | Report schemes per level: components, grade bands, pass mark. Figma A07.4–A07.6 |
 
 ## Server actions
 
@@ -123,6 +130,11 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | saveRegisterAction | src/features/attendance/actions.ts | S6 | `attendance.take` (own classes) | `register.saved` / `register.confirmed` (old and new mark per changed pupil) | Save or confirm the class register |
 | correctAttendanceAction | src/features/attendance/actions.ts | S6 | `attendance.correct` | `attendance.corrected` (old mark; new mark and reason) | Correct a pupil's mark for a past or today's day |
 | saveAttendanceSettingsAction | src/features/attendance/actions.ts | S6 | `school.manage` | `attendance.settings_changed` | Time zone, Late after, School day ends at |
+| saveSheetAction | src/features/results/actions.ts | S7 | `scores.enter` (own sheets, not locked) or `results.edit_any` | `scores.saved` (old and new marks per pupil), `scores.submitted`, `results.approval_cleared` | Save a score sheet as a draft or submit it |
+| saveCommentsAction | src/features/results/actions.ts | S7 | class teacher of the arm / `results.approve` (head) / `results.edit_any` | `class_comments.saved` / `head_comments.saved` | Class teacher or Head of School comments |
+| approveClassAction, approveAllAction | src/features/results/actions.ts | S7 | `results.approve` | `results.approved` | Approve one class, or every class with all subjects in |
+| reopenClassAction | src/features/results/actions.ts | S7 | `results.approve` | `results.reopened` (with the reason) | Send every subject of a class back to draft |
+| saveSchemeAction | src/features/results/actions.ts | S7 | `school.manage` | `scheme.saved` | Components, grade bands and pass mark of a level |
 
 ## Route handlers (HTTP endpoints)
 

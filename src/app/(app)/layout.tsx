@@ -116,9 +116,22 @@ function sidebarFor(actor: Actor): SidebarLink[] {
   const attendanceLinks: SidebarLink[] = attendanceChildren.length
     ? [{ href: attendanceChildren[0].href, icon: "attendance", label: "Attendance", children: attendanceChildren }]
     : [];
+  // Figma A07 sidebar: "Results" with Score entry, Approval and Report schemes. Comments are on
+  // the score sheet and the Class comment row (owner's choice); Term schemes, Report generation
+  // and Result links are later work (BACKLOG, S8, S11).
+  const seesApproval = can(actor, "results.approve") || can(actor, "results.edit_any");
+  const resultsChildren = [
+    ...(can(actor, "scores.enter") || seesApproval ? [{ href: "/results", label: "Score entry" }] : []),
+    ...(seesApproval ? [{ href: "/results/approval", label: "Approval" }] : []),
+    ...(can(actor, "school.manage") ? [{ href: "/results/schemes", label: "Report schemes" }] : []),
+  ];
+  const resultsLinks: SidebarLink[] = resultsChildren.length
+    ? [{ href: resultsChildren[0].href, icon: "results", label: "Results", children: resultsChildren }]
+    : [];
   const setup = [
     ...pupilLinks,
     ...attendanceLinks,
+    ...resultsLinks,
     ...admissionLinks,
     calendarLink,
     ...staffLinks,
@@ -154,6 +167,8 @@ function bottomNavFor(actor: Actor): BottomNavTab[] {
   if (can(actor, "attendance.gate")) tabs.push({ href: "/gate", icon: "qr", label: "Gate" });
   if (can(actor, "attendance.take")) tabs.push({ href: "/attendance/register", icon: "attendance", label: "Register" });
   if (can(actor, "attendance.view")) tabs.push({ href: "/attendance", icon: "attendance", label: "Attendance" });
+  if (can(actor, "results.approve")) tabs.push({ href: "/results/approval", icon: "results", label: "Results" });
+  else if (can(actor, "scores.enter")) tabs.push({ href: "/results", icon: "results", label: "Results" });
   if (can(actor, "pupils.view")) tabs.push({ href: "/pupils", icon: "users", label: "Pupils" });
   if (can(actor, "admissions.view")) tabs.push({ href: "/admissions", icon: "cap", label: "Admissions" });
   tabs.push({ href: "/calendar", icon: "calendar", label: "Calendar" });

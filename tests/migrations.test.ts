@@ -31,6 +31,7 @@ describe("migrations", () => {
       "attendance_marks",
       "audit_log",
       "calendar_events",
+      "class_approvals",
       "class_arms",
       "class_registers",
       "classes",
@@ -41,8 +42,12 @@ describe("migrations", () => {
       "guardians",
       "notification_settings",
       "open_days",
+      "pupil_comments",
       "pupil_subjects",
       "pupils",
+      "report_schemes",
+      "result_history",
+      "result_sheets",
       "rubric_levels",
       "school_notes",
       "school_profiles",
@@ -50,8 +55,10 @@ describe("migrations", () => {
       "sessions",
       "sign_in_tokens",
       "staff",
+      "subject_results",
       "subject_teachers",
       "subjects",
+      "term_schemes",
       "terms",
       "user_groups",
       "users",
@@ -72,8 +79,9 @@ describe("migrations", () => {
         'grade_bands', 'rubric_levels', 'notification_settings', 'families', 'guardians',
         'pupils', 'pupil_subjects', 'staff', 'arm_class_teachers', 'subject_teachers',
         'applications', 'calendar_events', 'open_days', 'attendance_marks', 'class_registers',
-        'attendance_corrections') order by relname`;
-    expect(rows).toHaveLength(31);
+        'attendance_corrections', 'report_schemes', 'term_schemes', 'subject_results', 'result_sheets',
+        'class_approvals', 'pupil_comments', 'result_history') order by relname`;
+    expect(rows).toHaveLength(38);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 

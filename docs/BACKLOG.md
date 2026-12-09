@@ -45,3 +45,10 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Class absentees screen for class teachers (Figma A06.9 / A06.m9).
 - Absentees "Notice sent" / "Send absence notices" columns and buttons (S10 notifications).
 - Measure the gate scan speed on a real mid-range phone against the production database (dev database is about 1 s per query).
+- Results: comment bank (Figma A07.11), traits and homework (A07.10), signatures.
+- Results: term scheme copies screen (A07.7) to view or reset a term's copy.
+- Results: report generation and bulk print (A07.13–14, S8), result links for parents (A07.15–17, S11).
+- Results: enter or correct scores for a past term (today only the open term).
+- Results: offline score entry that saves when back online.
+- Scheme editor "Display and layout" tab (S8 report layout).
+- Score entry list: one query for every sheet's pupil count instead of one per sheet (slow on the dev database).

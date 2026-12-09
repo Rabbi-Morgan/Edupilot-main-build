@@ -150,35 +150,35 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A07.1 Score entry | 2044:74 | Screen, desktop layout | S7 |  |
-| A07.2 Results approval | 2044:325 | Screen, desktop layout | S7 |  |
+| A07.1 Score entry | 2044:74 | Screen, desktop layout | S7 | Built: `/results/entry` (subject comment column, #63) |
+| A07.2 Results approval | 2044:325 | Screen, desktop layout | S7 | Built: `/results/approval` |
 | A07.3 Report card A4 | 2044:560 | Screen, desktop layout | S8 |  |
-| A07.m1 Score entry | 2050:243 | Screen, mobile layout | S7 |  |
-| A07.m2 Results approval | 2050:404 | Screen, mobile layout | S7 |  |
+| A07.m1 Score entry | 2050:243 | Screen, mobile layout | S7 | Built: `/results/entry` at phone width |
+| A07.m2 Results approval | 2050:404 | Screen, mobile layout | S7 | Built: `/results/approval` at phone width |
 | A07.m3 Report card | 2050:492 | Screen, mobile layout | S8 |  |
-| A07.4 Report schemes | 2120:537 | Screen, desktop layout | S7 or S8 (confirm with owner) |  |
-| A07.5 Scheme editor: components and max marks | 2120:1027 | Screen, desktop layout | S7 or S8 (confirm with owner) |  |
-| A07.6 Scheme editor: grade bands | 2120:1490 | Screen, desktop layout | S7 | S2 reuses its table for the school default bands (`/setup/grading`) |
-| A07.7 Term scheme copies | 2120:1957 | Screen, desktop layout | S7 or S8 (confirm with owner) |  |
-| A07.8 Score entry: choose class and subject | 2120:2384 | Screen, desktop layout | S7 |  |
-| A07.9 Comments: subject comments | 2120:2822 | Screen, desktop layout | S7 |  |
-| A07.10 Comments: traits and homework | 2121:952 | Screen, desktop layout | S7 |  |
-| A07.11 Comments: class comment and comment bank | 2121:1418 | Screen, desktop layout | S7 |  |
-| A07.12 Approval: reopen and history | 2121:1975 | Screen, desktop layout | S7 |  |
-| A07.13 Report generation | 2121:2458 | Screen, desktop layout | S7 or S8 (confirm with owner) |  |
+| A07.4 Report schemes | 2120:537 | Screen, desktop layout | S7 or S8 (confirm with owner) | Built: `/results/schemes` (one per level, #66) |
+| A07.5 Scheme editor: components and max marks | 2120:1027 | Screen, desktop layout | S7 or S8 (confirm with owner) | Built: `/results/schemes/[level]` (no Display and layout tab, #64) |
+| A07.6 Scheme editor: grade bands | 2120:1490 | Screen, desktop layout | S7 | S2 reuses its table for the school default bands (`/setup/grading`); Built: `/results/schemes/[level]` |
+| A07.7 Term scheme copies | 2120:1957 | Screen, desktop layout | S7 or S8 (confirm with owner) | Not built: copies are kept automatically (BACKLOG) |
+| A07.8 Score entry: choose class and subject | 2120:2384 | Screen, desktop layout | S7 | Built: `/results` |
+| A07.9 Comments: subject comments | 2120:2822 | Screen, desktop layout | S7 | Built as a column on `/results/entry` (#63) |
+| A07.10 Comments: traits and homework | 2121:952 | Screen, desktop layout | S7 | Not built (BACKLOG, owner's choice) |
+| A07.11 Comments: class comment and comment bank | 2121:1418 | Screen, desktop layout | S7 | Built: `/results/class-comment` (no comment bank: BACKLOG) |
+| A07.12 Approval: reopen and history | 2121:1975 | Screen, desktop layout | S7 | Built: `/results/approval/[armId]` |
+| A07.13 Report generation | 2121:2458 | Screen, desktop layout | S7 or S8 (confirm with owner) | Not built (S8) |
 | A07.14 Generation queue and bulk print | 2121:2929 | Screen, desktop layout | S8 |  |
-| A07.15 Result links | 2121:3450 | Screen, desktop layout | S7 |  |
-| A07.16 Create result links | 2121:3971 | Screen, desktop layout | S7 |  |
-| A07.17 Result link detail | 2121:4240 | Screen, desktop layout | S7 |  |
-| A07.m4 Report schemes | 2121:4674 | Screen, mobile layout | S7 or S8 (confirm with owner) |  |
-| A07.m5 Scheme editor | 2121:4798 | Screen, mobile layout | S7 or S8 (confirm with owner) |  |
-| A07.m6 Grade bands | 2121:4930 | Screen, mobile layout | S7 |  |
-| A07.m7 Term scheme copies | 2121:5051 | Screen, mobile layout | S7 or S8 (confirm with owner) |  |
-| A07.m8 Score entry: choose class and subject | 2121:5141 | Screen, mobile layout | S7 |  |
-| A07.m9 Subject comments | 2121:5321 | Screen, mobile layout | S7 |  |
-| A07.m10 Traits and homework | 2121:5495 | Screen, mobile layout | S7 or S8 (confirm with owner) |  |
-| A07.m11 Class comment | 2121:5673 | Screen, mobile layout | S7 |  |
-| A07.m12 Approval history | 2121:5845 | Screen, mobile layout | S7 |  |
+| A07.15 Result links | 2121:3450 | Screen, desktop layout | S7 | Not built (S11, owner's choice) |
+| A07.16 Create result links | 2121:3971 | Screen, desktop layout | S7 | Not built (S11, owner's choice) |
+| A07.17 Result link detail | 2121:4240 | Screen, desktop layout | S7 | Not built (S11, owner's choice) |
+| A07.m4 Report schemes | 2121:4674 | Screen, mobile layout | S7 or S8 (confirm with owner) | Built: `/results/schemes` at phone width |
+| A07.m5 Scheme editor | 2121:4798 | Screen, mobile layout | S7 or S8 (confirm with owner) | Built: `/results/schemes/[level]` at phone width |
+| A07.m6 Grade bands | 2121:4930 | Screen, mobile layout | S7 | Built: `/results/schemes/[level]` at phone width |
+| A07.m7 Term scheme copies | 2121:5051 | Screen, mobile layout | S7 or S8 (confirm with owner) | Not built (BACKLOG) |
+| A07.m8 Score entry: choose class and subject | 2121:5141 | Screen, mobile layout | S7 | Built: `/results` at phone width |
+| A07.m9 Subject comments | 2121:5321 | Screen, mobile layout | S7 | Built as a column on `/results/entry` |
+| A07.m10 Traits and homework | 2121:5495 | Screen, mobile layout | S7 or S8 (confirm with owner) | Not built (BACKLOG) |
+| A07.m11 Class comment | 2121:5673 | Screen, mobile layout | S7 | Built: `/results/class-comment` at phone width |
+| A07.m12 Approval history | 2121:5845 | Screen, mobile layout | S7 | Built: `/results/approval/[armId]` at phone width |
 | A07.m13 Report generation | 2121:5969 | Screen, mobile layout | S7 or S8 (confirm with owner) |  |
 | A07.m14 Generation queue | 2121:6082 | Screen, mobile layout | S7 or S8 (confirm with owner) |  |
 | A07.m15 Result links | 2121:6181 | Screen, mobile layout | S7 |  |

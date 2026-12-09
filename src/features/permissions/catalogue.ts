@@ -1,7 +1,7 @@
 // Every permission the app knows, in the order the Permissions matrix shows them
 // (Figma A04.2, node 2040:372). Server code checks these keys; the UI only hides links.
 //
-// The default ticks for each group live in SQL (latest version: drizzle/0014_s6_rls.sql, function
+// The default ticks for each group live in SQL (latest version: drizzle/0016_s7_rls.sql, function
 // edupilot_seed_school) so new schools get them automatically when their row is created.
 // Later sprints enforce the keys they own (e.g. S9 enforces payments.confirm).
 
@@ -11,7 +11,12 @@ export const PERMISSIONS = [
   // S6: the class register, for the class teacher's own classes only (Class Teacher).
   { key: "attendance.take", label: "Take attendance" },
   { key: "scores.enter", label: "Enter scores" },
+  // S7: subject teachers enter their assigned class and subject, class teachers every subject of
+  // their own arm (checked in src/features/results/access.ts). Approve: Director, Management.
   { key: "results.approve", label: "Approve results" },
+  // S7. Not in Figma A04.2 (DESIGN-GAPS.md). Administrator: edit any score or comment at any
+  // time; an edit after approval clears the approval (drizzle/0016_s7_rls.sql).
+  { key: "results.edit_any", label: "Edit any score or comment" },
   { key: "fees.view", label: "View fees and revenue", locked: true },
   { key: "payments.confirm", label: "Confirm payments", locked: true },
   { key: "users.view", label: "View users and groups" },

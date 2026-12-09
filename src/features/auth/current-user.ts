@@ -32,3 +32,11 @@ export async function requirePermission(permission: Permission): Promise<Actor> 
   if (!can(actor, permission)) redirect("/no-access");
   return actor;
 }
+
+// For pages several groups use in different ways (e.g. results: teachers enter, approvers look).
+// The service still checks exactly what each person may do.
+export async function requireAnyPermission(...permissions: Permission[]): Promise<Actor> {
+  const actor = await requireActor();
+  if (!permissions.some((p) => can(actor, p))) redirect("/no-access");
+  return actor;
+}

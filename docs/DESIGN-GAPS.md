@@ -67,3 +67,9 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 60 | No School setup **Attendance** tab (time zone, Late after, School day ends at) | S6 | Card with a time-zone select and two time fields | Setup tab |
 | 61 | A06.5 **Send absence notices** button, gate **Devices** card; A06.8 notice columns | S6 | Left out (S10 notices, devices in BACKLOG) | — |
 | 62 | Permissions matrix has no **Scan at the gate / Correct attendance / See attendance and absentees** rows | S6 | Three rows added by the catalogue | Matrix rows |
+| 63 | A07.9 **Subject comments** is its own screen | S7 | Comment column on the score sheet (A07.1) | — |
+| 64 | A07.5 scheme editor **Display and layout** tab | S7 | Left out (report layout is S8) | — |
+| 65 | Permissions matrix has no **Edit any score or comment** row | S7 | Row added by the catalogue | Matrix row |
+| 66 | A07.4 schemes **Applies to** chosen classes | S7 | One scheme per level (owner's choice); the list shows the level | — |
+| 67 | A07.1 shows one teacher per sheet; a subject with no assigned teacher has no design | S7 | "Not assigned" in the teacher column; the class teacher fills it | — |
+| 68 | No **Head of School comment** screen | S7 | Same layout as the class comment, one row per pupil, from the class approval page | Head comments |

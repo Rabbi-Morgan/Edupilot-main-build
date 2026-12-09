@@ -259,6 +259,18 @@ Indexes (school_id, status) and (school_id, guardian_phone). `school_profiles` g
 
 `school_profiles` gained `time_zone` (default 'Africa/Lagos'), `late_after` (default '08:00') and `day_ends_at` (default '14:00') in S6.
 
+### report_schemes, term_schemes, subject_results, result_sheets, class_approvals, pupil_comments, result_history (S7)
+
+| Table | Columns | Notes |
+|---|---|---|
+| report_schemes | school_id, level (primary key together), components (jsonb `[{key, name, max}]`, maxes add up to 100), bands (jsonb `[{grade, min, max, remark}]`), pass_mark (default 40), updated_by, updated_at | no row = the defaults in `schemes.ts`; early years has none (rubric levels) |
+| term_schemes | school_id, term_id (FK, cascade), level (primary key together), components, bands, pass_mark | copy of the level's scheme, made when the term's first sheet of that level is saved |
+| subject_results | school_id, term_id, pupil_id, subject_id (primary key together; FKs cascade), class_arm_id (FK, set null), marks (jsonb `{key: number}`), rubric_level, comment, updated_by, updated_at | index (school_id, term_id, class_arm_id) |
+| result_sheets | school_id, term_id, class_arm_id, subject_id (primary key together), status (draft / submitted), submitted_by, submitted_at | no row = not started |
+| class_approvals | school_id, term_id, class_arm_id (primary key together), approved_by, approved_at | a row = approved; deleted by reopen or an edit after approval |
+| pupil_comments | school_id, term_id, pupil_id (primary key together), class_teacher_comment, head_comment, updated_by, updated_at | |
+| result_history | id, school_id, term_id, class_arm_id, action (submitted / approved / reopened / edited), detail, by_user, created_at | approval history on the class page |
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A

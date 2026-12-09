@@ -64,6 +64,7 @@ src/
       admissions/         /admissions (pipeline), /new, /[id], /[id]/edit
       calendar/           /calendar (month), /events, /new, /[id], /approval, /import, /open-days
       attendance/         /attendance (monitor), /absentees (+ /export CSV), /register, /corrections, /new
+      results/            /results (score entry list), /entry, /class-comment, /approval, /approval/[armId] (+ /head-comments), /schemes, /schemes/[level]
     gate/                 /gate — phone gate scanner (full screen, outside the menu layout)
     apply/[slug]/         public online application form (no sign-in), done page, logo
     sign-in/, welcome/    sign-in screens (Figma A02); auth/link/ is the emailed-link handler
@@ -89,6 +90,8 @@ src/
     calendar/             events + approval, CSV/ICS import, open days (open-days.ts, used by S6)
     attendance/           gate.ts (scans), register.ts (class register), corrections.ts, overview.ts
                           (monitor, absentees), settings.ts (late / end of day), totals.ts (for reports)
+    results/              calc.ts (totals, grades, averages: reuse in S8), schemes.ts, access.ts (who edits which sheet),
+                          sheets.ts (score entry), approval.ts (approve / reopen), comments.ts, state.ts (history)
   lib/                    format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
                           csv.ts (parseCsv, toCsv), input-error.ts (InputError: shown to the person)
   config/env.ts           environment validation (getEnv)
