@@ -93,3 +93,10 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Transport: weekly licence-expiry reminder email (today the crew page flags it).
 - Transport: drag to reorder stops (today ↑ / ↓ buttons).
 - Transport: automatic proration for mid-term joiners (today a manual line).
+- Dashboards: A15 report library and the A15 Director dashboard variant (owner's choice, not in S13).
+- Dashboards: top search bar "Search pupils, parents, receipts" (Figma A01 Director).
+- Dashboards: "Export report" on the Director home.
+- Dashboards: gate device status ("2 active", "Online · synced") on "Today at the gate".
+- Dashboards: send a caring message from the class teacher's home (today the office sends them).
+- Dashboards: Figma A01 phone layouts as stacked cards (today tiles go two across and tables scroll).
+- Dashboards: Accountant revenue by finer class groups (Primary 1–3, 4–6) instead of by level.

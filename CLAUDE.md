@@ -57,7 +57,7 @@ Reasons for each are in `docs/DECISIONS.md`.
 ```
 src/
   app/                    Next.js routes
-    (app)/                signed-in pages; layout.tsx checks sign-in and builds the menu
+    (app)/                signed-in pages; layout.tsx checks sign-in and builds the menu; page.tsx is "/", the home dashboard
       access/             /access/users, /users/[id], /groups, /permissions, /audit
       account/sessions/   /account/sessions — your signed-in devices
       setup/              /setup/profile, /terms, /classes, /assignments, /grading, /notifications, /admissions, /calendar, /attendance
@@ -119,6 +119,8 @@ src/
     result-links/         rules.ts (token, digits, WhatsApp), links.ts (staff), viewer.ts (public, CROSS-SCHOOL)
     transport/            rules.ts (seats, licence, mid-term rule), setup.ts (buses, crew, zones, routes, stops),
                           assignments.ts, fees.ts (zone fees, bus lines for issueInvoices), midterm.ts, overview.ts, access.ts
+    dashboard/            home dashboards: rules.ts (role, greeting), home.ts (getHome), school-day.ts, waiting.ts,
+                          money.ts, teaching.ts (each reuses its feature's service), ui/
   lib/                    names.ts (greetingName), format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
                           csv.ts (parseCsv, toCsv), input-error.ts (InputError: shown to the person)
   config/env.ts           environment validation (getEnv)

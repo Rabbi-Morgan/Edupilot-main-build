@@ -14,7 +14,7 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /health | S0 | anyone | App and database status |
 | /dev/components | S0 | development only (404 in production) | Component preview |
 | /dev/components/app-shell | S0 | development only (404 in production) | AppShell layout preview |
-| / | S0, changed S1 | anyone | Not signed in → /sign-in; can view users → /access/users; otherwise → /account/sessions (until the S13 dashboards) |
+| / | S0, changed S1, S13 | signed in | Home dashboard (Figma A01 Home): tiles by the most senior role, sections by permission (`src/features/dashboard/home.ts`). Not signed in → /sign-in; parents → /parent; Gate Staff with nothing else → /gate |
 | /sign-in | S1 | anyone (signed-in people are sent on) | Ask for a sign-in email. Figma A02.1 |
 | /sign-in/check | S1 | anyone who just asked | Enter the 6-digit code. Figma A02.2 |
 | /welcome | S1 | signed in | "Welcome back". Figma A02.3 |

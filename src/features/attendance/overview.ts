@@ -109,6 +109,8 @@ export async function attendanceDay(actor: Actor, day: string | null, now = new 
           expected: pupils.length,
           present: pupils.filter((p) => p.value > 0).length,
           late: pupils.filter((p) => p.late).length,
+          // Pupils the gate saw arrive (S13 home: "Today at the gate").
+          scanned: pupils.filter((p) => p.arrived !== "").length,
           absent: pupils.filter((p) => p.value === 0).length,
           halfDay: pupils.filter((p) => p.value === 0.5).length,
           registersConfirmed: classesList.filter((c) => c.register !== "open").length,

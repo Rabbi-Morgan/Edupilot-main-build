@@ -187,6 +187,8 @@ function sidebarFor(actor: Actor): SidebarLink[] {
     ? [{ href: transportChildren[0].href, icon: "bus", label: "Transport", children: transportChildren }]
     : [];
   const setup = [
+    // Figma A01 sidebar: Home (the role dashboard, S13) comes first.
+    { href: "/", icon: "home" as const, label: "Home" },
     ...pupilLinks,
     ...attendanceLinks,
     ...resultsLinks,
@@ -227,7 +229,7 @@ function sidebarFor(actor: Actor): SidebarLink[] {
 
 function bottomNavFor(actor: Actor): BottomNavTab[] {
   if (isParentOnly(actor)) return PARENT_TABS;
-  const tabs: BottomNavTab[] = [];
+  const tabs: BottomNavTab[] = [{ href: "/", icon: "home", label: "Home" }];
   if (can(actor, "attendance.gate")) tabs.push({ href: "/gate", icon: "qr", label: "Gate" });
   if (can(actor, "attendance.take")) tabs.push({ href: "/attendance/register", icon: "attendance", label: "Register" });
   if (can(actor, "attendance.view")) tabs.push({ href: "/attendance", icon: "attendance", label: "Attendance" });

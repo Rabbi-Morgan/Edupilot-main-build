@@ -187,3 +187,8 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | A full bus refuses another pupil; warnings at 80% and 95% of seats (owner's choice) | Seats are a safety limit; moves within the same route take no extra seat. |
 | The Administrator sets up transport but never sees or sets zone fees (role matrix A12) | Fees stay with Director, Administration and Accountant. |
 | Stops are reordered with up / down buttons instead of drag | Works on phones and keyboards; no drag library. |
+| One home page for every staff role; the four tiles follow the most senior role, every section shows by permission, and anyone who teaches also gets their teaching table (owner's choice) | Many staff hold two roles; one page with nothing hidden from them and nothing extra shown. |
+| Home sections reuse the services of their full pages (attendanceDay, listApprovals, getFeesOverview, sheetsOf…) | The home and the full page can never disagree; one place to fix a rule. |
+| "Fees collected" is shown as a share of this term's billed amount, not of a target (owner's choice) | No target setting exists; billed is already in the records. |
+| Home buttons open the page where the work is done (Confirm opens the invoice) instead of acting inline | Confirming needs the amount and checks on the invoice page; no second way to do the same thing. |
+| A01 report library (A15) not built in S13 (owner's choice) | Not in the plan's deliverables; kept in BACKLOG. |

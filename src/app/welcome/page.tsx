@@ -24,7 +24,7 @@ export default async function WelcomePage() {
         <p className={styles.lead}>
           Signed in as {groups} · {actor.schoolName}
         </p>
-        {/* There is no dashboard until S13; "/" sends each person to their first page. */}
+        {/* "/" is the home dashboard for staff (S13) and the parent portal for parents. */}
         <Link href="/" className={styles.buttonLink}>
           Open dashboard
         </Link>

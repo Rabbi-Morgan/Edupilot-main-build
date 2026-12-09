@@ -47,18 +47,18 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A01 Home / Director · Desktop 1440 | 2025:2 | Screen, desktop layout | S13 | Role dashboard |
-| A01 Home / Director · Mobile 375 | 2025:205 | Screen, mobile layout | S13 | Role dashboard |
-| A01 Home / Class Teacher · Desktop 1440 | 2100:311 | Screen, desktop layout | S13 | Role dashboard |
-| A01 Home / Subject Teacher · Desktop 1440 | 2100:991 | Screen, desktop layout | S13 | Role dashboard |
-| A01 Home / Administrator · Desktop 1440 | 2117:543 | Screen, desktop layout | S13 | Role dashboard |
-| A01 Home / Officer · Desktop 1440 | 2117:1172 | Screen, desktop layout | S13 | Role dashboard |
-| A01 Home / Accountant · Desktop 1440 | 2117:1988 | Screen, desktop layout | S13 | Role dashboard |
-| A01 Home / Class Teacher · Mobile 375 | 2118:703 | Screen, mobile layout | S13 | Role dashboard |
-| A01 Home / Subject Teacher · Mobile 375 | 2118:933 | Screen, mobile layout | S13 | Role dashboard |
-| A01 Home / Administrator · Mobile 375 | 2118:1137 | Screen, mobile layout | S13 | Role dashboard |
-| A01 Home / Officer · Mobile 375 | 2118:1284 | Screen, mobile layout | S13 | Role dashboard |
-| A01 Home / Accountant · Mobile 375 | 2118:1464 | Screen, mobile layout | S13 | Role dashboard |
+| A01 Home / Director · Desktop 1440 | 2025:2 | Screen, desktop layout | S13 | Built: `/` (gaps #112–114) |
+| A01 Home / Director · Mobile 375 | 2025:205 | Screen, mobile layout | S13 | Built: `/` at phone width (gap #120) |
+| A01 Home / Class Teacher · Desktop 1440 | 2100:311 | Screen, desktop layout | S13 | Built: `/` (gap #117) |
+| A01 Home / Subject Teacher · Desktop 1440 | 2100:991 | Screen, desktop layout | S13 | Built: `/` (gap #122) |
+| A01 Home / Administrator · Desktop 1440 | 2117:543 | Screen, desktop layout | S13 | Built: `/` (gaps #115, #121) |
+| A01 Home / Officer · Desktop 1440 | 2117:1172 | Screen, desktop layout | S13 | Built: `/` for Administration (gap #116) |
+| A01 Home / Accountant · Desktop 1440 | 2117:1988 | Screen, desktop layout | S13 | Built: `/` (gaps #118, #119) |
+| A01 Home / Class Teacher · Mobile 375 | 2118:703 | Screen, mobile layout | S13 | Built: `/` at phone width (gap #120) |
+| A01 Home / Subject Teacher · Mobile 375 | 2118:933 | Screen, mobile layout | S13 | Built: `/` at phone width (gap #120) |
+| A01 Home / Administrator · Mobile 375 | 2118:1137 | Screen, mobile layout | S13 | Built: `/` at phone width (gap #120) |
+| A01 Home / Officer · Mobile 375 | 2118:1284 | Screen, mobile layout | S13 | Built: `/` at phone width (gap #120) |
+| A01 Home / Accountant · Mobile 375 | 2118:1464 | Screen, mobile layout | S13 | Built: `/` at phone width (gap #120) |
 | A01 Home / Gate · Mobile 375 (opens on the scan screen) | 2118:1621 | Screen, mobile layout | S6 (confirm with owner) | Gate role home opens on the scan screen |
 
 ### 04 — A02 Sign-in & Sessions (page 2017:275)
@@ -284,10 +284,10 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A15.d1 Director dashboard | 2059:74 | Screen, desktop layout | S13 (confirm with owner) | Report library is not in the plan |
-| A15.d2 Report library | 2059:247 | Screen, desktop layout | S13 (confirm with owner) | Report library is not in the plan |
-| A15.m1 Dashboard | 2059:427 | Screen, mobile layout | S13 (confirm with owner) | Report library is not in the plan |
-| A15.m2 Reports | 2059:538 | Screen, mobile layout | S13 (confirm with owner) | Report library is not in the plan |
+| A15.d1 Director dashboard | 2059:74 | Screen, desktop layout | Later | Not built: owner's choice in S13 (BACKLOG) |
+| A15.d2 Report library | 2059:247 | Screen, desktop layout | Later | Not built: owner's choice in S13 (BACKLOG) |
+| A15.m1 Dashboard | 2059:427 | Screen, mobile layout | Later | Not built: owner's choice in S13 (BACKLOG) |
+| A15.m2 Reports | 2059:538 | Screen, mobile layout | Later | Not built: owner's choice in S13 (BACKLOG) |
 
 ### 18 — A16 Announcements (page 2061:74)
 

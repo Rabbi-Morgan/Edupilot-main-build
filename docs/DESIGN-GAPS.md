@@ -116,3 +116,14 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 109 | A12.d6 class teacher's **own pupils** view | S12 | Not built (BACKLOG) | — |
 | 110 | No frame for the **mid-term rule** setting | S12 | Card on the zones page, for fee setters only | Setting |
 | 111 | Permissions matrix has no **transport** rows | S12 | Rows added by the catalogue | Matrix rows |
+| 112 | A01 Director **Export report** button and top **search bar** | S13 | Not built (BACKLOG) | — |
+| 113 | A01 Director "Fees collected · **72% of term target**" | S13 | Share of billed this term (owner's choice) | Target setting |
+| 114 | A01 Director "Today at the gate": **Gate devices**, **Online · synced** | S13 | Scanned in, late arrivals, not yet scanned only | Device status |
+| 115 | A01 Administrator tile **Unconfirmed after 11:00** | S13 | "Notice not yet sent" (same count, Officer frame wording) | Wording |
+| 116 | A01 Officer **Approvals waiting · 4 results** | S13 | Administration has no results permission: tiles show calendar drafts and payments; results only for those who can open Results → Approval | — |
+| 117 | A01 Class Teacher **Absent after 11:00** with **Send message** | S13 | "Absent from my class today" with the message status; the office sends | Teacher send |
+| 118 | A01 Accountant term revenue by **Primary 1 to 3 / 4 to 6** | S13 | By school level (Early years, Primary, Junior, Senior) | Class groups |
+| 119 | A01 Accountant **Confirm** button on each row | S13 | Opens the invoice, where the amount is confirmed | — |
+| 120 | A01 phone frames (stacked cards) | S13 | Tiles two across; tables scroll sideways | Phone cards |
+| 121 | A01 Administrator sidebar **Announcements**, **Practice Link**, **Data Centre** | S13 | Existing menu (S10 Notices; S15 practice) | — |
+| 122 | A01 Subject Teacher **Comments 0 of 3** meaning | S13 | Sheets where every pupil has a subject comment | — |

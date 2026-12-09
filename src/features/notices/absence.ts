@@ -100,26 +100,26 @@ export type AbsenceStatus = { status: MessageStatus; retrying: boolean; time: st
 // failed). Pupils with no row: not sent (yet).
 export async function absenceStatuses(actor: Actor, day: string, pupilIds: string[], db: Db = getDb()) {
   assertCan(actor, "attendance.view");
-  return withSchool(
-    actor.schoolId,
-    async (tx) => {
-      const on = await typeIsOn(tx, "absence");
-      const { timeZone } = await readSettings(tx);
-      const out = new Map<string, AbsenceStatus>();
-      if (pupilIds.length === 0) return { on, statuses: out };
-      const rows = await tx
-        .select({ pupilId: messages.pupilId, status: messages.status, attempts: messages.attempts, sentAt: messages.sentAt, channel: messages.channel })
-        .from(messages)
-        .where(and(eq(messages.type, "absence"), inArray(messages.pupilId, pupilIds), like(messages.dedupeKey, `absence:%:${day}:%`)));
-      const rank: Record<MessageStatus, number> = { sent: 5, sending: 4, queued: 3, failed: 2, skipped: 1 };
-      for (const r of rows) {
-        if (!r.pupilId) continue;
-        const current = out.get(r.pupilId);
-        if (current && rank[current.status] >= rank[r.status]) continue;
-        out.set(r.pupilId, { status: r.status, retrying: r.status === "queued" && r.attempts > 0, time: timeAt(r.sentAt, timeZone), channel: r.channel });
-      }
-      return { on, statuses: out };
-    },
-    db,
-  );
+  return withSchool(actor.schoolId, (tx) => absenceStatusesIn(tx, day, pupilIds), db);
+}
+
+// The same inside a transaction whose caller already checked who may see it (S13: a class
+// teacher's home shows the messages for their own class only).
+export async function absenceStatusesIn(tx: TenantTx, day: string, pupilIds: string[]) {
+  const on = await typeIsOn(tx, "absence");
+  const { timeZone } = await readSettings(tx);
+  const out = new Map<string, AbsenceStatus>();
+  if (pupilIds.length === 0) return { on, statuses: out };
+  const rows = await tx
+    .select({ pupilId: messages.pupilId, status: messages.status, attempts: messages.attempts, sentAt: messages.sentAt, channel: messages.channel })
+    .from(messages)
+    .where(and(eq(messages.type, "absence"), inArray(messages.pupilId, pupilIds), like(messages.dedupeKey, `absence:%:${day}:%`)));
+  const rank: Record<MessageStatus, number> = { sent: 5, sending: 4, queued: 3, failed: 2, skipped: 1 };
+  for (const r of rows) {
+    if (!r.pupilId) continue;
+    const current = out.get(r.pupilId);
+    if (current && rank[current.status] >= rank[r.status]) continue;
+    out.set(r.pupilId, { status: r.status, retrying: r.status === "queued" && r.attempts > 0, time: timeAt(r.sentAt, timeZone), channel: r.channel });
+  }
+  return { on, statuses: out };
 }

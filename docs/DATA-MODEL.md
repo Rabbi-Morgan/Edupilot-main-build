@@ -325,6 +325,10 @@ Parents have no table of their own: a Parent-group user sees pupils whose family
 
 `school_profiles` gained `bus_mid_term_rule` (full_term / manual) in S12. Details: `docs/sprints/S12/data-and-api.md`.
 
+### Role dashboards (S13)
+
+No tables: the home dashboard reads the attendance, results, admissions, calendar and fee tables through their own services. Details: `docs/sprints/S13/data-and-api.md`.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A
