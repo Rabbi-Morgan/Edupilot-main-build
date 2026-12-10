@@ -39,3 +39,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:load
+      - name: Show results
+        if: always()
+        run: |
+          test -f load-results.txt || exit 0
+          while IFS= read -r line; do echo "::notice title=Load test::$line"; done < load-results.txt

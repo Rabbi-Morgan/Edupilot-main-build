@@ -44,3 +44,4 @@ next-env.d.ts
 
 # S17 backups made locally (encrypted, but never commit them)
 backups/
+load-results.txt

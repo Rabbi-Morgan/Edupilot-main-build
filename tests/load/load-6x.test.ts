@@ -67,8 +67,9 @@ async function pool<T>(tasks: (() => Promise<T>)[], limit: number): Promise<T[]>
 const report: string[] = ["## Load test at 6× Wakefield", "", "| Target | Measured | Limit | Result |", "|---|---|---|---|"];
 function record(target: string, measured: string, limit: string, ok: boolean) {
   report.push(`| ${target} | ${measured} | ${limit} | ${ok ? "pass" : "FAIL"} |`);
-  // A GitHub notice shows on the run page without signing in to read the logs.
-  if (process.env.GITHUB_ACTIONS) console.log(`::notice title=Load test::${target}: ${measured} (limit ${limit}) ${ok ? "pass" : "FAIL"}`);
+  // One line per result in load-results.txt; the workflow turns each into a notice on the run
+  // page (readable without signing in to GitHub) and the job summary.
+  appendFileSync("load-results.txt", `${target}: ${measured} (limit ${limit}) ${ok ? "pass" : "FAIL"}\n`);
 }
 
 // `npm run test:load` sets npm_lifecycle_event, so it works the same on Windows and Linux.
