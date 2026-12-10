@@ -16,7 +16,11 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "admin:create": "node scripts/create-admin.mjs",
-    "practice:editor": "node scripts/create-practice-editor.mjs"
+    "practice:editor": "node scripts/create-practice-editor.mjs",
+    "backup": "node scripts/backup/backup.mjs",
+    "restore": "node scripts/backup/restore.mjs",
+    "backup:drill": "node scripts/backup/restore-drill.mjs",
+    "test:load": "vitest run tests/load"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

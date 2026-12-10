@@ -1,0 +1,41 @@
+# S17 load test at 6× Wakefield (tests/load/load-6x.test.ts). Runs on demand (Actions → Load
+# test → Run workflow) and whenever the load test changes. Results are in the job summary;
+# copy them into docs/operations/quality-targets.md. Run it before each term (brief 20.1).
+name: Load test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tests/load/**"
+      - ".github/workflows/load-test.yml"
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: edupilot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/edupilot
+      LOAD_TEST: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:load

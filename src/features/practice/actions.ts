@@ -19,6 +19,8 @@ import { NotEditorError } from "./rules";
 import { openPracticeForChild, setSchoolLink } from "./school-link";
 import { clearPracticeCookie, readPracticeCookie, requireEditor, requirePracticeUser, setPracticeCookie } from "./session";
 import type { QuestionStatus } from "@/db/schema";
+import { clientIp } from "@/features/operations/client-ip";
+import { assertWithinLimit, hit, LIMITS } from "@/features/operations/rate-limit";
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "");
 
@@ -36,14 +38,20 @@ async function attempt<T>(work: () => Promise<T>): Promise<{ ok: true; value: T 
 // ---- Signing in (Figma Q01) ----
 
 export async function signUpAction(_prev: FormState, form: FormData): Promise<FormState> {
-  const result = await attempt(() => signUp({ fullName: text(form, "fullName"), email: text(form, "email"), password: text(form, "password") }));
+  const result = await attempt(async () => {
+    await assertWithinLimit(LIMITS.practiceSignUpPerIp, await clientIp());
+    return signUp({ fullName: text(form, "fullName"), email: text(form, "email"), password: text(form, "password") });
+  });
   if (!result.ok) return { error: result.error };
   await setPracticeCookie(result.value);
   redirect("/practice");
 }
 
 export async function signInAction(_prev: FormState, form: FormData): Promise<FormState> {
-  const result = await attempt(() => signIn({ email: text(form, "email"), password: text(form, "password") }));
+  const result = await attempt(async () => {
+    await assertWithinLimit(LIMITS.practiceSignInPerIp, await clientIp());
+    return signIn({ email: text(form, "email"), password: text(form, "password") });
+  });
   if (!result.ok) return { error: result.error };
   await setPracticeCookie(result.value);
   redirect("/practice");
@@ -56,6 +64,7 @@ export async function signOutAction(): Promise<void> {
 }
 
 export async function forgotAction(_prev: FormState, form: FormData): Promise<FormState> {
+  if (!(await hit(LIMITS.practiceResetPerIp, await clientIp()))) return { error: "Too many tries. Please wait an hour and try again." };
   const reset = await requestReset(text(form, "email"));
   if (reset) {
     const link = `${getEnv().APP_URL}/practice/reset?token=${reset.token}`;

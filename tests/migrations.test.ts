@@ -25,6 +25,7 @@ describe("migrations", () => {
       where table_schema = 'public' order by table_name`;
     expect(tables.map((t) => t.table_name)).toEqual([
       "academic_sessions",
+      "app_errors",
       "applications",
       "arm_class_teachers",
       "attendance_corrections",
@@ -44,9 +45,12 @@ describe("migrations", () => {
       "group_permissions",
       "groups",
       "guardians",
+      "history_results",
+      "import_batches",
       "instalment_plans",
       "invoice_lines",
       "invoices",
+      "job_runs",
       "messages",
       "messaging_channels",
       "mock_results",
@@ -76,6 +80,7 @@ describe("migrations", () => {
       "pupil_comments",
       "pupil_subjects",
       "pupils",
+      "rate_limit_hits",
       "report_layouts",
       "report_schemes",
       "result_history",
@@ -124,9 +129,21 @@ describe("migrations", () => {
         'invoice_lines', 'payments', 'instalment_plans', 'fee_block_overrides', 'messages', 'broadcasts',
         'messaging_channels', 'result_links', 'result_link_events', 'vehicles', 'bus_crew', 'transport_zones', 'routes',
         'route_stops', 'transport_assignments', 'transport_changes', 'mock_results', 'promotion_rules',
-        'promotion_steps', 'promotion_runs', 'promotion_pupils', 'promotion_arm_reviews') order by relname`;
-    expect(rows).toHaveLength(63);
+        'promotion_steps', 'promotion_runs', 'promotion_pupils', 'promotion_arm_reviews', 'import_batches',
+        'history_results') order by relname`;
+    expect(rows).toHaveLength(65);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
+  });
+
+  it("turn on row-level security, with no grant, for the central operations tables (S17)", async () => {
+    const rows = await testDb.sql<{ relname: string; relrowsecurity: boolean }[]>`
+      select relname, relrowsecurity from pg_class where relname in ('rate_limit_hits', 'app_errors', 'job_runs')`;
+    expect(rows).toHaveLength(3);
+    expect(rows.every((r) => r.relrowsecurity)).toBe(true);
+    const grants = await testDb.sql`
+      select table_name from information_schema.role_table_grants
+      where grantee = 'edupilot_app' and table_name in ('rate_limit_hits', 'app_errors', 'job_runs')`;
+    expect(grants).toHaveLength(0);
   });
 
   it("turn on row-level security, with no grant, for the central practice tables (S15, S16)", async () => {

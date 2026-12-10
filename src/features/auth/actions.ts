@@ -13,16 +13,26 @@ import {
   setSessionCookie,
 } from "./cookies";
 import { requireActor } from "./current-user";
+import { clientIp } from "@/features/operations/client-ip";
+import { hit, LIMITS } from "@/features/operations/rate-limit";
 import { revokeMyOtherSessions, revokeMySession } from "./my-sessions";
 import { isValidEmail, normaliseEmail, requestSignIn, signInWithCode, signInWithLink } from "./sign-in";
 
 export type FormState = { error?: string };
 
+async function withinSignInLimits(email: string): Promise<boolean> {
+  const perAddress = await hit(LIMITS.signInEmailPerAddress, email);
+  const perIp = await hit(LIMITS.signInEmailPerIp, await clientIp());
+  return perAddress && perIp;
+}
+
 export async function requestSignInAction(_prev: FormState, form: FormData): Promise<FormState> {
   const email = normaliseEmail(String(form.get("email") ?? ""));
   if (!isValidEmail(email)) return { error: "Enter your school email address." };
 
-  await requestSignIn(getDb(), email);
+  // S17: limit sign-in emails per address and per network. Over the limit nothing is sent, but
+  // the page is the same, so nobody can use it to test addresses.
+  if (await withinSignInLimits(email)) await requestSignIn(getDb(), email);
   await setPendingEmail(email);
   // Same page whether or not the email is on record, so nobody can test addresses.
   redirect("/sign-in/check");
@@ -31,6 +41,7 @@ export async function requestSignInAction(_prev: FormState, form: FormData): Pro
 export async function resendCodeAction(): Promise<FormState> {
   const email = await readPendingEmail();
   if (!email) redirect("/sign-in");
+  if (!(await withinSignInLimits(email))) return { error: "Too many sign-in emails. Please wait an hour and try again." };
   await requestSignIn(getDb(), email);
   return {};
 }

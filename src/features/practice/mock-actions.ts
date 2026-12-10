@@ -4,6 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/ActionForm/ActionForm";
+import { assertWithinLimit, LIMITS } from "@/features/operations/rate-limit";
 import { InputError } from "@/lib/input-error";
 import { recordTabLeave, saveAnswer, startAttempt, submitAttempt } from "./attempts";
 import { createBatch, redeemCode, revokeBatch, type Redeemed } from "./codes";
@@ -29,7 +30,11 @@ export type RedeemState = { error?: string; redeemed?: Redeemed };
 
 export async function redeemAction(_prev: RedeemState, form: FormData): Promise<RedeemState> {
   const user = await requirePracticeUser();
-  const result = await attempt(() => redeemCode(user, text(form, "code")));
+  const result = await attempt(async () => {
+    // S17: codes cannot be guessed one after another.
+    await assertWithinLimit(LIMITS.redeemPerAccount, user.id);
+    return redeemCode(user, text(form, "code"));
+  });
   if (!result.ok) return { error: result.error };
   revalidatePath("/practice", "layout");
   return { redeemed: result.value };

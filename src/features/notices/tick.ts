@@ -7,6 +7,7 @@ import { getDb, type Db } from "@/db/client";
 import { schoolProfiles, schools } from "@/db/schema";
 import { withSchool } from "@/db/tenant";
 import { schoolNow } from "@/features/attendance/settings";
+import { recordErrorQuietly } from "@/features/operations/errors";
 import { absenceDue, queueAbsenceMessages } from "./absence";
 import { deliverDue, type DeliveryResult } from "./queue";
 import { queueCalendarReminders } from "./reminders";
@@ -48,6 +49,8 @@ export async function runTick(now: Date = new Date(), db: Db = getDb()) {
       // One school's problem must not stop the others' messages.
       total.errors += 1;
       console.error(`Message run failed for school ${id}:`, error);
+      // S17: the owner hears about it (the school id, never pupil data).
+      await recordErrorQuietly({ place: `job tick school ${id}`, message: error instanceof Error ? error.message : String(error) });
     }
   }
   return total;

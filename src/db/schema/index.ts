@@ -23,3 +23,5 @@ export * from "./transport";
 export * from "./practice";
 export * from "./mock-results";
 export * from "./promotion";
+export * from "./operations";
+export * from "./history";

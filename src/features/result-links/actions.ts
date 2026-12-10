@@ -9,6 +9,8 @@ import type { FormState } from "@/components/ActionForm/ActionForm";
 import { getEnv } from "@/config/env";
 import { requireActor } from "@/features/auth/current-user";
 import { ForbiddenError } from "@/features/permissions/actor";
+import { clientIp } from "@/features/operations/client-ip";
+import { hit, LIMITS } from "@/features/operations/rate-limit";
 import { InputError } from "@/lib/input-error";
 import { createResultLinks, reissueResultLink, revokeResultLink, shareResultLink, unlockResultLink } from "./links";
 import { PASS_COOKIE, PASS_MINUTES } from "./rules";
@@ -72,6 +74,8 @@ export async function shareResultLinkAction(form: FormData): Promise<void> {
 // Public: the last-four-digits check on /r/<token>.
 export async function checkLinkDigitsAction(_prev: FormState, form: FormData): Promise<FormState> {
   const token = text(form, "token");
+  // S17: each link locks after 5 wrong tries; this also stops one network trying many links.
+  if (!(await hit(LIMITS.resultLinkDigitsPerIp, await clientIp()))) return { error: "Too many tries. Please wait an hour and try again." };
   const result = await checkLinkDigits(token, text(form, "digits"));
   if (!result.ok) return { error: result.error };
   (await cookies()).set(PASS_COOKIE, result.pass, {

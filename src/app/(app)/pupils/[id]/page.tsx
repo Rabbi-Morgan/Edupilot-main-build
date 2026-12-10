@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { StatusChip } from "@/components/StatusChip/StatusChip";
 import { requirePermission } from "@/features/auth/current-user";
 import { can } from "@/features/permissions/actor";
+import { getPupilHistory } from "@/features/history/service";
 import { familyQrPayload, listFamilies, qrSvg } from "@/features/pupils/families";
 import { getPupil } from "@/features/pupils/pupils";
 import { GuardianEditor } from "@/features/pupils/ui/GuardianEditor";
@@ -41,10 +42,11 @@ export default async function PupilPage({ params, searchParams }: PageProps<"/pu
   const created = (await searchParams).created === "1";
   const canEdit = can(actor, "pupils.edit");
   const [family] = await listFamilies(actor, { familyIds: [pupil.familyId] });
-  const [pupilQr, familyQr, change] = await Promise.all([
+  const [pupilQr, familyQr, change, pastTerms] = await Promise.all([
     qrSvg(pupil.admissionNumber),
     family ? qrSvg(familyQrPayload(family.qrToken)) : Promise.resolve(""),
     lastChangeOf(actor, "pupil", pupil.id),
+    getPupilHistory(actor, pupil.id),
   ]);
   const photoUrl = pupil.hasPhoto ? `/pupils/${pupil.id}/photo?v=${pupil.photoUpdatedAt?.getTime() ?? 0}` : null;
   const statusChip =
@@ -111,6 +113,34 @@ export default async function PupilPage({ params, searchParams }: PageProps<"/pu
             </div>
             <PupilSubjects pupilId={pupil.id} subjects={pupil.subjects} canEdit={canEdit} />
           </section>
+
+          {/* S17: results imported from the school's old spreadsheets (read only). No Figma frame:
+              DESIGN-GAPS. Shown only when there are some. */}
+          {pastTerms.length > 0 && (
+            <section className={styles.card} aria-labelledby="past-title">
+              <div>
+                <h2 id="past-title" className={styles.cardTitle}>
+                  Past results
+                </h2>
+                <p className={styles.muted}>Imported from earlier sessions. Read only.</p>
+              </div>
+              {pastTerms.map((t) => (
+                <details key={`${t.sessionName}-${t.term}`}>
+                  <summary>
+                    {t.sessionName} · Term {t.term} · {t.className}
+                    {t.average !== null && ` · average ${t.average.toFixed(1)}%`}
+                  </summary>
+                  <ul className={styles.muted}>
+                    {t.rows.map((r) => (
+                      <li key={r.subject}>
+                        {r.subject}: {[r.score !== null ? `${r.score}` : "", r.grade, r.comment].filter(Boolean).join(" · ")}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
+            </section>
+          )}
         </div>
 
         <div className={styles.column}>

@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 # Keep the example env file in git (the rule above ignores all .env* files).
 !.env.example
+
+# S17 backups made locally (encrypted, but never commit them)
+backups/

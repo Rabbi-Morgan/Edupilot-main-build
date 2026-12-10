@@ -162,6 +162,20 @@ function sidebarFor(actor: Actor): SidebarLink[] {
   const resultsLinks: SidebarLink[] = resultsChildren.length
     ? [{ href: resultsChildren[0].href, icon: "results", label: "Results", children: resultsChildren }]
     : [];
+  // Figma A18 sidebar: "Data Centre" with Import and Import history (S17: past results only).
+  const dataLinks: SidebarLink[] = can(actor, "data.import")
+    ? [
+        {
+          href: "/data/import",
+          icon: "download",
+          label: "Data Centre",
+          children: [
+            { href: "/data/import", label: "Import past results" },
+            { href: "/data/imports", label: "Import history" },
+          ],
+        },
+      ]
+    : [];
   // Figma A10 sidebar: "Promotion" with Promotion run, Class review, Rules and History (S14).
   const promotionLinks: SidebarLink[] = can(actor, "promotion.view")
     ? [
@@ -218,6 +232,7 @@ function sidebarFor(actor: Actor): SidebarLink[] {
     ...admissionLinks,
     calendarLink,
     ...staffLinks,
+    ...dataLinks,
     ...(can(actor, "school.manage") ? [SETUP_LINK] : []),
     // A staff member who is also a parent at the school (S11).
     ...(mayUsePortal(actor) ? [{ href: "/parent", icon: "home" as const, label: "My children" }] : []),

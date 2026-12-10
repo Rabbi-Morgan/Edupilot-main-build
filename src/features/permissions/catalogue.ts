@@ -86,6 +86,9 @@ export const PERMISSIONS = [
   { key: "promotion.view", label: "See promotion and its history" },
   { key: "promotion.manage", label: "Run the promotion proposal and arrange arms" },
   { key: "promotion.decide", label: "Decide promotion outcomes and apply them" },
+  // S17. Data Centre (Figma A18): import past results and undo an import. Administrator and
+  // Administration, who run the other imports (drizzle/0035_s17_rls.sql).
+  { key: "data.import", label: "Import past results and undo imports" },
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number]["key"];

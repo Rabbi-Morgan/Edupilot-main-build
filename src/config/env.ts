@@ -15,6 +15,8 @@ export type Env = {
   // S10. 32 random bytes, base64. Encrypts each school's SMS / WhatsApp provider key. Without it
   // (development only) a fixed development key is used; production refuses to save keys.
   SECRETS_KEY: string | undefined;
+  // S17. Where server error alerts go (the owner). Without it, errors are only recorded and logged.
+  ALERT_EMAIL: string | undefined;
   IS_PRODUCTION: boolean;
 };
 
@@ -61,6 +63,7 @@ export function readEnv(source: Record<string, string | undefined> = process.env
     RESEND_API_KEY: value("RESEND_API_KEY"),
     CRON_SECRET: value("CRON_SECRET"),
     SECRETS_KEY: value("SECRETS_KEY"),
+    ALERT_EMAIL: value("ALERT_EMAIL"),
     IS_PRODUCTION: isProduction,
   };
 }
