@@ -192,3 +192,12 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | "Fees collected" is shown as a share of this term's billed amount, not of a target (owner's choice) | No target setting exists; billed is already in the records. |
 | Home buttons open the page where the work is done (Confirm opens the invoice) instead of acting inline | Confirming needs the amount and checks on the invoice page; no second way to do the same thing. |
 | A01 report library (A15) not built in S13 (owner's choice) | Not in the plan's deliverables; kept in BACKLOG. |
+| Edupilot Practice lives in this codebase at /practice with its own sign-in, cookie, layout and tables (owner's choice, S15) | One build and one deploy for a sole maintainer; it can get its own domain later with a rewrite. |
+| The question bank and practice tables have no school_id (owner's choice: central bank only) | They belong to the practice team, not a school. RLS is on with no grant to edupilot_app, so the school app cannot read them; only src/features/practice uses them, marked "CENTRAL PRACTICE DATA". |
+| Practice sign-in is email + password (Figma Q01), hashed with Node's built-in scrypt; 5 wrong tries lock for 15 minutes (owner's choice) | Pupils outside a school have no school email for links; no library needed. |
+| katex (new library): renders maths written between $ signs, on the server (owner's choice) | Questions need fractions and formulas; KaTeX is small, has no runtime script and escapes its output. |
+| Question import is CSV only, like pupils (owner's choice) | Excel saves as CSV; no spreadsheet library. |
+| The parent presses "Practice" on a child to open Practice as that child with a one-time link (5 minutes, works once) (owner's choice) | Pupils have no school-app accounts; only name, class and school are shared. |
+| The Practice button fetches the link and then navigates, instead of redirecting from the server action | A server-action redirect makes Next.js fetch the target on the server, which would spend the one-time link. |
+| New and imported questions start In review; possible duplicates are imported but marked | Figma Q07/Q09: nothing reaches pupils until an editor checks it. |
+| S14 paused when the owner started S15; its four answers are kept in docs/sprints/S14/paused.md | S15 does not depend on S14. |

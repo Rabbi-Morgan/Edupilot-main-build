@@ -14,7 +14,10 @@ const POINTS = [
   "Every change is recorded and reversible",
 ];
 
-export function AuthLayout({ children }: { children: ReactNode }) {
+// Practice (S15, Figma Q01.1) uses the same layout with its own tagline and points.
+type AuthLayoutProps = { children: ReactNode; tagline?: string; points?: string[] };
+
+export function AuthLayout({ children, tagline = "One calm place for every school record.", points = POINTS }: AuthLayoutProps) {
   return (
     <div className={styles.page}>
       <aside className={styles.brand}>
@@ -26,9 +29,9 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           edupilot
         </p>
         <div className={styles.spacer} />
-        <p className={styles.tagline}>One calm place for every school record.</p>
+        <p className={styles.tagline}>{tagline}</p>
         <ul className={styles.points}>
-          {POINTS.map((point) => (
+          {points.map((point) => (
             <li key={point}>
               <Icon name="check" size={20} />
               {point}

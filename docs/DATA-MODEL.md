@@ -329,6 +329,14 @@ Parents have no table of their own: a Parent-group user sees pupils whose family
 
 No tables: the home dashboard reads the attendance, results, admissions, calendar and fee tables through their own services. Details: `docs/sprints/S13/data-and-api.md`.
 
+### Edupilot Practice: practice_accounts, practice_sessions, practice_tokens, practice_formats, practice_passages, practice_imports, practice_questions, practice_answers, practice_reports, practice_school_links (S15)
+
+**Central data, not tenant data**: the question bank belongs to the Edupilot practice team, so
+these tables have no school_id (owner's choice, S15). RLS is on with no policy and no grant to
+`edupilot_app`, so the school app's role cannot read them. `practice_accounts.school_id` and
+`pupil_id` are set only for pupils who arrive from a school; only the name and class are copied.
+Details: `docs/sprints/S15/data-and-api.md`.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A

@@ -52,6 +52,16 @@ describe("migrations", () => {
       "notification_settings",
       "open_days",
       "payments",
+      "practice_accounts",
+      "practice_answers",
+      "practice_formats",
+      "practice_imports",
+      "practice_passages",
+      "practice_questions",
+      "practice_reports",
+      "practice_school_links",
+      "practice_sessions",
+      "practice_tokens",
       "pupil_comments",
       "pupil_subjects",
       "pupils",
@@ -105,6 +115,17 @@ describe("migrations", () => {
         'route_stops', 'transport_assignments', 'transport_changes') order by relname`;
     expect(rows).toHaveLength(57);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
+  });
+
+  it("turn on row-level security, with no grant, for the central practice tables (S15)", async () => {
+    const rows = await testDb.sql<{ relname: string; relrowsecurity: boolean }[]>`
+      select relname, relrowsecurity from pg_class where relname like 'practice_%' and relkind = 'r'`;
+    expect(rows).toHaveLength(10);
+    expect(rows.every((r) => r.relrowsecurity)).toBe(true);
+    const grants = await testDb.sql`
+      select table_name from information_schema.role_table_grants
+      where grantee = 'edupilot_app' and table_name like 'practice_%'`;
+    expect(grants).toHaveLength(0);
   });
 
   it("are safe to run twice", async () => {

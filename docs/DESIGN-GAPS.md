@@ -127,3 +127,14 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 120 | A01 phone frames (stacked cards) | S13 | Tiles two across; tables scroll sideways | Phone cards |
 | 121 | A01 Administrator sidebar **Announcements**, **Practice Link**, **Data Centre** | S13 | Existing menu (S10 Notices; S15 practice) | — |
 | 122 | A01 Subject Teacher **Comments 0 of 3** meaning | S13 | Sheets where every pupil has a subject comment | — |
+| 123 | Q01 **Email or phone** and "Reset by email or SMS" | S15 | Email only | Phone sign-in |
+| 124 | Q02 **Next mock exam**, **Recent mock exams**, top bar **Mock exams**, **Results**, **Redeem code** | S15 | Not shown until S16 | S16 |
+| 125 | Q03 **Change topic** button | S15 | Topics list on the left (chips on phones) | — |
+| 126 | Q07 **Production** chip and the bell in the practice team top bar | S15 | Not shown | — |
+| 127 | Q07/Q08/Q09 practice team menu: **Codes and batches**, **Users and analytics** | S15 | Not built (S16 / BACKLOG); **Passages** added (no Figma frame) | Passages page |
+| 128 | Q08 exam format detail (sections, timing, paper layout) | S15 | Name, category and class only; paper layout is the S16 mock builder | S16 |
+| 129 | Q09 "Possible duplicates **held**" | S15 | Imported In review and marked "Possible duplicate of #n" | — |
+| 130 | Q12 **Last sync**, **Code batch**, **Pending** status | S15 | Pupils linked, active this week, Linked / Paused / Not connected | S16 codes |
+| 131 | A09 **Practice** card on the parent home | S15 | A "Practice" link on each child card | Practice card |
+| 132 | A17 Practice Link pages in the school app | S15 | Not built: the parent opens Practice from the child card (owner's choice) | S16 / BACKLOG |
+| 133 | Question editor page (no Figma frame: Q07 shows only the list) | S15 | Built from existing components: preview, form, status buttons, diagram upload | Editor frame |

@@ -38,6 +38,10 @@ read and edit. Clarity over cleverness.
   `src/features/admissions/public.ts`, and the list of schools in the message tick
   (`src/features/notices/tick.ts`), and the result link lookup by token
   (`src/features/result-links/viewer.ts`), all marked "CROSS-SCHOOL ACCESS".
+- Edupilot Practice (`src/features/practice/`, S15) is central, not tenant, data: its `practice_*`
+  tables have no school_id and are read on the owner connection, marked "CENTRAL PRACTICE DATA".
+  The school app's role has no grant on them. Never read a school's tables from there except
+  through `withSchool` (the parent's own child) or the marked school list.
 - Every server action gets the person with `requireActor()` and calls a service function that
   starts with `assertCan(actor, "<permission>")`. Pages use `requirePermission()`.
 - Every change that must be audited calls `recordAudit(tx, ...)` inside the same `withSchool`
@@ -73,6 +77,9 @@ src/
       parent/             parent portal: /parent (home), /results, /attendance, /fees, /notices, /more, /photo
       results/links/      result links for staff: list, /new, /[id]
       transport/          /transport (routes), /routes/new, /routes/[id], /vehicles, /crew, /zones, /assignments, /mid-term
+    practice/             Edupilot Practice (S15, own sign-in and cookie): /practice (learner home), /learn, /sign-in, /sign-up,
+                          /forgot, /reset, /enter (parent's one-time link), /image/[id]; /practice/team/* for editors
+                          (questions, formats, import, passages, schools)
     gate/                 /gate — phone gate scanner (full screen, outside the menu layout)
     print/report-cards/   A4 report cards to print or save as PDF (outside the menu layout)
     print/receipts/       A4 receipt for a confirmed payment (outside the menu layout)
@@ -119,6 +126,9 @@ src/
     result-links/         rules.ts (token, digits, WhatsApp), links.ts (staff), viewer.ts (public, CROSS-SCHOOL)
     transport/            rules.ts (seats, licence, mid-term rule), setup.ts (buses, crew, zones, routes, stops),
                           assignments.ts, fees.ts (zone fees, bus lines for issueInvoices), midterm.ts, overview.ts, access.ts
+    practice/             Edupilot Practice, central data (no school_id): rules.ts (question rules, marking), math.ts (KaTeX),
+                          import.ts (CSV), bank.ts, catalogue.ts (formats, passages), learn.ts (practice mode),
+                          accounts.ts + password.ts + session.ts (sign-in), school-link.ts (parent's link), ui/
     dashboard/            home dashboards: rules.ts (role, greeting), home.ts (getHome), school-day.ts, waiting.ts,
                           money.ts, teaching.ts (each reuses its feature's service), ui/
   lib/                    names.ts (greetingName), format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
@@ -133,6 +143,7 @@ src/
   instrumentation.ts      validates env when the server starts
 drizzle/                  SQL migrations (generated + hand-written RLS, group seeding)
 scripts/create-admin.mjs  npm run admin:create — first Administrator for a school
+scripts/create-practice-editor.mjs  npm run practice:editor — a Practice team editor
 tests/                    Vitest tests (env, migrations, tenant isolation)
 docs/                     architecture, data model, API, decisions, design map/gaps, sprints
 .github/workflows/ci.yml  lint + type-check + tests on every push
@@ -154,6 +165,7 @@ docs/                     architecture, data model, API, decisions, design map/g
 | Apply migrations | `npm run db:migrate` |
 | Browse the database | `npm run db:studio` |
 | Make a school's first Administrator | `npm run admin:create -- you@example.com "Your Name"` (add a school slug to target another school) |
+| Make a Practice team editor | `npm run practice:editor -- you@example.com "Your Name"` (prints a link to choose a password) |
 | See emails in development | http://localhost:3000/dev/mail (or the terminal); SMS / WhatsApp show there too |
 | Stop the dev message tick | `EDUPILOT_DEV_TICK=off` in `.env.local` |
 

@@ -100,3 +100,10 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Dashboards: send a caring message from the class teacher's home (today the office sends them).
 - Dashboards: Figma A01 phone layouts as stacked cards (today tiles go two across and tables scroll).
 - Dashboards: Accountant revenue by finer class groups (Primary 1–3, 4–6) instead of by level.
+- Practice: sign in with a phone number and reset by SMS (Figma Q01 "Email or phone").
+- Practice: Users and analytics page (Figma Q11).
+- Practice: staff "Open Practice" and "Practice results" pages in the school app (Figma A17.1, A17.3, A17.4).
+- Practice: platform audit log for question edits and school link changes (Figma Q12 footer).
+- Practice: "Save progress" / review queue counts per editor; question history (who changed what).
+- Practice: diagrams in the CSV import (today they are added on the question page).
+- Practice: open Practice in a new tab from the parent portal.

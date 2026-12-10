@@ -1,7 +1,7 @@
 // /parent — the parent's home (Figma A09 Home · Mobile 375 2031:2, 2031:92; A09.d1 2052:232).
 // Child switcher, a card per child (attendance this term, today's arrival, fee balance), the fee
 // banner, the latest released report card, notices from school and what is coming up.
-// The Practice card (A09 mobile) is not in this release (docs/DESIGN-GAPS.md).
+// The Practice card (A09 mobile) is not built; S15 adds a "Practice" link on each child card instead (docs/DESIGN-GAPS.md).
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -14,8 +14,10 @@ import { shortDay } from "@/features/calendar/month";
 import { naira } from "@/features/fees/money";
 import { mayUsePortal, photoUrlFor, type Child } from "@/features/portal/children";
 import { getParentHome } from "@/features/portal/pages";
+import { practiceOpenFor } from "@/features/practice/school-link";
 import type { ChildSummary } from "@/features/portal/summary";
 import { ChildPills } from "@/features/portal/ui/ChildPills";
+import { PracticeButton } from "@/features/practice/ui/PracticeButton";
 import { NoChildren } from "@/features/portal/ui/NoChildren";
 import styles from "@/features/portal/ui/portal.module.css";
 import { formatDay } from "@/lib/format";
@@ -30,6 +32,8 @@ export default async function ParentHomePage({ searchParams }: PageProps<"/paren
   if (!mayUsePortal(actor)) redirect("/no-access");
   const childId = one((await searchParams).child);
   const home = await getParentHome(actor, childId);
+  // S15: a Practice button per child once the practice team has connected the school.
+  const practiceOpen = await practiceOpenFor(actor.schoolId);
   if (childId && !home.child) notFound();
   const events = await comingUp(actor, home.today);
 
@@ -49,7 +53,7 @@ export default async function ParentHomePage({ searchParams }: PageProps<"/paren
           <ChildPills items={home.children} current={home.child} path="/parent" />
           <div className={styles.cards}>
             {home.children.map((c) => (
-              <ChildCard key={c.id} child={c} summary={home.summaries.get(c.id)!} hiddenOnPhone={c.id !== home.child?.id} />
+              <ChildCard key={c.id} child={c} summary={home.summaries.get(c.id)!} hiddenOnPhone={c.id !== home.child?.id} practiceOpen={practiceOpen} />
             ))}
           </div>
           {home.child && <ChildBanners child={home.child} summary={home.summaries.get(home.child.id)!} />}
@@ -99,7 +103,7 @@ export default async function ParentHomePage({ searchParams }: PageProps<"/paren
   );
 }
 
-function ChildCard({ child, summary, hiddenOnPhone }: { child: Child; summary: ChildSummary; hiddenOnPhone: boolean }) {
+function ChildCard({ child, summary, hiddenOnPhone, practiceOpen }: { child: Child; summary: ChildSummary; hiddenOnPhone: boolean; practiceOpen: boolean }) {
   const q = `?child=${child.id}`;
   return (
     <article className={`${styles.card} ${hiddenOnPhone ? styles.otherChild : ""}`}>
@@ -140,6 +144,7 @@ function ChildCard({ child, summary, hiddenOnPhone }: { child: Child; summary: C
         <Link href={`/parent/attendance${q}`} className={styles.textLink}>
           Attendance
         </Link>
+        {practiceOpen && <PracticeButton childId={child.id} className={styles.textLink} />}
       </div>
     </article>
   );

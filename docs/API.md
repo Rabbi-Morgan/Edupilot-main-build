@@ -93,6 +93,10 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /transport/assignments | S12 | as /transport (assign: `transport.assign`) | Pupil assignment. Figma A12.d6 |
 | /transport/mid-term | S12 | `transport.midterm`, or `fees.view` + `transport.view` | Mid-term join or leave. Figma A12.d7 |
 
+| /practice, /practice/learn | S15 | signed in to Practice (own cookie) | Learner home and practice mode. Figma Q02, Q03 |
+| /practice/sign-in, /sign-up, /forgot, /reset | S15 | public | Practice accounts (email + password). Figma Q01 |
+| /practice/team/questions (+ /new, /[id]), /formats, /import, /passages, /schools | S15 | Practice editor | The central question bank. Figma Q07–Q09, Q12 |
+
 ## Server actions
 
 | Action | File | Added in | Permission | Audit record | Purpose |
@@ -183,6 +187,10 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | assignPupilAction, endAssignmentAction | src/features/transport/actions.ts | S12 | `transport.assign` | `transport.assigned`, `transport.moved`, `transport.ended` | Put a pupil on a bus, move them, take them off |
 | addMidTermChangeAction | src/features/transport/actions.ts | S12 | `transport.midterm` | `transport.mid_term_line` | Mid-term charge or credit on the invoice |
 
+| signUpAction, signInAction, signOutAction, forgotAction, resetAction, chooseFormatAction, answerAction, flagAction | src/features/practice/actions.ts | S15 | Practice account (learners) | — | Practice sign-in and practice mode |
+| openPracticeAction | src/features/practice/actions.ts | S15 | `portal.view`, own child, school connected | — | One-time link into Practice as the child (5 min, once) |
+| saveQuestionAction, setStatusAction, closeReportsAction, imageAction, saveFormatAction, savePassageAction, checkImportAction, runImportAction, schoolLinkAction | src/features/practice/actions.ts | S15 | Practice editor (`assertEditor`) | import batch with the editor's name | The question bank, import and school link |
+
 ## Route handlers (HTTP endpoints)
 
 | Method | Path | Added in | Permission | Purpose |
@@ -197,8 +205,13 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | GET | /school/logo | S2 | signed in (own school only) | The school's logo; strict CSP and nosniff so an SVG cannot run scripts; 401 / 404 otherwise |
 | GET, POST | /jobs/tick | S10 | `Authorization: Bearer <CRON_SECRET>` | The message tick for every school (absence messages, reminders, sends and retries). Call every 5 minutes. 503 without CRON_SECRET, 401 with a wrong one |
 
+| GET | /practice/enter?token= | S15 | a parent's one-time link | Signs the browser in to Practice as the pupil |
+| GET | /practice/image/[id] | S15 | signed in to Practice (learners: live questions) | A question's diagram |
+| GET | /practice/team/import/template | S15 | Practice editor | The question import CSV template |
+
 ## Command line
 
 | Command | Added in | Purpose |
 |---|---|---|
 | `npm run admin:create -- you@example.com "Your Name" [school-slug]` | S1 | Make (or re-enable) an Administrator so the first person can sign in. Audited as `user.admin_created` |
+| `npm run practice:editor -- you@example.com "Your Name"` | S15 | Make a Practice team editor and print a 24-hour link to choose a password |
