@@ -352,6 +352,16 @@ tab leaves, minutes used, sat at. RLS policy copied from school_notes; `edupilot
 SELECT, INSERT and DELETE. Parents see their own child's rows; staff see rows by report-card
 access (`src/features/mock-results/service.ts`).
 
+### promotion_rules, promotion_steps, promotion_runs, promotion_pupils, promotion_arm_reviews (S14)
+
+**Tenant tables** (RLS policy copied from school_notes, grants to `edupilot_app`). Rules per
+level (pass mark, required subjects); where each class moves to (or graduates); one run per
+session (draft, applied, locked); one row per pupil with the yearly average, terms used,
+suggestion, the Director's decision and reason, the next arm, and what the pupil was before
+apply (for undo); which arms were confirmed. `pupils.status` can now be `graduated`.
+Results keep `subject_results.class_arm_id`, so a class move never changes history.
+Details: `docs/sprints/S14/data-and-api.md`.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A

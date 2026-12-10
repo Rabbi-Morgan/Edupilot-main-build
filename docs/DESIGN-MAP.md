@@ -229,10 +229,10 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A10.d1 Promotion run | 2054:74 | Screen, desktop layout | S14 |  |
-| A10.d2 Class review | 2054:300 | Screen, desktop layout | S14 |  |
-| A10.m1 Promotion run | 2054:507 | Screen, mobile layout | S14 |  |
-| A10.m2 Class review | 2054:593 | Screen, mobile layout | S14 |  |
+| A10.d1 Promotion run | 2054:74 | Screen, desktop layout | S14 | Built: `/promotion` (no Save progress, DESIGN-GAPS #146) |
+| A10.d2 Class review | 2054:300 | Screen, desktop layout | S14 | Built: `/promotion/review/[armId]` (select instead of drag, #148) |
+| A10.m1 Promotion run | 2054:507 | Screen, mobile layout | S14 | Partly: stat cards stack; table scrolls (#149) |
+| A10.m2 Class review | 2054:593 | Screen, mobile layout | S14 | Partly: table scrolls instead of cards (#149) |
 
 ### 13 — A11 Admissions (page 2051:75)
 

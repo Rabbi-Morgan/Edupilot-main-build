@@ -1,6 +1,6 @@
 // Classes with arms (Primary 5 → 5A, 5B) and subjects per level (Figma A03.3).
 // An arm that still has pupils, or a subject that still has a teacher, cannot be removed.
-import { and, asc, eq, inArray, ne } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
 import { classArms, classes, pupils, subjects, subjectTeachers } from "@/db/schema";
 import { withSchool } from "@/db/tenant";
@@ -117,13 +117,13 @@ export async function updateClass(
       const added = clean.arms.filter((a) => !existing.has(a.toLowerCase()));
 
       await tx.update(classes).set({ name: clean.name, level: clean.level }).where(eq(classes.id, classId));
-      // Pupils would silently lose their class. Withdrawn pupils do not count: their
+      // Pupils would silently lose their class. Withdrawn and graduated pupils do not count: their
       // class is only history, and the database clears it.
       if (removed.length) {
         const [inUse] = await tx
           .select({ armId: pupils.classArmId })
           .from(pupils)
-          .where(and(inArray(pupils.classArmId, removed.map((a) => a.id)), ne(pupils.status, "withdrawn")))
+          .where(and(inArray(pupils.classArmId, removed.map((a) => a.id)), eq(pupils.status, "active")))
           .limit(1);
         if (inUse) {
           const arm = removed.find((a) => a.id === inUse.armId)!;

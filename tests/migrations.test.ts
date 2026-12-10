@@ -68,6 +68,11 @@ describe("migrations", () => {
       "practice_school_links",
       "practice_sessions",
       "practice_tokens",
+      "promotion_arm_reviews",
+      "promotion_pupils",
+      "promotion_rules",
+      "promotion_runs",
+      "promotion_steps",
       "pupil_comments",
       "pupil_subjects",
       "pupils",
@@ -118,8 +123,9 @@ describe("migrations", () => {
         'class_approvals', 'pupil_comments', 'result_history', 'report_layouts', 'fee_items', 'invoices',
         'invoice_lines', 'payments', 'instalment_plans', 'fee_block_overrides', 'messages', 'broadcasts',
         'messaging_channels', 'result_links', 'result_link_events', 'vehicles', 'bus_crew', 'transport_zones', 'routes',
-        'route_stops', 'transport_assignments', 'transport_changes', 'mock_results') order by relname`;
-    expect(rows).toHaveLength(58);
+        'route_stops', 'transport_assignments', 'transport_changes', 'mock_results', 'promotion_rules',
+        'promotion_steps', 'promotion_runs', 'promotion_pupils', 'promotion_arm_reviews') order by relname`;
+    expect(rows).toHaveLength(63);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 

@@ -79,6 +79,13 @@ export const PERMISSIONS = [
   { key: "transport.assign", label: "Put pupils on buses" },
   { key: "transport.fees", label: "Set zone fees" },
   { key: "transport.midterm", label: "Enter mid-term bus charges and credits" },
+  // S14. Not in Figma A04.2 (DESIGN-GAPS.md). Promotion, role matrix A10: Administrator,
+  // Director and Administration run the proposal and arrange arms; only the Director changes an
+  // outcome, applies, undoes and locks (owner's answer). Rules use school.manage
+  // (drizzle/0033_s14_promotion_rls.sql).
+  { key: "promotion.view", label: "See promotion and its history" },
+  { key: "promotion.manage", label: "Run the promotion proposal and arrange arms" },
+  { key: "promotion.decide", label: "Decide promotion outcomes and apply them" },
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number]["key"];

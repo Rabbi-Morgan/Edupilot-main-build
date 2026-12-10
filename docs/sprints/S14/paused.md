@@ -1,7 +1,7 @@
-# S14 Promotion and session rollover: paused
+# S14 Promotion and session rollover: owner's answers
 
-Status: not built. Paused on 2026-12-10 when the owner started S15 (S15 does not depend on S14).
-Nothing for S14 is in the code yet. Pick it up with "start s14"; these answers still stand.
+Status: built on 2026-12-10 (see summary.md). S14 was paused while S15 and S16 were built;
+these answers are what it was built to.
 
 ## Owner's answers (asked 2026-12-09)
 - Pass mark and required subjects: **per level** (Early years, Primary, Junior, Senior).

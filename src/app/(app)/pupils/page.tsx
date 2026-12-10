@@ -24,6 +24,7 @@ const STATUS: Record<PupilListRow["status"], { tone: ChipTone; label: string }> 
   active: { tone: "success", label: "Active" },
   new: { tone: "info", label: "New" },
   withdrawn: { tone: "neutral", label: "Withdrawn" },
+  graduated: { tone: "neutral", label: "Graduated" },
 };
 
 const FILTERS = [

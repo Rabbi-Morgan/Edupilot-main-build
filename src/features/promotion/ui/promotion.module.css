@@ -1,0 +1,61 @@
+/* Promotion (Figma A10.d1, A10.d2, phone A10.m1, A10.m2). Colours from tokens.css. */
+
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+/* ActionForm in a header or a row: just the button, no gap above it. */
+.bare {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.counts {
+  display: flex;
+  gap: 16px;
+  font: 500 14px/20px var(--font-ui);
+}
+
+.rowForm {
+  display: grid;
+  gap: 8px;
+  min-width: 240px;
+}
+
+.note {
+  font: 400 13px/18px var(--font-ui);
+  color: var(--color-text-muted);
+}
+
+.levelGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+/* A fieldset groups the checkboxes for screen readers; the browser border is not in the design. */
+.checks {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  font: 400 14px/20px var(--font-ui);
+}
+
+.checks label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 600px) {
+  .headerActions > * {
+    flex: 1 1 100%;
+  }
+}

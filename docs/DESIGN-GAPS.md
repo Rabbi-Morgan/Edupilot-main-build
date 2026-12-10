@@ -148,3 +148,9 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 141 | Q04.m phone exam: no bottom navigation shown | S16 | Learner tabs become a bottom bar on phones (not on the exam page) | — |
 | 142 | Q05 progress "**Up N marks**" | S16 | "Up from 10% to 100%": mocks can have different lengths | — |
 | 143 | Q06 hint "Codes have **8** letters…" vs the sample code | S16 | Codes are EDU + 8 letters and numbers, as the sample | — |
+| 144 | A10 sidebar **Rules** and **History** pages | S14 | No frames: built with the existing card and table components | — |
+| 145 | A10.d2 changing an outcome (form with reason) | S14 | No frame: a "Change" disclosure in the row with outcome, reason and arm | — |
+| 146 | A10.d1 **Save progress** button | S14 | Not built: every change saves at once | — |
+| 147 | A10 "Online · synced" status | S14 | Not built (as #138 in S16) | BACKLOG |
+| 148 | A10.d2 dragging pupils between arms | S14 | A select of the next class's arms per pupil | BACKLOG (bulk moves) |
+| 149 | A10.m1, A10.m2 phone layouts show pupil cards | S14 | The desktop table scrolls sideways inside its card on phones | BACKLOG |

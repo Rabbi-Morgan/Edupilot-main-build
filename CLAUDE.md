@@ -80,6 +80,7 @@ src/
       results/links/      result links for staff: list, /new, /[id]
       results/practice/   Practice mock results for staff (view only, + /export CSV)
       transport/          /transport (routes), /routes/new, /routes/[id], /vehicles, /crew, /zones, /assignments, /mid-term
+      promotion/          /promotion (run), /review/[armId] (class review), /rules, /history
     practice/             Edupilot Practice (S15, own sign-in and cookie): /practice (learner home), /learn, /sign-in, /sign-up,
                           /forgot, /reset, /enter (parent's one-time link), /image/[id]; /practice/team/* for editors
                           (questions, formats, import, passages, schools, mocks, codes);
@@ -136,6 +137,9 @@ src/
                           S16 mocks: mock-rules.ts (codes, order, timer, weak topics), mocks.ts (builder), codes.ts
                           (batches, redeem), attempts.ts (sit, timer, finish), results.ts, sync.ts (copy to the school), mock-actions.ts, ui/
     mock-results/         service.ts: a school's copy of Practice mock results (mock_results); who sees which rows, CSV
+    promotion/            rules.ts (yearly average, suggestion, undo window), shared.ts (sessions, arms, moves to), settings.ts
+                          (rules per level, steps), proposal.ts, review.ts (outcomes, arms, confirm), apply.ts (apply, undo, lock),
+                          history.ts, actions.ts
     dashboard/            home dashboards: rules.ts (role, greeting), home.ts (getHome), school-day.ts, waiting.ts,
                           money.ts, teaching.ts (each reuses its feature's service), ui/
   lib/                    names.ts (greetingName), format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,

@@ -3,7 +3,7 @@
 // sees. Seats are checked on every assignment: warnings at 80 and 95 percent, and a full bus
 // refuses another pupil (owner's choice). The bus fee is billed on the next invoice issued
 // (owner's choice); a charge for the current term is the Accountant's mid-term line.
-import { and, asc, eq, ne } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
 import { classArms, classes, pupils, routeStops, routes, terms, transportAssignments, transportZones, vehicles } from "@/db/schema";
 import { withSchool, type TenantTx } from "@/db/tenant";
@@ -224,7 +224,7 @@ export async function pupilsWithoutBus(actor: Actor, db: Db = getDb()) {
       const list = await tx
         .select({ id: pupils.id, admissionNumber: pupils.admissionNumber, firstName: pupils.firstName, lastName: pupils.lastName })
         .from(pupils)
-        .where(ne(pupils.status, "withdrawn"))
+        .where(eq(pupils.status, "active"))
         .orderBy(asc(pupils.lastName), asc(pupils.firstName));
       return list.filter((p) => !riding.has(p.id));
     },

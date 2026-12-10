@@ -102,7 +102,8 @@ export async function listFamilies(actor: Actor, options: { search?: string; fam
         .from(pupils)
         .leftJoin(classArms, eq(classArms.id, pupils.classArmId))
         .leftJoin(classes, eq(classes.id, classArms.classId))
-        .where(ne(pupils.status, "withdrawn"));
+        // Withdrawn and graduated (S14) pupils have left.
+        .where(eq(pupils.status, "active"));
 
       const search = options.search?.trim().toLowerCase();
       return familyRows

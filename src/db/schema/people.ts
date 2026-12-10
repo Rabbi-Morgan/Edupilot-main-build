@@ -46,7 +46,8 @@ export const guardians = pgTable(
   (table) => [index("guardians_school_phone_idx").on(table.schoolId, table.phone), index("guardians_family_idx").on(table.familyId)],
 );
 
-export type PupilStatus = "active" | "withdrawn";
+// "graduated" (S14): the top class left at promotion. Lists of current pupils use "active".
+export type PupilStatus = "active" | "withdrawn" | "graduated";
 
 // A pupil. Fields confirmed by the owner for S3 (docs/sprints/S3/summary.md).
 export const pupils = pgTable(

@@ -162,6 +162,22 @@ function sidebarFor(actor: Actor): SidebarLink[] {
   const resultsLinks: SidebarLink[] = resultsChildren.length
     ? [{ href: resultsChildren[0].href, icon: "results", label: "Results", children: resultsChildren }]
     : [];
+  // Figma A10 sidebar: "Promotion" with Promotion run, Class review, Rules and History (S14).
+  const promotionLinks: SidebarLink[] = can(actor, "promotion.view")
+    ? [
+        {
+          href: "/promotion",
+          icon: "cap",
+          label: "Promotion",
+          children: [
+            { href: "/promotion", label: "Promotion run" },
+            { href: "/promotion/review", label: "Class review" },
+            { href: "/promotion/rules", label: "Rules" },
+            { href: "/promotion/history", label: "History" },
+          ],
+        },
+      ]
+    : [];
   // Figma A08 sidebar: "Fees" with Invoices, Fee items, Payments to confirm and Receipts. The
   // lists are tabs of /fees. Adjustments and instalment plans are on each invoice (DESIGN-GAPS).
   const feeChildren = [
@@ -195,6 +211,7 @@ function sidebarFor(actor: Actor): SidebarLink[] {
     ...pupilLinks,
     ...attendanceLinks,
     ...resultsLinks,
+    ...promotionLinks,
     ...feeLinks,
     ...noticeLinks,
     ...transportLinks,

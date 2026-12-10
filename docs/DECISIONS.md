@@ -210,3 +210,10 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | Staff Practice results follow report-card access: management every class, class teachers their arm, subject teachers their subject (matched by name) | One rule for "who sees a pupil's results". |
 | "Weak topics" on the staff page need 3 or more pupils (Figma says 10+) | Small classes would never show any; still not about one pupil. |
 | S16 before S14, then S17 (owner's choice) | S14 answers are kept in docs/sprints/S14/paused.md. |
+| Promotion permissions: only the Director (`promotion.decide`) changes outcomes, applies, undoes and locks; Administrator, Director and Administration manage the proposal and arms (S14) | Owner's answer: the Director decides; others prepare the lists. |
+| Each class's next class is set on the Promotion → Rules page (`promotion_steps`), not guessed from names | Class names differ between schools; "Graduate" marks the last class. |
+| A promoted pupil in a graduating class becomes "Graduated" and keeps their last class | History and old report cards stay as they were. |
+| Promotion applies only after the third term closes and the next session exists; until then the proposal is a preview | Results can still change while a term is open. |
+| Updating the proposal keeps decisions, reasons and arms (for pupils still in the same arm) but clears "Reviewed" marks | Numbers may have changed; classes are checked again. |
+| Early years pupils and pupils with no approved term are "Needs decision" | There is no numeric average to compare with the pass mark. |
+| Apply and undo use a few bulk statements, not several per pupil | On the dev pooler, 5 pupils took 52 s one by one; a school of 2,000 must finish in one short transaction. |

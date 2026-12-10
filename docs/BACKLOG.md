@@ -112,3 +112,8 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Practice: a school batch code could link an outside account to that school (today only the parent's Practice button links).
 - Practice: rate limit on code redemption and sign-in attempts per IP (S17 security review).
 - CSV exports: guard cells that start with = + - @ against spreadsheet formulas (toCsv, all exports).
+- Promotion: balance arms automatically by gender and score (Figma A10 hint).
+- Promotion: move many pupils between arms at once (one select per pupil today).
+- Promotion: a "needs decision" band just around the pass mark.
+- Promotion: class teacher and parent views of promotion history.
+- Parent portal: hide or mark graduated children.

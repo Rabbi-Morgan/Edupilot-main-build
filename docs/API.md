@@ -99,6 +99,7 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /practice/mocks, /practice/exam/[id], /practice/results (+ /[id]), /practice/redeem | S16 | signed in to Practice | Mock exams, the timed exam, results and review, redeem a code. Figma Q04–Q06 |
 | /practice/team/mocks, /practice/team/codes | S16 | Practice editor | Mock builder; code batches. Figma Q10 |
 | /results/practice | S16 | report-card access (`reports.print`, `results.approve`, `results.edit_any` or `scores.enter`); rows by class / subject | Practice results, view only. Figma A17.4 |
+| /promotion, /promotion/review (+ /[armId]), /promotion/rules, /promotion/history | S14 | `promotion.view` (rules editing: `school.manage`) | Promotion run, class review, rules per level and "moves to", history. Figma A10.d1, A10.d2 |
 
 ## Server actions
 
@@ -195,6 +196,9 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | saveQuestionAction, setStatusAction, closeReportsAction, imageAction, saveFormatAction, savePassageAction, checkImportAction, runImportAction, schoolLinkAction | src/features/practice/actions.ts | S15 | Practice editor (`assertEditor`) | import batch with the editor's name | The question bank, import and school link |
 | redeemAction, startMockAction, examAction, tabLeaveAction | src/features/practice/mock-actions.ts | S16 | Practice account (learners) | — | Redeem a code; start, answer, flag and submit a mock; count tab leaves |
 | buildMockAction, mockStatusAction, deleteMockAction, createBatchAction, revokeBatchAction | src/features/practice/mock-actions.ts | S16 | Practice editor (`assertEditor`) | — | Mock builder and code batches |
+| proposalAction, nextArmAction, confirmClassAction | src/features/promotion/actions.ts | S14 | promotion.manage | promotion.proposed, .arm_changed, .class_confirmed | Make or update the proposal; arm for next session; confirm a class |
+| outcomeAction, applyAction, undoAction, lockAction | src/features/promotion/actions.ts | S14 | promotion.decide (Director) | promotion.outcome_changed, .applied, .undone, .locked | Change an outcome with a reason; apply, undo, lock |
+| levelRuleAction, stepAction | src/features/promotion/actions.ts | S14 | school.manage | promotion.rule_changed, .step_changed | Pass mark and required subjects per level; where each class moves to |
 
 ## Route handlers (HTTP endpoints)
 

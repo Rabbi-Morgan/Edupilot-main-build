@@ -50,6 +50,8 @@ export default async function PupilPage({ params, searchParams }: PageProps<"/pu
   const statusChip =
     pupil.displayStatus === "withdrawn" ? (
       <StatusChip tone="neutral">Withdrawn</StatusChip>
+    ) : pupil.displayStatus === "graduated" ? (
+      <StatusChip tone="neutral">Graduated</StatusChip>
     ) : pupil.displayStatus === "new" ? (
       <StatusChip tone="info">New</StatusChip>
     ) : (
@@ -64,7 +66,7 @@ export default async function PupilPage({ params, searchParams }: PageProps<"/pu
         actions={
           canEdit && (
             <>
-              <PupilStatusButton pupilId={pupil.id} name={pupil.name} withdrawn={pupil.status === "withdrawn"} />
+              {pupil.status !== "graduated" && <PupilStatusButton pupilId={pupil.id} name={pupil.name} withdrawn={pupil.status === "withdrawn"} />}
               <ButtonLink href={`/pupils/${pupil.id}/edit`}>Edit details</ButtonLink>
             </>
           )

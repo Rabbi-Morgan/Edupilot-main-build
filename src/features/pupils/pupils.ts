@@ -25,7 +25,7 @@ export type PupilListRow = {
   admissionNumber: string;
   guardianName: string | null;
   guardianPhone: string | null;
-  status: "new" | "active" | "withdrawn";
+  status: "new" | "active" | "withdrawn" | "graduated";
   hasPhoto: boolean;
 };
 
@@ -38,7 +38,7 @@ async function newSince(tx: TenantTx): Promise<string | null> {
 }
 
 function displayStatus(status: string, admissionDate: string, since: string | null): PupilListRow["status"] {
-  if (status === "withdrawn") return "withdrawn";
+  if (status === "withdrawn" || status === "graduated") return status;
   return since && admissionDate >= since ? "new" : "active";
 }
 
