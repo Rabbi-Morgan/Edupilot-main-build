@@ -2,15 +2,18 @@
 
 For Wakefield's first week. One session of about 90 minutes for everyone, then 20 minutes per
 group with their own tasks. Bring a phone and a laptop. Each person signs in with their own
-school email: there are no passwords.
+invitation email and a password.
 
 ## Everyone (15 minutes)
 
-1. **Sign in.** Open the school's Edupilot address, type your school email, press Continue.
-   Open the email and press **Sign in** (or type the 6-digit code). Links work for 10 minutes.
+1. **Sign in.** The first time, open the invitation email from the school and choose a password
+   (at least 10 characters; a short sentence works well). After that, sign in with your
+   username or email and your password. Parents can also use their child's School ID.
+   Forgot it? Press **Forgot password?** on the sign-in page.
 2. **Home** shows what needs you today. The menu on the left (the bar at the bottom on a phone)
    shows only what your group may use. If a page says "No access", ask the Administrator.
-3. **Your devices** (top right → Sessions): sign out of a phone you lost.
+3. **Your devices** (menu → Your sessions): sign out of a phone you lost. **Password** in the same
+   menu changes your password and signs out every other device.
 4. **Help:** tell the Administrator what you pressed, on which page, and the time. Every
    important change is in the audit log with your name, so mistakes can be traced and fixed.
 

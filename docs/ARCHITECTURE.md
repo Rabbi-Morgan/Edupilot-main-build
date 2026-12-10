@@ -56,21 +56,33 @@ sprint yet) will need a deliberate cross-school path; design it then.
 Proof: `tests/tenant-isolation.test.ts` (school A never sees school B, including when the
 filter is forgotten, when writing, updating and deleting).
 
-## Sign-in, sessions and permissions (S1)
+## Sign-in, sessions and permissions (S1; passwords from 2026-12-10)
 
 ```
-/sign-in  → requestSignInAction → sign-in.ts: find every active account with that email
-            (CROSS-SCHOOL, owner connection) → store hashed link + code → sendEmail()
-email link → GET /auth/link  ┐
-6-digit code → verifyCodeAction ┘→ sign-in.ts: check hash, expiry, attempts → mark used,
-            user active, create session (sessions.ts), audit "auth.signed_in" → cookie
+Administrator → users/service.ts inviteUser / sendInvitation (withSchool): invited account,
+            account_links row (hashed token, 30 days), audit "auth.invitation_sent" → email
+GET /invite?token → account-links.ts findOpenLink (CROSS-SCHOOL): shows "Set your password",
+            uses nothing up
+button    → acceptInvitationAction → spendPasswordLink: password rules → argon2id hash →
+            mark link used, save user_passwords, user active, end other sessions, audit
+            "auth.invitation_accepted" → session + cookie
+/sign-in  → signInAction → rate limits → sign-in.ts signInWithPassword: accountsFor(identifier:
+            username, email or a child's School ID; CROSS-SCHOOL, owner connection) → verify
+            argon2id → wrong: count, lock after 10 for 15 minutes ("auth.locked") → right:
+            create session (sessions.ts), audit "auth.signed_in" → cookie
+/forgot-password → after the response: reset link (1 hour) to each matching account
+GET /reset-password?token → same as /invite; button → spendPasswordLink ("auth.password_reset")
 every page → current-user.ts getActor(): cookie → findSession() (CROSS-SCHOOL lookup by
             token hash) → loadActor(): the person's groups and the union of their
             permissions, read with withSchool(<their school>)
 ```
 
+- **Passwords** live in `user_passwords`, which has row-level security on and **no grant** for
+  `edupilot_app`: no page or Administrator can read a hash. Only `sign-in.ts`,
+  `account-links.ts` and `my-password.ts` (change your own password) use it, on the owner
+  connection.
 - **Why cross-school there:** before sign-in nobody knows which school the person belongs
-  to. Only `src/features/auth/sign-in.ts`, `sessions.ts` and the public application form
+  to. Only `src/features/auth/sign-in.ts`, `account-links.ts`, `sessions.ts` and the public application form
   (`src/features/admissions/public.ts`, school found by the slug in `/apply/<slug>`, S4) do
   this; all are marked "CROSS-SCHOOL ACCESS". From `loadActor()` onwards, every query uses `withSchool()` with the
   school from the session, never from the request.

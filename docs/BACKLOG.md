@@ -124,3 +124,7 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Security: `assertCan` inside the setup read functions too (pages already check).
 - Platform owner account with a second factor, to manage schools without the database (brief).
 - Status page for schools, fed by `/health/check`.
+- Passwords: load a published top-10,000 password list into common-passwords.ts (today: built-in list plus patterns).
+- Passwords: an Unlock button for the Administrator on a Locked account (today it unlocks itself after 15 minutes).
+- Sessions: an Administrator view of every signed-in device in the school ("All sessions"); today only a count per person.
+- Gate: a device sign-in for the gate phone (today it uses a staff member's normal session).

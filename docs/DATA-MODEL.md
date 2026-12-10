@@ -13,7 +13,8 @@ Migrations are in `drizzle/`. Table definitions are in `src/db/schema/`.
 | groups | S1 | yes | `groups_current_school` | Permission groups (11 standard ones seeded per school) |
 | user_groups | S1 | yes | `user_groups_current_school` | Who is in which group (a person can be in several) |
 | group_permissions | S1 | yes | `group_permissions_current_school` | What each group may do (the Permissions matrix) |
-| sign_in_tokens | S1 | yes | `sign_in_tokens_current_school` | One-time sign-in links and codes (hashed) |
+| account_links | passwords | yes | `account_links_current_school` | Invitation (30 days) and password-reset (1 hour) links, hashed, once each |
+| user_passwords | passwords | yes (no policy, **no grant**) | — | argon2id password hashes; the app's role cannot read them |
 | sessions | S1 | yes | `sessions_current_school` | Signed-in devices |
 | audit_log | S1 | yes | `audit_log_current_school` | Who did what, when, old and new value. Append-only |
 | school_profiles | S2 | yes | `school_profiles_current_school` | One row per school: contact details, theme, bank account, logo |
@@ -63,12 +64,16 @@ Seed: Wakefield International School (`wakefield`), inserted by `drizzle/0000_in
 | id | uuid, primary key | |
 | school_id | uuid, not null | FK → schools.id, cascade |
 | email | text, not null | stored lower-case; unique per school (`users_school_email_unique`); indexed for sign-in |
+| username | text, not null | lower case, 3–30 of a–z 0–9 . _ -, never "@"; unique per school (`users_school_username_unique`). Existing people got the part of their email before "@" (migration 0036) |
 | full_name | text, not null | |
-| status | text, not null | `invited` (default) · `active` (has signed in) · `disabled` (cannot sign in) |
+| status | text, not null | `invited` (default, no password yet) · `active` (has a password) · `disabled` (cannot sign in) |
+| failed_sign_ins | smallint, not null | wrong passwords in a row; at 10 the account locks |
+| locked_until | timestamptz | locked until then (15 minutes); shown to the Administrator as "Locked" |
 | last_sign_in_at | timestamptz | |
 | created_at | timestamptz, not null | |
 
-The same email may exist at two schools (two separate accounts). Sign-in emails go to each.
+The same email may exist at two schools (two separate accounts, each with its own password). If
+one identifier and password open accounts at two schools, the sign-in page asks which school.
 
 ### groups (S1)
 
@@ -91,18 +96,26 @@ Primary key (`user_id`, `group_id`).
 `src/features/permissions/catalogue.ts`). Primary key (`group_id`, `permission`).
 A person may do something if **any** of their groups has the permission (the union).
 
-### sign_in_tokens (S1)
+### account_links (passwords, 2026-12-10)
 
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid, primary key | |
 | school_id, user_id | uuid, not null | FKs, cascade |
-| link_hash | text, not null, unique | sha256 of the link token; the token itself is only in the email |
-| code_hash | text, not null | sha256 of `<token id>:<6-digit code>` |
-| failed_attempts | integer, not null | wrong codes so far; 5 blocks the email's open tokens |
-| expires_at | timestamptz, not null | 10 minutes after sending |
-| used_at | timestamptz | set when used; a token works once |
-| created_at | timestamptz, not null | used for the "3 emails per 10 minutes" limit |
+| kind | text, not null | `invitation` (30 days) or `reset` (1 hour) |
+| token_hash | text, not null, unique | sha256 of a 32-byte random token; the token is only in the email |
+| expires_at | timestamptz, not null | |
+| used_at | timestamptz | set when the person presses the button (never on opening the page) |
+| revoked_at | timestamptz | set when a newer link of the same kind is sent, or a password is set |
+| created_by | uuid | the Administrator who sent an invitation (empty for a reset) |
+| created_at | timestamptz, not null | |
+
+### user_passwords (passwords, 2026-12-10)
+
+`user_id` (primary key, FK users, cascade), `school_id`, `hash` (argon2id in PHC text:
+`$argon2id$v=19$m=19456,t=2,p=1$<salt>$<hash>`), `changed_at`. Row-level security on with no
+policy and no grant for `edupilot_app` (migration 0038), so only the sign-in code on the owner
+connection reads it. `sign_in_tokens` (S1, emailed links and codes) was dropped in 0037.
 
 ### sessions (S1)
 
@@ -426,7 +439,8 @@ The app role may update `schools.name` only (column grant), and only its own row
 | users, groups | SELECT, INSERT, UPDATE | people and groups are turned off, never deleted |
 | user_groups, group_permissions | SELECT, INSERT, DELETE | membership and ticks are added or removed |
 | sessions | SELECT, UPDATE | created by the sign-in path (owner connection, see ARCHITECTURE) |
-| sign_in_tokens | SELECT | only the sign-in path writes them |
+| account_links | SELECT, INSERT, UPDATE | the Administrator makes and cancels invitations; the public pages use the owner connection |
+| user_passwords | none | password hashes are never readable by the app's role |
 | audit_log | SELECT, INSERT | **append-only**: the app can never change or delete history |
 
 Plus `USAGE` on schema `public` and `EXECUTE` on `edupilot_seed_school`.

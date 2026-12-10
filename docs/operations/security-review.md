@@ -31,7 +31,9 @@ the brief's section 20.2. Result: **no open finding that blocks the pilot.** Ite
 
 | Token | Stored as | Lifetime | Other protection |
 |---|---|---|---|
-| Sign-in link and code | SHA-256 hash | 10 minutes, one use, and a cap on emails per person per 10 minutes (S1) | 5 wrong codes block it; only the Sign in button uses the link (mail scanners) |
+| Password | argon2id (`user_passwords`, no grant for the app role) | until changed | 10+ characters, not common; 10 wrong → locked 15 minutes; one error message for every failure |
+| Invitation link | SHA-256 hash | 30 days, one use; a new one cancels the old | Only the Set password button uses it (mail scanners) |
+| Password reset link | SHA-256 hash | 1 hour, one use | Same answer for unknown accounts; resetting signs out every device |
 | Session cookie | SHA-256 hash | 30 days, revocable on "Your devices" | httpOnly, SameSite=Lax, Secure in production |
 | Result link | SHA-256 hash + encrypted copy (to resend) | Until its expiry date, revocable | Last 4 digits of a guardian phone, locked after 5 wrong; fee block |
 | Family QR | Random token, never names | Reissue makes the old card stop working | Works only in its own school |
@@ -47,7 +49,9 @@ never sent to another site.
 
 | What | Limit |
 |---|---|
-| Sign-in emails | 5 per address and 30 per network per hour (silent: the page looks the same) |
+| Password sign-in | 20 per identifier and 100 per network per 15 minutes, plus the 15-minute account lock |
+| Forgot password | 3 per identifier and 20 per network per hour (silent: the page looks the same) |
+| Invitations | 5 per person per hour |
 | Practice sign-in | 30 per network per 15 minutes, plus the account lock after wrong passwords |
 | Practice sign-up / password reset | 10 per network per hour |
 | Practice code redeem | 10 per account per hour |

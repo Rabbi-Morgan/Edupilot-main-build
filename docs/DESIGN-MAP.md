@@ -65,8 +65,8 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A02 / 1 Request sign-in link · Desktop | 2027:2 | Screen, desktop layout | S1 | Built: `/sign-in` |
-| A02 / 2 Enter code · Desktop | 2027:50 | Screen, desktop layout | S1 | Built: `/sign-in/check` |
+| A02 / 1 Request sign-in link · Desktop | 2027:2 | Screen, desktop layout | S1 | Layout used by `/sign-in` (password sign-in, DESIGN-GAPS #155) |
+| A02 / 2 Enter code · Desktop | 2027:50 | Screen, desktop layout | S1 | Removed with passwords (no codes) |
 | A02 / 3 Signed in · Desktop | 2027:100 | Screen, desktop layout | S1 | Built: `/welcome` |
 | A02 / 1 Request sign-in link · Mobile 375 | 2027:141 | Screen, mobile layout | S1 | Built: `/sign-in` below 900 px |
 | A02.4 Gate device setup | 2046:121 | Screen, desktop layout | S6 (confirm with owner) | Gate phones are registered with the gate QR work |

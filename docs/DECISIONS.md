@@ -47,9 +47,9 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | Decision | Why |
 |---|---|
 | No new libraries in S1 | Hashing uses Node's `crypto`; email uses `fetch` to Resend's HTTP API; forms use React's `useActionState`. Nothing needed a package. |
-| Sign-in by emailed link **and** 6-digit code in the same email (owner's choice) | The plan says "emailed link"; Figma A02.2 shows a code. Both: the link for the same device, the code when the email is read on a phone. |
+| **Replaced 2026-12-10 by passwords (below).** Sign-in by emailed link **and** 6-digit code in the same email (owner's choice) | The plan says "emailed link"; Figma A02.2 shows a code. Both: the link for the same device, the code when the email is read on a phone. |
 | Emails go to a dev inbox (`/dev/mail` + terminal) until `RESEND_API_KEY` is set (owner's choice) | Sign-in can be tested with no email account; production refuses to start without the key. |
-| Link and code expire after 10 minutes and work once; 5 wrong codes block the open codes for that email; at most 3 emails per person per 10 minutes | Short-lived, guessing a 6-digit code in 5 tries is a 1-in-200,000 chance, and nobody can flood an inbox. |
+| **Replaced 2026-12-10.** Link and code expire after 10 minutes and work once; 5 wrong codes block the open codes for that email; at most 3 emails per person per 10 minutes | Short-lived, guessing a 6-digit code in 5 tries is a 1-in-200,000 chance, and nobody can flood an inbox. |
 | Tokens, codes and session cookies are stored only as sha256 hashes | A copy of the database cannot be used to sign in. sha256 (not bcrypt) is right for long random tokens; the code hash includes the token id so equal codes differ. |
 | Sessions last 30 days after last use; `last_seen_at` is written at most once an hour | Matches Figma A02.5 ("Sessions end after 30 days without use") without a database write on every page. |
 | Session cookie is httpOnly, SameSite=Lax, Secure in production | Scripts cannot read it; it is not sent from other sites' forms. |
@@ -177,7 +177,7 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | Result link token stored as a SHA-256 hash for lookup and encrypted (not only hashed) | Staff can copy or resend the same link without re-issuing it. |
 | Result link second check: last four digits of a guardian's phone, locks after 5 wrong tries; a pass cookie lasts 30 minutes | A forwarded link alone does not show the report. |
 | Result links: Administrator and Administration create and send; the Director sees and revokes (owner's choice, the matrix) | The office sends links; the head can stop one. |
-| Sign-in link lifetime stays 10 minutes (the brief says 15) | Unchanged from S1; shorter is safer. |
+| **Replaced 2026-12-10.** Sign-in link lifetime stays 10 minutes (the brief says 15) | Unchanged from S1; shorter is safer. |
 | WhatsApp sharing uses wa.me click-to-chat from the staff member's phone; each send is logged | No WhatsApp API cost; the school's own number. |
 | Bus fee is a zone fee per term, added by `issueInvoices()` as its own line ("Transport · <zone>") that never blocks results | One invoice per term already exists (S9); a missed bus fee should not hide a report card. |
 | A pupil put on a bus after this term's invoices were issued is billed on the next term's invoice (owner's choice) | Invoices are a snapshot; the Accountant can add a mid-term charge if needed. |
@@ -227,3 +227,23 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | Past results import takes CSV only, with Edupilot's template | Owner's answer: no spreadsheet library; Excel saves as CSV UTF-8. |
 | Load test is an opt-in Vitest file run by its own workflow on a CI Postgres (S17) | It needs no new library and repeats the same numbers before each term. |
 | Security headers for every response in next.config.ts (no-referrer, no framing, HSTS) | Tokens in result and sign-in links must never leak in the Referer header. |
+
+## Passwords and invitations (2026-12-10, owner's instruction)
+
+| Decision | Why |
+|---|---|
+| Staff and parents sign in with username, email or (parents) a child's School ID plus a password; the emailed link and code are removed | Owner's design: invitation → set password → password sign-in. |
+| argon2id with Node 24's built-in `crypto.argon2` (19 MiB, 2 passes, 1 lane; PHC text) | The brief asks for argon2id; no library needed. |
+| Password hashes in their own table `user_passwords` with no grant for the app's role | The database itself stops any page or Administrator reading a hash; `users` stays readable for the existing pages and tests. |
+| Invitations and resets share one table, `account_links` (`kind`), with hashed 32-byte tokens | Same fields and rules; one set of code. |
+| Opening an invitation or reset link only shows the form; the button with a valid password uses it; a weak password does not use it up | Mail scanners open links; a typo must not cost a new invitation. |
+| School ID as identifier = the active pupil's admission number → the Parent accounts whose email is a guardian's of that pupil | Guardians are linked to accounts by email (S11). Two guardians: the password decides which. |
+| Same identifier + password at two schools → the page asks which school | Usernames are unique only within a school; the email can be at two schools. |
+| A wrong password counts against every matching account only when none matched; a locked account refuses even the right password, with the same message | A person at two schools cannot lock one by using the other; the message never reveals the lock. |
+| Common passwords: a built-in list of common 10+ character passwords plus "word + digits", repeats and keyboard runs | The 1,000 most common lists are mostly under 10 characters (already refused); no download of an outside list. |
+| Forgot password sends the emails after the response (`after()`), only to accounts that have a password | Same answer and same timing whether or not the account exists; invited people get a new invitation from the Administrator instead. |
+| Existing accounts: `active` → `invited`, and every open session ended (migration 0038); nothing deleted | Everyone moves to the password path; `npm run admin:create` prints the first Administrator's link. |
+| Usernames for existing people and parent accounts come from the email before "@" (a number or id piece added when taken) | Predictable; the Administrator can see it on the Users page. |
+| "Not invited yet" added to the brief's four statuses | Migrated and newly added people without an invitation are neither "Invited" nor "expired". |
+| Parent accounts are made by the Administrator ("Make parent accounts for guardians"), no longer when a guardian asks at the sign-in page | Owner's design: the Administrator adds parents. |
+| Rate limits: sign-in 20 per identifier and 100 per network per 15 minutes; reset 3 per identifier and 20 per network per hour; invitations 5 per person per hour; current-password guesses 10 per 15 minutes | Brief: limit sign-in, resend and forgot password per identifier and per IP; the account lock does the rest. |
