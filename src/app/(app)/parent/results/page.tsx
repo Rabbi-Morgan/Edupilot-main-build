@@ -1,6 +1,8 @@
 // /parent/results?child=&term= — a child's results (Figma A09.m3 2050:1088, A09.d2 2052:388).
 // Released terms only (the class's results approved). Under the fee block (S9) the results are
 // replaced by the amount owed and how to pay (brief 14.3: "not an error page").
+// S16: below, the child's Edupilot Practice mock exams (view only; not part of the report card,
+// so the fee block does not hide them).
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -9,12 +11,14 @@ import { ButtonLink } from "@/components/Button/ButtonLink";
 import { StatusChip } from "@/components/StatusChip/StatusChip";
 import { requireActor } from "@/features/auth/current-user";
 import { naira } from "@/features/fees/money";
+import { childMockResults } from "@/features/mock-results/service";
 import { mayUsePortal } from "@/features/portal/children";
 import { getChildResults } from "@/features/portal/pages";
 import { BankDetails } from "@/features/portal/ui/BankDetails";
 import { ChildPills } from "@/features/portal/ui/ChildPills";
 import { NoChildren } from "@/features/portal/ui/NoChildren";
 import styles from "@/features/portal/ui/portal.module.css";
+import { formatDay } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Results · Edupilot" };
 
@@ -29,6 +33,7 @@ export default async function ParentResultsPage({ searchParams }: PageProps<"/pa
   if (childId && !data.child) notFound();
   const child = data.child;
   const pupil = data.card?.cards[0];
+  const mocks = child ? await childMockResults(actor, child.id) : [];
 
   return (
     <div className={styles.page}>
@@ -103,6 +108,26 @@ export default async function ParentResultsPage({ searchParams }: PageProps<"/pa
                 })}
               </ul>
               <ButtonLink href={`/print/child-card?child=${child.id}&term=${data.term!.id}`}>Open report card</ButtonLink>
+            </>
+          )}
+          {mocks.length > 0 && (
+            <>
+              <h2 className={styles.cardTitle}>Mock exams in Edupilot Practice</h2>
+              <ul className={styles.list}>
+                {mocks.map((m) => (
+                  <li key={m.id} className={styles.row}>
+                    <div>
+                      <p className={styles.rowTitle}>{m.examName} {m.subject} · {m.mockTitle}</p>
+                      <p className={styles.rowMeta}>
+                        {[formatDay(m.satAt.toISOString().slice(0, 10)), `${m.score} of ${m.total}`, m.weakTopics.length ? `Practise: ${m.weakTopics.join(", ")}` : null, m.tabLeaves > 0 ? `Left the exam ${m.tabLeaves}×` : null]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    </div>
+                    <StatusChip tone="brand">{m.percent}%</StatusChip>
+                  </li>
+                ))}
+              </ul>
             </>
           )}
         </>

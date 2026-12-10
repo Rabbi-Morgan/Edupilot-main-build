@@ -1,5 +1,5 @@
 // /practice — the learner's home (Figma Q02 2079:172, phone Q02.m 2079:280). The practice
-// team goes to the question bank instead. Mock exam cards arrive with S16.
+// team goes to the question bank instead. S16 adds "Next mock exam" and "Recent mock exams".
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -8,9 +8,14 @@ import { greeting } from "@/features/dashboard/rules";
 import { chooseFormatAction } from "@/features/practice/actions";
 import { listFormats } from "@/features/practice/catalogue";
 import { learnerHome } from "@/features/practice/learn";
+import { startMockAction } from "@/features/practice/mock-actions";
+import { mocksFor } from "@/features/practice/mocks";
+import { myAttempts } from "@/features/practice/results";
 import { CATEGORIES } from "@/features/practice/rules";
 import { requirePracticeUser } from "@/features/practice/session";
 import { LearnerShell } from "@/features/practice/ui/LearnerShell";
+import { MockCard } from "@/features/practice/ui/MockCard";
+import { MockTable } from "@/features/practice/ui/MockTable";
 import styles from "@/features/practice/ui/practice.module.css";
 import { greetingName } from "@/lib/names";
 
@@ -60,6 +65,13 @@ export default async function PracticeHomePage({ searchParams }: PageProps<"/pra
     );
   }
 
+  const [mocks, attempts] = await Promise.all([mocksFor(user), myAttempts(user)]);
+  // A mock in progress first, then the first unlocked one not sat yet, then any not sat.
+  const next =
+    mocks.find((m) => m.attempt && !m.attempt.finished) ??
+    mocks.find((m) => !m.attempt && m.unlockedUntil) ??
+    mocks.find((m) => !m.attempt) ??
+    null;
   const subtitle = [user.className || home.format.forClass, `${home.format.name} preparation`].filter(Boolean).join(" · ");
   return (
     <LearnerShell user={user} current="home">
@@ -71,6 +83,7 @@ export default async function PracticeHomePage({ searchParams }: PageProps<"/pra
         <Link href="/practice?change=1" className={styles.tab}>Change exam</Link>
       </div>
 
+      <div className={styles.resultGrid}>
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>{home.last ? "Continue practising" : "Start practising"}</h2>
         {home.last ? (
@@ -88,6 +101,16 @@ export default async function PracticeHomePage({ searchParams }: PageProps<"/pra
           <p className={styles.muted}>Pick a subject below. Each answer shows at once whether it was right, and why.</p>
         )}
       </section>
+      {next ? (
+        <MockCard mock={next} start={startMockAction} title="Next mock exam" />
+      ) : (
+        <section className={styles.card}>
+          <h2 className={styles.cardTitle}>Mock exams</h2>
+          <p className={styles.muted}>Timed mock exams open with a code from your school or a Practice pack.</p>
+          <div><ButtonLink href="/practice/redeem" variant="secondary">Redeem code</ButtonLink></div>
+        </section>
+      )}
+      </div>
 
       <section className={styles.formatGroup}>
         <h2 className={styles.cardTitle}>Subjects</h2>
@@ -104,6 +127,13 @@ export default async function PracticeHomePage({ searchParams }: PageProps<"/pra
           ))}
         </div>
       </section>
+
+      {attempts.length > 0 && (
+        <section className={styles.formatGroup}>
+          <h2 className={styles.cardTitle}>Recent mock exams</h2>
+          <MockTable attempts={attempts.slice(0, 5)} />
+        </section>
+      )}
     </LearnerShell>
   );
 }

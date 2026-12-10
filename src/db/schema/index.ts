@@ -21,3 +21,4 @@ export * from "./messages";
 export * from "./result-links";
 export * from "./transport";
 export * from "./practice";
+export * from "./mock-results";

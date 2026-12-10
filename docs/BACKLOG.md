@@ -102,8 +102,13 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Dashboards: Accountant revenue by finer class groups (Primary 1–3, 4–6) instead of by level.
 - Practice: sign in with a phone number and reset by SMS (Figma Q01 "Email or phone").
 - Practice: Users and analytics page (Figma Q11).
-- Practice: staff "Open Practice" and "Practice results" pages in the school app (Figma A17.1, A17.3, A17.4).
+- Practice: staff "Open Practice" page and schools issuing codes themselves (Figma A17.1, A17.2, A17.3). Practice results (A17.4) built in S16.
 - Practice: platform audit log for question edits and school link changes (Figma Q12 footer).
 - Practice: "Save progress" / review queue counts per editor; question history (who changed what).
 - Practice: diagrams in the CSV import (today they are added on the question page).
 - Practice: open Practice in a new tab from the parent portal.
+- Practice: paying for mock codes online.
+- Practice: A17.4 "Online · synced" status and a "This term" filter.
+- Practice: a school batch code could link an outside account to that school (today only the parent's Practice button links).
+- Practice: rate limit on code redemption and sign-in attempts per IP (S17 security review).
+- CSV exports: guard cells that start with = + - @ against spreadsheet formulas (toCsv, all exports).

@@ -13,6 +13,7 @@ import { transportMenu } from "@/features/transport/access";
 import { isParentOnly, mayUsePortal } from "@/features/portal/children";
 import { mayOpenResultLinks } from "@/features/result-links/links";
 import { mayOpenReports } from "@/features/reports/access";
+import { mayViewPracticeResults } from "@/features/mock-results/service";
 import { getBranding } from "@/features/setup/profile";
 import { getCurrentTerm } from "@/features/setup/terms";
 
@@ -155,6 +156,8 @@ function sidebarFor(actor: Actor): SidebarLink[] {
     ...(mayOpenReports(actor) ? [{ href: "/results/reports", label: "Report cards" }] : []),
     // S11 (Figma A07.15): links parents open without signing in.
     ...(mayOpenResultLinks(actor) ? [{ href: "/results/links", label: "Result links" }] : []),
+    // S16 (Figma A17.4): mock exams pupils sat in Edupilot Practice, view only.
+    ...(mayViewPracticeResults(actor) ? [{ href: "/results/practice", label: "Practice results" }] : []),
   ];
   const resultsLinks: SidebarLink[] = resultsChildren.length
     ? [{ href: resultsChildren[0].href, icon: "results", label: "Results", children: resultsChildren }]

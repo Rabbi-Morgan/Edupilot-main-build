@@ -201,3 +201,12 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | The Practice button fetches the link and then navigates, instead of redirecting from the server action | A server-action redirect makes Next.js fetch the target on the server, which would spend the one-time link. |
 | New and imported questions start In review; possible duplicates are imported but marked | Figma Q07/Q09: nothing reaches pupils until an editor checks it. |
 | S14 paused when the owner started S15; its four answers are kept in docs/sprints/S14/paused.md | S15 does not depend on S14. |
+| Mock codes are issued in batches by the practice team and downloaded as CSV; no payment (owner's choice, S16) | Figma Q10; schools or packs hand codes out. Payment can come later without changing redemption. |
+| Codes are stored only as a sha256 hash; the CSV is shown once | A database leak gives away no unused codes. |
+| The mock timer is the server's `ends_at`; the page's clock only shows it. Answers up to 30 seconds late count; past that the attempt is finished on the next request or by /jobs/tick | Refreshing or a dead phone cannot add time; slow networks do not lose the last answer. |
+| Leaving the exam tab warns and is counted, shown with the result; the exam goes on (owner's choice) | A browser cannot prove cheating; the count lets teachers and parents judge. |
+| Question and option order are shuffled per attempt; answers are stored in the bank's own positions | Neighbours see different papers; marking and review need no translation. |
+| Linked pupils' results are copied into the school's `mock_results` table, not read across from Practice (owner's choice: view only) | The school app keeps reading only its own tenant tables through withSchool; Practice tables stay ungranted. |
+| Staff Practice results follow report-card access: management every class, class teachers their arm, subject teachers their subject (matched by name) | One rule for "who sees a pupil's results". |
+| "Weak topics" on the staff page need 3 or more pupils (Figma says 10+) | Small classes would never show any; still not about one pupil. |
+| S16 before S14, then S17 (owner's choice) | S14 answers are kept in docs/sprints/S14/paused.md. |

@@ -337,6 +337,21 @@ these tables have no school_id (owner's choice, S15). RLS is on with no policy a
 `pupil_id` are set only for pupils who arrive from a school; only the name and class are copied.
 Details: `docs/sprints/S15/data-and-api.md`.
 
+### Mock exams: practice_mocks, practice_code_batches, practice_codes, practice_attempts, practice_attempt_answers (S16)
+
+Central practice data like S15 (no school_id, RLS on, no grant). Codes are stored only as a
+sha256 hash. One attempt per learner and mock (unique key); `ends_at` is the timer.
+Details: `docs/sprints/S16/data-and-api.md`.
+
+### mock_results (S16)
+
+**Tenant table.** A linked pupil's finished mock, copied from Practice inside the school's
+`withSchool` transaction (`src/features/practice/sync.ts`): pupil, class arm, attempt id
+(unique, so a copy is never doubled), exam, subject, mock title, score, total, weak topics,
+tab leaves, minutes used, sat at. RLS policy copied from school_notes; `edupilot_app` may
+SELECT, INSERT and DELETE. Parents see their own child's rows; staff see rows by report-card
+access (`src/features/mock-results/service.ts`).
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A

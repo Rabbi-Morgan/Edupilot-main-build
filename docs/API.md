@@ -96,6 +96,9 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /practice, /practice/learn | S15 | signed in to Practice (own cookie) | Learner home and practice mode. Figma Q02, Q03 |
 | /practice/sign-in, /sign-up, /forgot, /reset | S15 | public | Practice accounts (email + password). Figma Q01 |
 | /practice/team/questions (+ /new, /[id]), /formats, /import, /passages, /schools | S15 | Practice editor | The central question bank. Figma Q07–Q09, Q12 |
+| /practice/mocks, /practice/exam/[id], /practice/results (+ /[id]), /practice/redeem | S16 | signed in to Practice | Mock exams, the timed exam, results and review, redeem a code. Figma Q04–Q06 |
+| /practice/team/mocks, /practice/team/codes | S16 | Practice editor | Mock builder; code batches. Figma Q10 |
+| /results/practice | S16 | report-card access (`reports.print`, `results.approve`, `results.edit_any` or `scores.enter`); rows by class / subject | Practice results, view only. Figma A17.4 |
 
 ## Server actions
 
@@ -190,6 +193,8 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | signUpAction, signInAction, signOutAction, forgotAction, resetAction, chooseFormatAction, answerAction, flagAction | src/features/practice/actions.ts | S15 | Practice account (learners) | — | Practice sign-in and practice mode |
 | openPracticeAction | src/features/practice/actions.ts | S15 | `portal.view`, own child, school connected | — | One-time link into Practice as the child (5 min, once) |
 | saveQuestionAction, setStatusAction, closeReportsAction, imageAction, saveFormatAction, savePassageAction, checkImportAction, runImportAction, schoolLinkAction | src/features/practice/actions.ts | S15 | Practice editor (`assertEditor`) | import batch with the editor's name | The question bank, import and school link |
+| redeemAction, startMockAction, examAction, tabLeaveAction | src/features/practice/mock-actions.ts | S16 | Practice account (learners) | — | Redeem a code; start, answer, flag and submit a mock; count tab leaves |
+| buildMockAction, mockStatusAction, deleteMockAction, createBatchAction, revokeBatchAction | src/features/practice/mock-actions.ts | S16 | Practice editor (`assertEditor`) | — | Mock builder and code batches |
 
 ## Route handlers (HTTP endpoints)
 
@@ -203,11 +208,12 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | GET | /calendar/import/template | S5 | `calendar.manage` | The calendar CSV template with a filled-in first term |
 | GET | /attendance/absentees/export?day= | S6 | `attendance.view` | The absentees of a day as CSV |
 | GET | /school/logo | S2 | signed in (own school only) | The school's logo; strict CSP and nosniff so an SVG cannot run scripts; 401 / 404 otherwise |
-| GET, POST | /jobs/tick | S10 | `Authorization: Bearer <CRON_SECRET>` | The message tick for every school (absence messages, reminders, sends and retries). Call every 5 minutes. 503 without CRON_SECRET, 401 with a wrong one |
+| GET, POST | /jobs/tick | S10 | `Authorization: Bearer <CRON_SECRET>` | The message tick for every school (absence messages, reminders, sends and retries); from S16 it also submits Practice mocks whose time ran out. Call every 5 minutes. 503 without CRON_SECRET, 401 with a wrong one |
 
 | GET | /practice/enter?token= | S15 | a parent's one-time link | Signs the browser in to Practice as the pupil |
 | GET | /practice/image/[id] | S15 | signed in to Practice (learners: live questions) | A question's diagram |
 | GET | /practice/team/import/template | S15 | Practice editor | The question import CSV template |
+| GET | /results/practice/export | S16 | same as /results/practice | CSV of the Practice results the person may see |
 
 ## Command line
 

@@ -6,7 +6,7 @@
 // (edupilot_app, used by withSchool) can never read them. Only src/features/practice/ reads
 // them, through the owner connection (getDb), marked "CENTRAL PRACTICE DATA".
 import { sql } from "drizzle-orm";
-import { boolean, customType, index, integer, jsonb, pgTable, serial, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, customType, date, index, integer, jsonb, pgTable, primaryKey, serial, text, timestamp, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { schools } from "./schools";
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
@@ -189,6 +189,111 @@ export const practiceSchoolLinks = pgTable("practice_school_links", {
   pausedAt: timestamp("paused_at", { withTimezone: true }),
   connectedAt: timestamp("connected_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// ---- S16: mock exams, codes, attempts ----
+
+export type MockStatus = "draft" | "live";
+
+// A mock exam paper (the mock builder): a fixed list of live questions of one exam and
+// subject, with a time limit. Each pupil sees the questions and options in their own order.
+export const practiceMocks = pgTable("practice_mocks", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  number: serial("number").notNull(),
+  formatId: uuid("format_id")
+    .notNull()
+    .references(() => practiceFormats.id),
+  subject: text("subject").notNull(),
+  // e.g. "Mock 3". Shown as "BECE Mathematics · Mock 3".
+  title: text("title").notNull(),
+  minutes: integer("minutes").notNull(),
+  // The paper, in bank order. Picked across the subject's topics when the paper is built.
+  questionIds: jsonb("question_ids").$type<string[]>().notNull().default([]),
+  status: text("status").$type<MockStatus>().notNull().default("draft"),
+  createdBy: uuid("created_by").references(() => practiceAccounts.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// A batch of mock codes (Figma Q10). A batch is for one exam and belongs to a school or to a
+// Practice pack. Codes are handed out by the practice team (owner's choice, S16): no payment.
+export const practiceCodeBatches = pgTable("practice_code_batches", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull().unique(),
+  formatId: uuid("format_id")
+    .notNull()
+    .references(() => practiceFormats.id),
+  // The school the codes are for, or null for a Practice pack (then label says which).
+  schoolId: uuid("school_id").references(() => schools.id, { onDelete: "set null" }),
+  label: text("label").notNull().default(""),
+  validUntil: date("valid_until", { mode: "string" }).notNull(),
+  revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  createdBy: uuid("created_by").references(() => practiceAccounts.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// One code. Only its hash is kept: codes are shown once, when the batch is made (Figma Q10).
+// A code is redeemed by one account, once; it unlocks the batch's exam until valid_until.
+export const practiceCodes = pgTable(
+  "practice_codes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    batchId: uuid("batch_id")
+      .notNull()
+      .references(() => practiceCodeBatches.id, { onDelete: "cascade" }),
+    codeHash: text("code_hash").notNull().unique(),
+    redeemedBy: uuid("redeemed_by").references(() => practiceAccounts.id, { onDelete: "set null" }),
+    redeemedAt: timestamp("redeemed_at", { withTimezone: true }),
+  },
+  (table) => [index("practice_codes_redeemed_idx").on(table.redeemedBy)],
+);
+
+// One sitting of a mock. One per account and mock (anti-cheating: one attempt). The timer is
+// ends_at on the server: refreshing or losing signal does not reset it (Figma Q04, Q08).
+export const practiceAttempts = pgTable(
+  "practice_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => practiceAccounts.id, { onDelete: "cascade" }),
+    mockId: uuid("mock_id")
+      .notNull()
+      .references(() => practiceMocks.id, { onDelete: "cascade" }),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
+    submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    // True when the time ran out (auto-submit), false when the pupil pressed Submit.
+    autoSubmitted: boolean("auto_submitted").notNull().default(false),
+    // This pupil's order: question ids, and per question the original option positions.
+    questionOrder: jsonb("question_order").$type<string[]>().notNull(),
+    optionOrders: jsonb("option_orders").$type<Record<string, number[]>>().notNull(),
+    // Times the pupil left the exam tab (warned and recorded, owner's choice S16).
+    tabLeaves: integer("tab_leaves").notNull().default(0),
+    score: integer("score"),
+    total: integer("total").notNull(),
+  },
+  (table) => [unique("practice_attempts_once").on(table.accountId, table.mockId)],
+);
+
+export const practiceAttemptAnswers = pgTable(
+  "practice_attempt_answers",
+  {
+    attemptId: uuid("attempt_id")
+      .notNull()
+      .references(() => practiceAttempts.id, { onDelete: "cascade" }),
+    questionId: uuid("question_id")
+      .notNull()
+      .references(() => practiceQuestions.id, { onDelete: "cascade" }),
+    // Original option positions (not the shuffled ones), or the typed answer. Null = skipped.
+    chosen: jsonb("chosen").$type<number[] | string | null>(),
+    flagged: boolean("flagged").notNull().default(false),
+    // Set when the attempt is marked.
+    isCorrect: boolean("is_correct"),
+  },
+  (table) => [primaryKey({ columns: [table.attemptId, table.questionId] })],
+);
+
+export type PracticeMock = typeof practiceMocks.$inferSelect;
+export type PracticeAttempt = typeof practiceAttempts.$inferSelect;
 
 export type PracticeAccount = typeof practiceAccounts.$inferSelect;
 export type PracticeQuestion = typeof practiceQuestions.$inferSelect;

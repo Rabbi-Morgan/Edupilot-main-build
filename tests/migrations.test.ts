@@ -49,13 +49,19 @@ describe("migrations", () => {
       "invoices",
       "messages",
       "messaging_channels",
+      "mock_results",
       "notification_settings",
       "open_days",
       "payments",
       "practice_accounts",
       "practice_answers",
+      "practice_attempt_answers",
+      "practice_attempts",
+      "practice_code_batches",
+      "practice_codes",
       "practice_formats",
       "practice_imports",
+      "practice_mocks",
       "practice_passages",
       "practice_questions",
       "practice_reports",
@@ -112,15 +118,15 @@ describe("migrations", () => {
         'class_approvals', 'pupil_comments', 'result_history', 'report_layouts', 'fee_items', 'invoices',
         'invoice_lines', 'payments', 'instalment_plans', 'fee_block_overrides', 'messages', 'broadcasts',
         'messaging_channels', 'result_links', 'result_link_events', 'vehicles', 'bus_crew', 'transport_zones', 'routes',
-        'route_stops', 'transport_assignments', 'transport_changes') order by relname`;
-    expect(rows).toHaveLength(57);
+        'route_stops', 'transport_assignments', 'transport_changes', 'mock_results') order by relname`;
+    expect(rows).toHaveLength(58);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 
-  it("turn on row-level security, with no grant, for the central practice tables (S15)", async () => {
+  it("turn on row-level security, with no grant, for the central practice tables (S15, S16)", async () => {
     const rows = await testDb.sql<{ relname: string; relrowsecurity: boolean }[]>`
       select relname, relrowsecurity from pg_class where relname like 'practice_%' and relkind = 'r'`;
-    expect(rows).toHaveLength(10);
+    expect(rows).toHaveLength(15);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
     const grants = await testDb.sql`
       select table_name from information_schema.role_table_grants

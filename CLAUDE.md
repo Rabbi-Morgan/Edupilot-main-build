@@ -42,6 +42,8 @@ read and edit. Clarity over cleverness.
   tables have no school_id and are read on the owner connection, marked "CENTRAL PRACTICE DATA".
   The school app's role has no grant on them. Never read a school's tables from there except
   through `withSchool` (the parent's own child) or the marked school list.
+  S16: a linked pupil's finished mock is copied into the school's `mock_results` tenant table
+  inside `withSchool` (`src/features/practice/sync.ts`); the school app reads only that copy.
 - Every server action gets the person with `requireActor()` and calls a service function that
   starts with `assertCan(actor, "<permission>")`. Pages use `requirePermission()`.
 - Every change that must be audited calls `recordAudit(tx, ...)` inside the same `withSchool`
@@ -76,16 +78,18 @@ src/
       notices/            /notices (sent notices), /new (broadcast), /log (queue and log)
       parent/             parent portal: /parent (home), /results, /attendance, /fees, /notices, /more, /photo
       results/links/      result links for staff: list, /new, /[id]
+      results/practice/   Practice mock results for staff (view only, + /export CSV)
       transport/          /transport (routes), /routes/new, /routes/[id], /vehicles, /crew, /zones, /assignments, /mid-term
     practice/             Edupilot Practice (S15, own sign-in and cookie): /practice (learner home), /learn, /sign-in, /sign-up,
                           /forgot, /reset, /enter (parent's one-time link), /image/[id]; /practice/team/* for editors
-                          (questions, formats, import, passages, schools)
+                          (questions, formats, import, passages, schools, mocks, codes);
+                          S16: /practice/mocks, /exam/[id] (timed mock), /results (+ /[id]), /redeem
     gate/                 /gate — phone gate scanner (full screen, outside the menu layout)
     print/report-cards/   A4 report cards to print or save as PDF (outside the menu layout)
     print/receipts/       A4 receipt for a confirmed payment (outside the menu layout)
     print/child-card/     a parent's A4 report card
     r/[token]/            public result link page (last four digits, then the card)
-    jobs/tick/            POST /jobs/tick — the message tick, called by a scheduler with CRON_SECRET
+    jobs/tick/            POST /jobs/tick — the message tick (and S16 mock auto-submit), called by a scheduler with CRON_SECRET
     apply/[slug]/         public online application form (no sign-in), done page, logo
     sign-in/, welcome/    sign-in screens (Figma A02); auth/link/ is the Sign in button page for the emailed link
     no-access/            shown when a page needs a permission you do not have
@@ -128,7 +132,10 @@ src/
                           assignments.ts, fees.ts (zone fees, bus lines for issueInvoices), midterm.ts, overview.ts, access.ts
     practice/             Edupilot Practice, central data (no school_id): rules.ts (question rules, marking), math.ts (KaTeX),
                           import.ts (CSV), bank.ts, catalogue.ts (formats, passages), learn.ts (practice mode),
-                          accounts.ts + password.ts + session.ts (sign-in), school-link.ts (parent's link), ui/
+                          accounts.ts + password.ts + session.ts (sign-in), school-link.ts (parent's link),
+                          S16 mocks: mock-rules.ts (codes, order, timer, weak topics), mocks.ts (builder), codes.ts
+                          (batches, redeem), attempts.ts (sit, timer, finish), results.ts, sync.ts (copy to the school), mock-actions.ts, ui/
+    mock-results/         service.ts: a school's copy of Practice mock results (mock_results); who sees which rows, CSV
     dashboard/            home dashboards: rules.ts (role, greeting), home.ts (getHome), school-day.ts, waiting.ts,
                           money.ts, teaching.ts (each reuses its feature's service), ui/
   lib/                    names.ts (greetingName), format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,

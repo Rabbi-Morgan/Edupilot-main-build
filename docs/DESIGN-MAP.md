@@ -302,14 +302,14 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A17.1 Practice Link overview | 2067:74 | Screen, desktop layout | Later | Not built in S15: the parent opens Practice from the child card (gap #132) |
-| A17.2 Issue codes | 2067:313 | Screen, desktop layout | Later | Not built in S15: the parent opens Practice from the child card (gap #132) |
-| A17.m1 Practice Link | 2067:493 | Screen, mobile layout | Later | Not built in S15: the parent opens Practice from the child card (gap #132) |
-| A17.m2 Issue codes | 2067:572 | Screen, mobile layout | Later | Not built in S15: the parent opens Practice from the child card (gap #132) |
-| A17.3 Open Practice | 2103:410 | Screen, desktop layout | Later | Not built in S15: the parent opens Practice from the child card (gap #132) |
-| A17.4 Practice results | 2103:822 | Screen, desktop layout | Later | Not built in S15: the parent opens Practice from the child card (gap #132) |
-| A17.m3 Open Practice | 2103:1249 | Screen, mobile layout | Later | Not built in S15: the parent opens Practice from the child card (gap #132) |
-| A17.m4 Practice results | 2103:1369 | Screen, mobile layout | Later | Not built in S15: the parent opens Practice from the child card (gap #132) |
+| A17.1 Practice Link overview | 2067:74 | Screen, desktop layout | Later | Not built: the practice team issues codes; the parent opens Practice from the child card (gaps #132, #137) |
+| A17.2 Issue codes | 2067:313 | Screen, desktop layout | Later | Not built: the practice team issues codes; the parent opens Practice from the child card (gaps #132, #137) |
+| A17.m1 Practice Link | 2067:493 | Screen, mobile layout | Later | Not built: the practice team issues codes; the parent opens Practice from the child card (gaps #132, #137) |
+| A17.m2 Issue codes | 2067:572 | Screen, mobile layout | Later | Not built: the practice team issues codes; the parent opens Practice from the child card (gaps #132, #137) |
+| A17.3 Open Practice | 2103:410 | Screen, desktop layout | Later | Not built: the practice team issues codes; the parent opens Practice from the child card (gaps #132, #137) |
+| A17.4 Practice results | 2103:822 | Screen, desktop layout | S16 | Built: `/results/practice` (gaps #138, #139) |
+| A17.m3 Open Practice | 2103:1249 | Screen, mobile layout | Later | Not built: the practice team issues codes; the parent opens Practice from the child card (gaps #132, #137) |
+| A17.m4 Practice results | 2103:1369 | Screen, mobile layout | S16 | Built: `/results/practice` at phone width |
 
 ### 20 — A18 Data Centre (page 2061:76)
 
@@ -355,8 +355,8 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| Q04 Mock exam / 1 Question 14 · Desktop 1440 | 2033:2 | Screen, desktop layout | S16 |  |
-| Q04 Mock exam / 2 Option C selected · Desktop 1440 | 2033:160 | Screen, desktop layout | S16 |  |
+| Q04 Mock exam / 1 Question 14 · Desktop 1440 | 2033:2 | Screen, desktop layout | S16 | Built: `/practice/exam/[id]` |
+| Q04 Mock exam / 2 Option C selected · Desktop 1440 | 2033:160 | Screen, desktop layout | S16 | Built: `/practice/exam/[id]` (selected option) |
 | Q01.1 Sign in · Desktop 1440 | 2078:108 | Screen, desktop layout | S15 | Built: `/practice/sign-in` (gap #123) |
 | Q01.m1 Sign in · Mobile 375 | 2078:152 | Screen, mobile layout | S15 | Built: `/practice/sign-in` at phone width |
 | Q01.m2 Create account · Mobile 375 | 2078:174 | Screen, mobile layout | S15 | Built: `/practice/sign-up` |
@@ -364,21 +364,21 @@ Each sprint updates this file with the node ids it actually used.
 | Q02.m Pupil home · Mobile 375 | 2079:280 | Screen, mobile layout | S15 | Built: `/practice` at phone width |
 | Q03 Practice mode · Desktop 1440 | 2079:345 | Screen, desktop layout | S15 | Built: `/practice/learn` (gap #125) |
 | Q03.m Practice mode · Mobile 375 | 2079:441 | Screen, mobile layout | S15 | Built: `/practice/learn` at phone width |
-| Q04.m Mock exam question 14 · Mobile 375 | 2081:239 | Screen, mobile layout | S16 |  |
-| Q05 Results and review · Desktop 1440 | 2081:279 | Screen, desktop layout | S16 | Moved to S16 (mock exams and codes); Users and analytics in BACKLOG |
-| Q05.m Results · Mobile 375 | 2081:454 | Screen, mobile layout | S16 | Moved to S16 (mock exams and codes); Users and analytics in BACKLOG |
-| Q06 Code redemption · Desktop 1440 | 2081:526 | Screen, desktop layout | S16 | Moved to S16 (mock exams and codes); Users and analytics in BACKLOG |
-| Q06.m Code redemption error · Mobile 375 | 2081:579 | Screen, mobile layout | S16 | Moved to S16 (mock exams and codes); Users and analytics in BACKLOG |
+| Q04.m Mock exam question 14 · Mobile 375 | 2081:239 | Screen, mobile layout | S16 | Built: `/practice/exam/[id]` at phone width (gap #141) |
+| Q05 Results and review · Desktop 1440 | 2081:279 | Screen, desktop layout | S16 | Built: `/practice/results/[id]` (gaps #136, #142) |
+| Q05.m Results · Mobile 375 | 2081:454 | Screen, mobile layout | S16 | Built: `/practice/results/[id]` at phone width |
+| Q06 Code redemption · Desktop 1440 | 2081:526 | Screen, desktop layout | S16 | Built: `/practice/redeem` (gap #143) |
+| Q06.m Code redemption error · Mobile 375 | 2081:579 | Screen, mobile layout | S16 | Built: `/practice/redeem` error at phone width |
 | Q07 Question bank · Desktop 1440 | 2082:356 | Screen, desktop layout | S15 | Built: `/practice/team/questions` (gaps #126, #133) |
 | Q07.m Question bank · Mobile 375 | 2082:585 | Screen, mobile layout | S15 | Built: `/practice/team/questions` at phone width |
 | Q08 Exam formats · Desktop 1440 | 2082:654 | Screen, desktop layout | S15 | Built: `/practice/team/formats` (gap #128) |
 | Q08.m Exam formats · Mobile 375 | 2082:829 | Screen, mobile layout | S15 | Built: `/practice/team/formats` at phone width |
 | Q09 Question import · Desktop 1440 | 2082:902 | Screen, desktop layout | S15 | Built: `/practice/team/import` (gap #129) |
 | Q09.m Question import · Mobile 375 | 2082:1107 | Screen, mobile layout | S15 | Built: `/practice/team/import` at phone width |
-| Q10 Codes and batches · Desktop 1440 | 2084:680 | Screen, desktop layout | S16 | Moved to S16 (mock exams and codes); Users and analytics in BACKLOG |
-| Q10.m Codes and batches · Mobile 375 | 2084:899 | Screen, mobile layout | S16 | Moved to S16 (mock exams and codes); Users and analytics in BACKLOG |
-| Q11 Users and analytics · Desktop 1440 | 2084:972 | Screen, desktop layout | S16 | Moved to S16 (mock exams and codes); Users and analytics in BACKLOG |
-| Q11.m Users and analytics · Mobile 375 | 2084:1151 | Screen, mobile layout | S16 | Moved to S16 (mock exams and codes); Users and analytics in BACKLOG |
+| Q10 Codes and batches · Desktop 1440 | 2084:680 | Screen, desktop layout | S16 | Built: `/practice/team/codes` |
+| Q10.m Codes and batches · Mobile 375 | 2084:899 | Screen, mobile layout | S16 | Built: `/practice/team/codes` at phone width |
+| Q11 Users and analytics · Desktop 1440 | 2084:972 | Screen, desktop layout | S16 | Not built (gap #140, BACKLOG) |
+| Q11.m Users and analytics · Mobile 375 | 2084:1151 | Screen, mobile layout | S16 | Not built (gap #140, BACKLOG) |
 | Q12 School link · Desktop 1440 | 2084:1232 | Screen, desktop layout | S15 | Built: `/practice/team/schools` (gap #130) |
 | Q12.m School link · Mobile 375 | 2084:1406 | Screen, mobile layout | S15 | Built: `/practice/team/schools` at phone width |
 

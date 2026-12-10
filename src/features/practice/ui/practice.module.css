@@ -451,6 +451,295 @@
   text-align: center;
 }
 
+/* ---- S16: Redeem code button in the top bar (Figma Q02) ---- */
+.redeem {
+  padding: 6px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font: 600 13px/20px var(--font-ui);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.redeem:hover {
+  background: var(--color-bg-subtle);
+}
+
+/* ---- Mock exam (Figma Q04 2033:2) ---- */
+.examTop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 12px 32px;
+  background: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.examBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+}
+
+.examName {
+  flex: 1;
+  min-width: 180px;
+}
+
+.timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--brand-subtle-border);
+  border-radius: var(--radius-full);
+  background: var(--brand-subtle);
+  color: var(--brand-text);
+  font: 600 14px/20px var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.timerLow {
+  border-color: var(--color-status-danger-solid);
+  background: var(--color-status-danger-bg);
+  color: var(--color-status-danger-fg);
+}
+
+.timerNote {
+  font: 400 12px/16px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.leaveNote {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-status-warning-bg);
+  color: var(--color-status-warning-fg);
+  font: 500 13px/20px var(--font-ui);
+}
+
+.exam {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: stretch;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.examStem {
+  margin: 0;
+  font: 600 24px/32px var(--font-heading);
+  color: var(--color-text-primary);
+}
+
+.examActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 16px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.primaryButton,
+.secondaryButton,
+.submitExam {
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  font: 600 14px/20px var(--font-ui);
+  cursor: pointer;
+}
+
+.primaryButton,
+.submitExam {
+  border: 0;
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+}
+
+.primaryButton:hover,
+.submitExam:hover {
+  background: var(--brand-primary-hover);
+}
+
+.secondaryButton {
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
+
+.secondaryButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.submitExam {
+  width: 100%;
+}
+
+.questionGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  font: 500 12px/16px var(--font-ui);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.cellAnswered {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+}
+
+.cellFlagged {
+  border-color: var(--color-status-warning-solid);
+  background: var(--color-status-warning-bg);
+  color: var(--color-status-warning-fg);
+}
+
+.cellCurrent {
+  box-shadow: var(--shadow-focus);
+  border-color: var(--brand-primary);
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 12px/16px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legendDot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-bg-subtle);
+}
+
+/* ---- Results and review (Figma Q05 2081:279) ---- */
+.resultGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.topicScore {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.goodNews {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-status-success-bg);
+  color: var(--color-status-success-fg);
+  font: 400 13px/20px var(--font-ui);
+}
+
+.goodNews p {
+  margin: 0;
+}
+
+.goodNews a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.reviewList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reviewRow {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) 160px auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border-default);
+  font: 400 13px/20px var(--font-ui);
+}
+
+.reviewQ {
+  color: var(--color-text-secondary);
+}
+
+.reviewDetails[open] {
+  grid-column: 1 / -1;
+}
+
+.reviewDetails summary {
+  list-style: none;
+}
+
+.reviewOptions {
+  margin: 0;
+  padding-left: 20px;
+  list-style: upper-alpha;
+  font: 400 13px/20px var(--font-ui);
+}
+
+/* ---- Practice team: mock builder, codes (Figma Q08, Q10) ---- */
+.builder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: start;
+}
+
+.plainList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 @media (max-width: 1024px) {
   .grid4,
   .tiles {
@@ -471,8 +760,38 @@
     padding: 24px 16px 48px;
   }
   .practice,
-  .form {
+  .form,
+  .exam,
+  .resultGrid,
+  .builder {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .exam {
+    padding: 16px;
+  }
+  .examTop {
+    padding: 12px 16px;
+  }
+  .timerNote {
+    display: none;
+  }
+  .reviewRow {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+  }
+  /* Phones: the learner tabs move to a bar at the bottom (Figma Q06.m 2081:579). */
+  .tabs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    justify-content: space-around;
+    padding: 8px;
+    background: var(--color-bg-surface);
+    border-top: 1px solid var(--color-border-default);
+  }
+  .shell {
+    padding-bottom: 64px;
   }
   /* Phones: topics become a row of chips above the question (Figma Q03.m 2079:441). */
   .topics {

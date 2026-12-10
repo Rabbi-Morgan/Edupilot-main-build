@@ -128,7 +128,7 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 121 | A01 Administrator sidebar **Announcements**, **Practice Link**, **Data Centre** | S13 | Existing menu (S10 Notices; S15 practice) | — |
 | 122 | A01 Subject Teacher **Comments 0 of 3** meaning | S13 | Sheets where every pupil has a subject comment | — |
 | 123 | Q01 **Email or phone** and "Reset by email or SMS" | S15 | Email only | Phone sign-in |
-| 124 | Q02 **Next mock exam**, **Recent mock exams**, top bar **Mock exams**, **Results**, **Redeem code** | S15 | Not shown until S16 | S16 |
+| 124 | Q02 **Next mock exam**, **Recent mock exams**, top bar **Mock exams**, **Results**, **Redeem code** | S15 | Built in S16 | — |
 | 125 | Q03 **Change topic** button | S15 | Topics list on the left (chips on phones) | — |
 | 126 | Q07 **Production** chip and the bell in the practice team top bar | S15 | Not shown | — |
 | 127 | Q07/Q08/Q09 practice team menu: **Codes and batches**, **Users and analytics** | S15 | Not built (S16 / BACKLOG); **Passages** added (no Figma frame) | Passages page |
@@ -138,3 +138,13 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 131 | A09 **Practice** card on the parent home | S15 | A "Practice" link on each child card | Practice card |
 | 132 | A17 Practice Link pages in the school app | S15 | Not built: the parent opens Practice from the child card (owner's choice) | S16 / BACKLOG |
 | 133 | Question editor page (no Figma frame: Q07 shows only the list) | S15 | Built from existing components: preview, form, status buttons, diagram upload | Editor frame |
+| 134 | No frame for the learner **Mock exams** list | S16 | Q02 mock cards in a grid, with locked / unlocked / done chips | List frame |
+| 135 | No frame for the practice team **mock builder** | S16 | Q08 "paper layout" panel as a form beside the mock table | Builder frame |
+| 136 | Q05 has no **tab-leave** note | S16 | Info banner "You left the exam N times" and the same line on the result | — |
+| 137 | A17.1 / A17.2 / A17.3 (schools issue codes, Open Practice) | S16 | Not built: the practice team issues codes (owner's choice) | BACKLOG |
+| 138 | A17.4 **Online · synced** and **This term** filter | S16 | Not built | BACKLOG |
+| 139 | A17.4 weak topics "seen in **10+** pupils" | S16 | 3+ pupils | — |
+| 140 | Q11 **Users and analytics** | S16 | Not built | BACKLOG |
+| 141 | Q04.m phone exam: no bottom navigation shown | S16 | Learner tabs become a bottom bar on phones (not on the exam page) | — |
+| 142 | Q05 progress "**Up N marks**" | S16 | "Up from 10% to 100%": mocks can have different lengths | — |
+| 143 | Q06 hint "Codes have **8** letters…" vs the sample code | S16 | Codes are EDU + 8 letters and numbers, as the sample | — |
