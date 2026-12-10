@@ -78,7 +78,8 @@ describe("question rules (no database)", () => {
     expect(problem({ type: "multiple", answer: "A" })).toContain("two or more");
     expect(problem({ type: "essay" })).toContain("type must be");
     expect(problem({ level: "tricky" })).toContain("level must be");
-    expect(problem({ stem: "Find $x^{2$" })).toContain("question: a $ sign is not closed");
+    expect(problem({ stem: "Find $x^2" })).toBe("question: a $ sign is not closed");
+    expect(problem({ stem: "Find $x^{2$" })).toContain("could not be read");
   });
 
   it("marks answers, ignoring case and spaces in typed ones", () => {
@@ -146,7 +147,7 @@ describe("Edupilot Practice (database)", () => {
     school = (await createSchool(t.db, "s15-practice")).id;
     admin = await actorFor(t.db, await createUser(t.db, school, { email: "admin@t.ng", groups: ["administrator"] }));
     teacher = await actorFor(t.db, await createUser(t.db, school, { email: "teach@t.ng", groups: ["class_teacher"] }));
-    await createSession(admin, { name: "2026/27", terms: [{ opensOn: "2026-09-14", closesOn: "2026-12-11" }] }, t.db);
+    await createSession(admin, { name: "2026/27", terms: [{ opensOn: "2026-09-14", closesOn: "2026-12-11" }, { opensOn: "2027-01-11", closesOn: "2027-04-02" }, { opensOn: "2027-04-26", closesOn: "2027-07-23" }] }, t.db);
     const jss3 = (await createClass(admin, { name: "JSS 3", level: "junior_secondary", arms: ["A"] }, t.db)).id;
     const arm = (await withSchool(school, (tx) => tx.select().from(classArms).where(eq(classArms.classId, jss3)), t.db))[0].id;
     const add = async (firstName: string, email: string) =>
