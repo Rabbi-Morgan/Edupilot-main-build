@@ -98,7 +98,7 @@ describe.skipIf(!wanted)("load at 6× Wakefield", () => {
         const phone = `0803${String(s).padStart(2, "0")}${String(10000 + i).slice(1)}`;
         const first = `Pupil${i}`;
         phones.set(`${first} School${s}`, phone);
-        return ["", first, `School${s}`, "14/03/2016", i % 2 ? "Male" : "Female", CLASSES[i % CLASSES.length], ARMS[i % 2], "12/09/2022", "", `Parent ${i}`, "Mother", phone, "", "", "", "", ""];
+        return ["", first, `School${s}`, "14/03/2016", i % 2 ? "Male" : "Female", CLASSES[i % CLASSES.length], ARMS[Math.floor(i / CLASSES.length) % ARMS.length], "12/09/2022", "", `Parent ${i}`, "Mother", phone, "", "", "", "", ""];
       });
       const header = ["admission_number", "first_name", "last_name", "date_of_birth", "gender", "class", "arm", "admission_date", "home_address", "guardian_name", "guardian_relationship", "guardian_phone", "guardian_email", "guardian2_name", "guardian2_relationship", "guardian2_phone", "guardian2_email"];
       expect((await runImport(admin, toCsv([header, ...rows]), "load.csv", t.db)).imported).toBe(PUPILS_PER_SCHOOL);
