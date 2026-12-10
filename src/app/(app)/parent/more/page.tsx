@@ -93,6 +93,9 @@ export default async function ParentMorePage() {
           <Link href="/account/sessions" className={styles.textLink}>
             Signed-in devices
           </Link>
+          <Link href="/account/password" className={styles.textLink}>
+            Change password
+          </Link>
         </div>
         <form action={signOutAction}>
           <Button type="submit" variant="secondary">

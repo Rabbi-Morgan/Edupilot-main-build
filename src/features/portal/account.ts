@@ -7,7 +7,7 @@ import { withSchool, type TenantTx } from "@/db/tenant";
 import { auditAs } from "@/features/audit/record";
 import { insertClaim, type RecordInput } from "@/features/fees/payments";
 import { loadReceipt, type Receipt } from "@/features/fees/receipt";
-import { normaliseEmail, isValidEmail } from "@/features/auth/sign-in";
+import { normaliseEmail, isValidEmail } from "@/features/auth/identifiers";
 import { deliverDue, enqueue, type NewMessage } from "@/features/notices/queue";
 import type { Actor } from "@/features/permissions/actor";
 import { InputError } from "@/lib/input-error";

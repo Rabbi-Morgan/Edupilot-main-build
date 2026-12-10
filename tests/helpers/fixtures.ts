@@ -25,6 +25,8 @@ export async function createUser(
     .values({
       schoolId,
       email: input.email.toLowerCase(),
+      // Unique in the school because the email is: "grace@t.ng" → "grace_t.ng".
+      username: input.email.toLowerCase().replace("@", "_"),
       fullName: input.name ?? input.email.split("@")[0],
       status: input.status ?? "active",
     })

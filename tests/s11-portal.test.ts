@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { and, eq } from "drizzle-orm";
 import { auditLog, classArms, guardians, messages, payments, resultLinkEvents, resultLinks, schoolProfiles, terms, userGroups, users, groups } from "@/db/schema";
 import { withSchool } from "@/db/tenant";
-import { ensureParentAccounts, requestSignIn } from "@/features/auth/sign-in";
+import { addGuardianAccounts } from "@/features/users/service";
 import { issueInvoices } from "@/features/fees/invoices";
 import { saveFeeItem, type FeeItemInput } from "@/features/fees/items";
 import { confirmPayment } from "@/features/fees/payments";
@@ -154,10 +154,12 @@ describe("parent portal", () => {
   });
 
   describe("parent accounts", () => {
-    it("are made the first time a guardian's email asks for a sign-in link, in the Parent group", async () => {
-      await requestSignIn(t.db, "OKAFOR@example.com");
-      await requestSignIn(t.db, "okafor@example.com");
-      await requestSignIn(t.db, "nobody@example.com");
+    // Passwords change: the Administrator makes parent accounts from guardians' emails (once
+    // each, however often it runs); nobody can make one by asking at the sign-in page.
+    it("are made by the Administrator for guardians with an email, once each, in the Parent group", async () => {
+      await expect(addGuardianAccounts(teacher, t.db)).rejects.toThrow();
+      await addGuardianAccounts(admin, t.db);
+      await addGuardianAccounts(admin, t.db);
       const found = await t.db.select().from(users).where(eq(users.email, "okafor@example.com"));
       expect(found).toHaveLength(1);
       expect(found[0].fullName).toBe("Mrs Adaeze Okafor");
@@ -165,17 +167,17 @@ describe("parent portal", () => {
       okafor = await actorFor(t.db, found[0]);
       expect(okafor.groups.map((g) => g.key)).toEqual(["parent"]);
       expect(okafor.permissions.has("portal.view")).toBe(true);
-      const created = await withSchool(school, (tx) => tx.select().from(auditLog).where(eq(auditLog.action, "parent.account_created")), t.db);
+      expect(found[0].status).toBe("invited");
+      const created = await withSchool(school, (tx) => tx.select().from(auditLog).where(and(eq(auditLog.action, "parent.account_created"), eq(auditLog.recordLabel, "okafor@example.com"))), t.db);
       expect(created).toHaveLength(1);
 
-      await ensureParentAccounts(t.db, "eze@example.com");
       const [ezeUser] = await t.db.select().from(users).where(eq(users.email, "eze@example.com"));
       eze = await actorFor(t.db, ezeUser);
     });
 
     it("a staff member who is also a guardian keeps their account and joins Parent", async () => {
       await withSchool(school, (tx) => tx.update(guardians).set({ email: "teach@t.ng" }).where(eq(guardians.fullName, "Mr Eze")), t.db);
-      await ensureParentAccounts(t.db, "teach@t.ng");
+      await addGuardianAccounts(admin, t.db);
       const [parentGroup] = await withSchool(school, (tx) => tx.select().from(groups).where(eq(groups.key, "parent")), t.db);
       const member = await withSchool(school, (tx) => tx.select().from(userGroups).where(and(eq(userGroups.userId, teacher.userId), eq(userGroups.groupId, parentGroup.id))), t.db);
       expect(member).toHaveLength(1);

@@ -1,7 +1,7 @@
 // /setup/notifications — Delivery settings (Figma A14 menu; no frame, docs/DESIGN-GAPS.md):
 // an on/off switch per notification type, obeyed by the S10 message queue, then the channels
 // (SMS and WhatsApp through the school's own Termii account) and the absence message time.
-// Sign-in emails are not listed: people must always be able to sign in.
+// Invitation and password-reset emails are not listed: people must always be able to sign in.
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/ActionForm/ActionForm";
 import { Checkbox } from "@/components/Checkbox/Checkbox";

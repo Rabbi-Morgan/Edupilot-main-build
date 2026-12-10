@@ -1,18 +1,21 @@
 // /access/users — Figma A04.1 Users (desktop 2040:74, mobile 2049:1331).
-// Search by name or email, filter by group, see each person's groups, last sign-in,
-// open sessions and status. Administrators get Invite, Manage, Resend and Enable.
+// Search by name, email or username, filter by group, see each person's groups, last sign-in,
+// open sessions and account status (never a password). Administrators get Add user, Manage,
+// Send invitation, Enable, and two go-live helpers (parent accounts, invite everyone waiting).
 // Desktop shows a table; phones show one card per person, as in the mobile frame.
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ActionForm } from "@/components/ActionForm/ActionForm";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { Button } from "@/components/Button/Button";
 import { FilterChips } from "@/components/FilterChips/FilterChips";
 import { Input } from "@/components/Input/Input";
-import { StatusChip, type ChipTone } from "@/components/StatusChip/StatusChip";
+import { StatusChip } from "@/components/StatusChip/StatusChip";
 import { Table } from "@/components/Table/Table";
 import { requirePermission } from "@/features/auth/current-user";
 import { can } from "@/features/permissions/actor";
-import { enableUserAction, resendInviteAction } from "@/features/users/actions";
+import { addGuardianAccountsAction, enableUserAction, inviteAllWaitingAction, resendInviteAction } from "@/features/users/actions";
+import { ACCOUNT_TONE } from "@/features/users/ui/account-tone";
 import { listGroups, listUsers, type UserRow } from "@/features/users/service";
 import { AccessHeader } from "@/features/users/ui/AccessHeader";
 import { InviteUser } from "@/features/users/ui/InviteUser";
@@ -21,12 +24,6 @@ import { formatWhen } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Users · Edupilot" };
 
-// Figma status chips: Active (green), Invite sent (amber), Disabled (grey).
-const STATUS: Record<UserRow["status"], { label: string; tone: ChipTone }> = {
-  active: { label: "Active", tone: "success" },
-  invited: { label: "Invite sent", tone: "warning" },
-  disabled: { label: "Disabled", tone: "neutral" },
-};
 
 export default async function UsersPage({ searchParams }: PageProps<"/access/users">) {
   const actor = await requirePermission("users.view");
@@ -67,7 +64,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/access/use
             name="q"
             type="search"
             defaultValue={search}
-            placeholder="Search by name or email"
+            placeholder="Search by name, email or username"
           />
           {groupKey && <input type="hidden" name="group" value={groupKey} />}
           <Button type="submit" variant="secondary">
@@ -105,7 +102,9 @@ export default async function UsersPage({ searchParams }: PageProps<"/access/use
                 <Avatar name={u.fullName} size={36} />
                 <div>
                   <p className={styles.personName}>{u.fullName}</p>
-                  <p className={styles.personEmail}>{u.email}</p>
+                  <p className={styles.personEmail}>
+                    {u.email} · {u.username}
+                  </p>
                 </div>
               </div>
             ),
@@ -123,7 +122,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/access/use
               ),
             lastSignInAt: (u) => formatWhen(u.lastSignInAt),
             activeSessions: (u) => String(u.activeSessions),
-            status: (u) => <StatusChip tone={STATUS[u.status].tone}>{STATUS[u.status].label}</StatusChip>,
+            status: (u) => <StatusChip tone={ACCOUNT_TONE[u.account]}>{u.account}</StatusChip>,
             id: (u) => (canManage ? <RowActions user={u} /> : null),
           }}
         />
@@ -138,10 +137,12 @@ export default async function UsersPage({ searchParams }: PageProps<"/access/use
                 <Avatar name={u.fullName} size={40} />
                 <div>
                   <p className={styles.personName}>{u.fullName}</p>
-                  <p className={styles.personEmail}>{u.email}</p>
+                  <p className={styles.personEmail}>
+                    {u.email} · {u.username}
+                  </p>
                 </div>
               </div>
-              <StatusChip tone={STATUS[u.status].tone}>{STATUS[u.status].label}</StatusChip>
+              <StatusChip tone={ACCOUNT_TONE[u.account]}>{u.account}</StatusChip>
             </div>
             <div className={styles.chips}>
               {u.groups.map((g) => (
@@ -159,6 +160,17 @@ export default async function UsersPage({ searchParams }: PageProps<"/access/use
         ))}
       </ul>
 
+      {canManage && (
+        <div className={styles.toolbar}>
+          <ActionForm action={addGuardianAccountsAction} submitLabel="Make parent accounts for guardians" pendingLabel="Making…" variant="secondary">
+            <p className={styles.personEmail}>An invited Parent account for every guardian with an email (no email is sent yet).</p>
+          </ActionForm>
+          <ActionForm action={inviteAllWaitingAction} submitLabel="Invite everyone waiting" pendingLabel="Sending…" variant="secondary">
+            <p className={styles.personEmail}>Emails an invitation to everyone not invited yet or whose invitation expired.</p>
+          </ActionForm>
+        </div>
+      )}
+
       <p className={styles.count}>
         Showing {users.length} of {everyone.length} users
       </p>
@@ -173,7 +185,7 @@ function RowActions({ user }: { user: UserRow }) {
         <form action={resendInviteAction}>
           <input type="hidden" name="userId" value={user.id} />
           <Button type="submit" variant="ghost" size="sm">
-            Resend
+            {user.account === "Not invited yet" ? "Send invitation" : "Resend"}
           </Button>
         </form>
       )}

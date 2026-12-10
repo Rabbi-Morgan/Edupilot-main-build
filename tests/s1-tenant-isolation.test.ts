@@ -6,14 +6,14 @@ import {
   groupPermissions,
   groups,
   sessions,
-  signInTokens,
+  accountLinks,
   userGroups,
   users,
 } from "@/db/schema";
 import { withSchool } from "@/db/tenant";
 import { recordAudit } from "@/features/audit/record";
 import { createSession } from "@/features/auth/sessions";
-import { requestSignIn } from "@/features/auth/sign-in";
+import { createAccountLink } from "@/features/auth/account-links";
 import { createSchool, createUser } from "./helpers/fixtures";
 import { createTestDatabase, type TestDatabase } from "./helpers/test-database";
 
@@ -32,7 +32,7 @@ describe("S1 tenant isolation", () => {
     ] as const) {
       const user = await createUser(t.db, schoolId, { email: `${tag}@test.ng`, groups: ["administrator"] });
       await createSession(t.db, user, "Chrome/1 Windows");
-      await requestSignIn(t.db, user.email);
+      await createAccountLink(t.db, { schoolId, userId: user.id, kind: "invitation", createdBy: null });
       await recordAudit(t.db, { schoolId, actorUserId: user.id, actorName: tag, action: "test", summary: "x" });
     }
   });
@@ -41,7 +41,7 @@ describe("S1 tenant isolation", () => {
     await t?.drop();
   });
 
-  const tables = { users, groups, userGroups, groupPermissions, sessions, signInTokens, auditLog };
+  const tables = { users, groups, userGroups, groupPermissions, sessions, accountLinks, auditLog };
 
   for (const [name, table] of Object.entries(tables)) {
     it(`${name}: school A sees only its own rows without any filter`, async () => {

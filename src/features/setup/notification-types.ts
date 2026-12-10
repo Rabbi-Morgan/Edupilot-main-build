@@ -2,7 +2,8 @@
 // "every notification type has an on/off switch per school"). Stored since S2; the S10
 // message queue (src/features/notices/queue.ts) queues nothing for a type that is off.
 //
-// Sign-in emails are not listed: without them nobody can sign in, so they cannot be off.
+// Invitation and password-reset emails are not listed: without them nobody can sign in, so they
+// cannot be off.
 // To add a type: add it here. Schools get it switched on until they turn it off.
 export const NOTIFICATION_TYPES = [
   {

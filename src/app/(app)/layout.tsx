@@ -250,6 +250,7 @@ function sidebarFor(actor: Actor): SidebarLink[] {
           { href: "/access/permissions", label: "Permissions matrix" },
           ...(can(actor, "audit.view") ? [{ href: "/access/audit", label: "Audit log" }] : []),
           { href: "/account/sessions", label: "Sessions" },
+          { href: "/account/password", label: "Password" },
         ],
       },
     ];
@@ -259,6 +260,7 @@ function sidebarFor(actor: Actor): SidebarLink[] {
     links.push({ href: "/access/audit", icon: "shield", label: "Audit log" });
   }
   links.push({ href: "/account/sessions", icon: "clock", label: "Your sessions" });
+  links.push({ href: "/account/password", icon: "lock", label: "Password" });
   return links;
 }
 

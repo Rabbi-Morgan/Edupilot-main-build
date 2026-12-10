@@ -1,11 +1,13 @@
-import { index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { index, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { schools } from "./schools";
 import { users } from "./users";
 
-// One row per sign-in email sent. The email holds a link token and a 6-digit code;
-// only their SHA-256 hashes are stored, so a database leak cannot be used to sign in.
-export const signInTokens = pgTable(
-  "sign_in_tokens",
+// A one-time link emailed to a person: an invitation (set your first password, 30 days) or a
+// password reset (1 hour). Only the SHA-256 hash of the token is stored. A link works once:
+// used_at is set when the person presses the button, and sending a new link of the same kind
+// sets revoked_at on the older ones.
+export const accountLinks = pgTable(
+  "account_links",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     schoolId: uuid("school_id")
@@ -14,16 +16,31 @@ export const signInTokens = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
-    linkHash: text("link_hash").notNull().unique(),
-    codeHash: text("code_hash").notNull(),
-    // Wrong codes typed against this token; it is blocked after 5.
-    failedAttempts: integer("failed_attempts").notNull().default(0),
+    kind: text("kind", { enum: ["invitation", "reset"] }).notNull(),
+    tokenHash: text("token_hash").notNull().unique(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     usedAt: timestamp("used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    // The Administrator who sent an invitation; empty for a reset the person asked for.
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("sign_in_tokens_user_idx").on(table.userId)],
+  (table) => [index("account_links_user_idx").on(table.userId, table.kind)],
 );
+
+// Password hashes (argon2id), one per person who has set a password. Kept out of `users` on
+// purpose: the app's database role has no grant on this table at all, so no page, query or
+// Administrator can ever read a hash. Only the sign-in code (owner connection) uses it.
+export const userPasswords = pgTable("user_passwords", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  schoolId: uuid("school_id")
+    .notNull()
+    .references(() => schools.id, { onDelete: "cascade" }),
+  hash: text("hash").notNull(),
+  changedAt: timestamp("changed_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 // A signed-in device. The browser cookie holds a random token; only its hash is stored.
 export const sessions = pgTable(

@@ -1,10 +1,13 @@
-// Creates (or re-enables) an Administrator for a school, so someone can sign in the first
-// time and invite everyone else from the Users page.
+// Creates (or re-enables) an Administrator for a school and prints a one-time invitation link
+// (30 days) to choose a password, so the first person can sign in and invite everyone else from
+// Access → Users. The link is printed, not emailed, so this works before email is set up.
+// For someone who already has a password it prints nothing to open: they use Forgot password.
 //
 //   npm run admin:create -- you@example.com "Your Name"            (school: wakefield)
 //   npm run admin:create -- you@example.com "Your Name" other-slug
 //
 // Runs as the database owner (no row-level security): it is an operator tool, not app code.
+import { createHash, randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import postgres from "postgres";
 
@@ -28,12 +31,18 @@ try {
     const [school] = await tx`select id, name from schools where slug = ${schoolSlug}`;
     if (!school) throw new Error(`No school with slug "${schoolSlug}". Run npm run db:migrate first.`);
 
+    // Username: the part of the email before "@", with a number added if the school has it.
+    const base = (email.split("@")[0].replace(/[^a-z0-9._-]/g, "").slice(0, 26) || "admin").padEnd(3, "x");
+    const taken = new Set((await tx`select username from users where school_id = ${school.id} and username like ${base + "%"}`).map((r) => r.username));
+    let username = base;
+    for (let n = 2; taken.has(username); n++) username = `${base}${n}`;
+
     const [user] = await tx`
-      insert into users (school_id, email, full_name, status)
-      values (${school.id}, ${email}, ${fullName.trim()}, 'invited')
+      insert into users (school_id, email, username, full_name, status)
+      values (${school.id}, ${email}, ${username}, ${fullName.trim()}, 'invited')
       on conflict (school_id, email)
         do update set status = case when users.status = 'disabled' then 'invited' else users.status end
-      returning id, status`;
+      returning id, status, username`;
 
     const [group] = await tx`
       select id from groups where school_id = ${school.id} and key = 'administrator'`;
@@ -47,8 +56,24 @@ try {
       values (${school.id}, 'Setup command', 'user.admin_created', 'Made Administrator from the command line',
               'user', ${user.id}, ${fullName.trim()}, 'Command line')`;
 
-    console.log(`${fullName.trim()} <${email}> is an Administrator of ${school.name}.`);
-    console.log("Sign in at /sign-in with that email.");
+    console.log(`${fullName.trim()} <${email}> is an Administrator of ${school.name}. Username: ${user.username}`);
+    if (user.status === "active") {
+      console.log("This person already has a password: sign in at /sign-in (or use Forgot password).");
+      return;
+    }
+    // A fresh invitation; older unused ones stop working. Only the hash is stored.
+    const token = randomBytes(32).toString("base64url");
+    await tx`update account_links set revoked_at = now()
+      where user_id = ${user.id} and kind = 'invitation' and used_at is null and revoked_at is null`;
+    await tx`insert into account_links (school_id, user_id, kind, token_hash, expires_at)
+      values (${school.id}, ${user.id}, 'invitation', ${createHash("sha256").update(token).digest("hex")}, now() + interval '30 days')`;
+    await tx`
+      insert into audit_log (school_id, actor_name, action, summary, record_type, record_id, record_label, source)
+      values (${school.id}, 'Setup command', 'auth.invitation_sent', 'Printed an invitation link on the command line',
+              'user', ${user.id}, ${fullName.trim()}, 'Command line')`;
+    const appUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+    console.log("Open this link (once, within 30 days) to choose a password. Do not share it:");
+    console.log(`${appUrl}/invite?token=${token}`);
   });
 } catch (error) {
   console.error(error.message);
