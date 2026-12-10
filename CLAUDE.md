@@ -38,6 +38,8 @@ read and edit. Clarity over cleverness.
   `src/features/admissions/public.ts`, and the list of schools in the message tick
   (`src/features/notices/tick.ts`), and the result link lookup by token
   (`src/features/result-links/viewer.ts`), all marked "CROSS-SCHOOL ACCESS".
+- S17 operations tables (`rate_limit_hits`, `app_errors`, `job_runs`, `src/features/operations/`) are
+  central, read on the owner connection, marked "CENTRAL OPERATIONS DATA"; never put school data in them.
 - Edupilot Practice (`src/features/practice/`, S15) is central, not tenant, data: its `practice_*`
   tables have no school_id and are read on the owner connection, marked "CENTRAL PRACTICE DATA".
   The school app's role has no grant on them. Never read a school's tables from there except
@@ -81,6 +83,7 @@ src/
       results/practice/   Practice mock results for staff (view only, + /export CSV)
       transport/          /transport (routes), /routes/new, /routes/[id], /vehicles, /crew, /zones, /assignments, /mid-term
       promotion/          /promotion (run), /review/[armId] (class review), /rules, /history
+      data/               Data Centre: /data/import (past results, + /template), /data/imports (history, Undo, + /[id]/file)
     practice/             Edupilot Practice (S15, own sign-in and cookie): /practice (learner home), /learn, /sign-in, /sign-up,
                           /forgot, /reset, /enter (parent's one-time link), /image/[id]; /practice/team/* for editors
                           (questions, formats, import, passages, schools, mocks, codes);
@@ -95,7 +98,7 @@ src/
     sign-in/, welcome/    sign-in screens (Figma A02); auth/link/ is the Sign in button page for the emailed link
     no-access/            shown when a page needs a permission you do not have
     school/logo/          GET /school/logo — the signed-in school's logo
-    health/               /health — app and database status
+    health/               /health — app and database status; /health/check — JSON for an uptime checker (S17)
     dev/components/       /dev/components — component preview (dev only)
     dev/mail/             /dev/mail — emails the app would have sent (dev only)
     layout.tsx, fonts.ts  root layout, font loading, theme attribute
@@ -140,6 +143,9 @@ src/
     promotion/            rules.ts (yearly average, suggestion, undo window), shared.ts (sessions, arms, moves to), settings.ts
                           (rules per level, steps), proposal.ts, review.ts (outcomes, arms, confirm), apply.ts (apply, undo, lock),
                           history.ts, actions.ts
+    history/              past results import (S17): rules.ts (template, reading rows), service.ts (check, import, undo,
+                          pupil history), actions.ts, ui/ImportHistory.tsx
+    operations/           central (S17): rate-limit.ts, client-ip.ts, errors.ts (app_errors + alert email), jobs.ts (job_runs)
     dashboard/            home dashboards: rules.ts (role, greeting), home.ts (getHome), school-day.ts, waiting.ts,
                           money.ts, teaching.ts (each reuses its feature's service), ui/
   lib/                    names.ts (greetingName), format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
@@ -155,9 +161,12 @@ src/
 drizzle/                  SQL migrations (generated + hand-written RLS, group seeding)
 scripts/create-admin.mjs  npm run admin:create — first Administrator for a school
 scripts/create-practice-editor.mjs  npm run practice:editor — a Practice team editor
-tests/                    Vitest tests (env, migrations, tenant isolation)
-docs/                     architecture, data model, API, decisions, design map/gaps, sprints
-.github/workflows/ci.yml  lint + type-check + tests on every push
+scripts/backup/           lib.mjs (encrypt, pg tools), backup.mjs, restore.mjs, restore-drill.mjs (S17)
+tests/                    Vitest tests (env, migrations, tenant isolation); tests/load/ the opt-in 6× load test
+docs/                     architecture, data model, API, decisions, design map/gaps, sprints;
+                          operations/ (go-live, security review, training, restore drills, quality targets)
+.github/workflows/        ci.yml (lint, types, tests), backup.yml (hourly + nightly backups, restore drill),
+                          load-test.yml (6× load test)
 ```
 
 ## Commands
@@ -179,6 +188,8 @@ docs/                     architecture, data model, API, decisions, design map/g
 | Make a Practice team editor | `npm run practice:editor -- you@example.com "Your Name"` (prints a link to choose a password) |
 | See emails in development | http://localhost:3000/dev/mail (or the terminal); SMS / WhatsApp show there too |
 | Stop the dev message tick | `EDUPILOT_DEV_TICK=off` in `.env.local` |
+| Backup / restore / restore drill | `npm run backup`, `npm run restore -- <file> <empty db url>`, `npm run backup:drill` (need `BACKUP_PASSPHRASE`) |
+| Load test (6×) | `npm run test:load` (runs in the "Load test" workflow) |
 
 Tests create a temporary database (`edupilot_test_xxxx`) on the server in `DATABASE_URL`,
 migrate it, and drop it afterwards, so the user in `DATABASE_URL` needs CREATEDB.

@@ -362,6 +362,24 @@ apply (for undo); which arms were confirmed. `pupils.status` can now be `graduat
 Results keep `subject_results.class_arm_id`, so a class move never changes history.
 Details: `docs/sprints/S14/data-and-api.md`.
 
+### import_batches, history_results (S17)
+
+**Tenant tables** (RLS policy copied from school_notes). One row per past-results import: file
+name, the file itself (to download again), accepted and rejected counts, committed or undone,
+who and when. `history_results` holds one imported score per pupil, session, term and subject
+(class, score, grade, comment as they were); deleting a batch's rows is the undo. Kept apart
+from `subject_results`, so old sessions never mix with live score sheets, report cards or
+promotion. `edupilot_app` may SELECT, INSERT, UPDATE batches and SELECT, INSERT, DELETE results.
+
+### rate_limit_hits, app_errors, job_runs (S17)
+
+**Central operations tables** (no school_id): RLS on with no policy and no grant to
+`edupilot_app`; used on the owner connection, marked "CENTRAL OPERATIONS DATA".
+`rate_limit_hits`: a hashed key (never an email or IP) with a window start and a count.
+`app_errors`: server errors (place with ids removed, first line of the message, fingerprint,
+whether an alert email went out). `job_runs`: when each scheduled job last finished
+(`/health/check` reads the tick's). Details: `docs/sprints/S17/data-and-api.md`.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A

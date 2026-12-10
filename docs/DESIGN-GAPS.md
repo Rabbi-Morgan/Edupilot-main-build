@@ -154,3 +154,8 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 147 | A10 "Online · synced" status | S14 | Not built (as #138 in S16) | BACKLOG |
 | 148 | A10.d2 dragging pupils between arms | S14 | A select of the next class's arms per pupil | BACKLOG (bulk moves) |
 | 149 | A10.m1, A10.m2 phone layouts show pupil cards | S14 | The desktop table scrolls sideways inside its card on phones | BACKLOG |
+| 150 | Past results on the pupil record | S17 | A card after Subjects with one expandable row per session and term (subject, score, grade, comment, average) | Past results block on A05 Pupil profile |
+| 151 | A18.4 Import: match columns | S17 | Not built: the file must use Edupilot's template columns | — (BACKLOG) |
+| 152 | A18.1 Data Centre overview, A18.8 Export, A18.7 Import fees | S17 | Not built: the menu goes straight to Import and Import history | — (BACKLOG) |
+| 153 | A18.3 upload accepts .xlsx | S17 | CSV only, with "Save as CSV UTF-8" help | — (BACKLOG) |
+| 154 | "Too many tries" message (rate limits) | S17 | The form's usual error line | Error state for sign-in and result-link pages |

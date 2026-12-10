@@ -217,3 +217,13 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | Updating the proposal keeps decisions, reasons and arms (for pupils still in the same arm) but clears "Reviewed" marks | Numbers may have changed; classes are checked again. |
 | Early years pupils and pupils with no approved term are "Needs decision" | There is no numeric average to compare with the pass mark. |
 | Apply and undo use a few bulk statements, not several per pupil | On the dev pooler, 5 pupils took 52 s one by one; a school of 2,000 must finish in one short transaction. |
+| Backups run hourly 06:00–19:00 Lagos on school days, plus nightly, as GitHub Actions artifacts (S17) | The brief's target is "no loss beyond 1 hour"; the owner chose a script and a scheduled job over a paid service. |
+| Backups are encrypted (AES-256-GCM, key from BACKUP_PASSPHRASE with scrypt) before upload; kept 7 days (hourly) and 30 days (nightly) | Artifacts sit on GitHub; the passphrase stays with the owner. No new library: Node's crypto. |
+| Restore skips Supabase's DEFAULT ACL entries and creates the Supabase role names first | A plain Postgres cannot change supabase_admin's defaults; the data and our grants are unaffected. |
+| No error-tracking service: errors go to `app_errors` and one email per kind per 30 minutes to ALERT_EMAIL (S17) | Owner's choice: no new services. Next's `onRequestError` catches server errors in one place. |
+| Uptime is watched by a free outside checker on `/health/check` (owner sets it up) | A checker inside the app cannot report the app being down. |
+| Rate limits are counted in Postgres (`rate_limit_hits`, hashed keys) | Vercel runs many short-lived servers, so memory counters do not add up; no Redis for one table. |
+| Past results go in their own `history_results` table, not `subject_results` (S17) | Old spreadsheets have no score components or sheets; keeping them apart means they never change live report cards or promotion. |
+| Past results import takes CSV only, with Edupilot's template | Owner's answer: no spreadsheet library; Excel saves as CSV UTF-8. |
+| Load test is an opt-in Vitest file run by its own workflow on a CI Postgres (S17) | It needs no new library and repeats the same numbers before each term. |
+| Security headers for every response in next.config.ts (no-referrer, no framing, HSTS) | Tokens in result and sign-in links must never leak in the Referer header. |

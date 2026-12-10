@@ -100,6 +100,8 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /practice/team/mocks, /practice/team/codes | S16 | Practice editor | Mock builder; code batches. Figma Q10 |
 | /results/practice | S16 | report-card access (`reports.print`, `results.approve`, `results.edit_any` or `scores.enter`); rows by class / subject | Practice results, view only. Figma A17.4 |
 | /promotion, /promotion/review (+ /[armId]), /promotion/rules, /promotion/history | S14 | `promotion.view` (rules editing: `school.manage`) | Promotion run, class review, rules per level and "moves to", history. Figma A10.d1, A10.d2 |
+| /data/import, /data/imports | S17 | `data.import` | Import past results (template, check rows, import); import history with Undo. Figma A18.3, A18.5, A18.6 |
+| /pupils/[id] (Past results section) | S17 | `pupils.view` | Imported past results per session and term, read only |
 
 ## Server actions
 
@@ -199,6 +201,7 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | proposalAction, nextArmAction, confirmClassAction | src/features/promotion/actions.ts | S14 | promotion.manage | promotion.proposed, .arm_changed, .class_confirmed | Make or update the proposal; arm for next session; confirm a class |
 | outcomeAction, applyAction, undoAction, lockAction | src/features/promotion/actions.ts | S14 | promotion.decide (Director) | promotion.outcome_changed, .applied, .undone, .locked | Change an outcome with a reason; apply, undo, lock |
 | levelRuleAction, stepAction | src/features/promotion/actions.ts | S14 | school.manage | promotion.rule_changed, .step_changed | Pass mark and required subjects per level; where each class moves to |
+| checkHistoryAction, runHistoryAction, undoHistoryAction | src/features/history/actions.ts | S17 | data.import | history.imported, history.import_undone | Check a past-results file (nothing saved), import it, undo an import |
 
 ## Route handlers (HTTP endpoints)
 
@@ -218,6 +221,8 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | GET | /practice/image/[id] | S15 | signed in to Practice (learners: live questions) | A question's diagram |
 | GET | /practice/team/import/template | S15 | Practice editor | The question import CSV template |
 | GET | /results/practice/export | S16 | same as /results/practice | CSV of the Practice results the person may see |
+| GET | /data/import/template, /data/imports/[id]/file | S17 | `data.import` | The past-results template; an imported file, to download again |
+| GET | /health/check | S17 | public (no school data) | JSON for an uptime checker: 200 when the database answers and (in production) the tick ran in the last 15 minutes, 503 otherwise. No cache |
 
 ## Command line
 
@@ -225,3 +230,7 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 |---|---|---|
 | `npm run admin:create -- you@example.com "Your Name" [school-slug]` | S1 | Make (or re-enable) an Administrator so the first person can sign in. Audited as `user.admin_created` |
 | `npm run practice:editor -- you@example.com "Your Name"` | S15 | Make a Practice team editor and print a 24-hour link to choose a password |
+| `npm run backup -- [folder]` | S17 | Encrypted backup of `BACKUP_DATABASE_URL` (or `DATABASE_URL`) with `BACKUP_PASSPHRASE`, plus a row-count file. Needs pg_dump 17 or newer |
+| `npm run restore -- <file> <empty database URL>` | S17 | Restore a backup into an empty database and check every table's row count |
+| `npm run backup:drill` | S17 | Backup → restore into a new database → check → drop it. Record the result in docs/operations/restore-drills.md |
+| `npm run test:load` | S17 | The 6× load test (2,100 pupils in six schools). Runs in the "Load test" workflow |

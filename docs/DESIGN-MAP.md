@@ -315,22 +315,22 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A18.1 Data Centre overview | 2069:74 | Screen, desktop layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.2 Import pupils: check rows | 2069:355 | Screen, desktop layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.m1 Data Centre | 2069:598 | Screen, mobile layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.m2 Import check rows | 2069:683 | Screen, mobile layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.3 Import: upload file | 2102:544 | Screen, desktop layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.4 Import: match columns | 2102:956 | Screen, desktop layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.5 Import: preview and commit | 2102:1398 | Screen, desktop layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.6 Import history | 2102:1797 | Screen, desktop layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.8 Export school data | 2102:2225 | Screen, desktop layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.m3 Import: upload file | 2103:2069 | Screen, mobile layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.m4 Import: match columns | 2103:2201 | Screen, mobile layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.m5 Import: preview and commit | 2103:2344 | Screen, mobile layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.m6 Import history | 2103:2468 | Screen, mobile layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.m8 Export school data | 2103:2592 | Screen, mobile layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.7 Import fees (Accountant) | 2103:2893 | Screen, desktop layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
-| A18.m7 Import fees (Accountant) | 2103:3447 | Screen, mobile layout | S3 or S17 (confirm with owner) | Import/export not clearly owned by one sprint |
+| A18.1 Data Centre overview | 2069:74 | Screen, desktop layout | S17 | Not built: DESIGN-GAPS #151–#153 |
+| A18.2 Import pupils: check rows | 2069:355 | Screen, desktop layout | S3 | Pupils import check rows (/pupils/import) |
+| A18.m1 Data Centre | 2069:598 | Screen, mobile layout | S17 | Not built: DESIGN-GAPS #151–#153 |
+| A18.m2 Import check rows | 2069:683 | Screen, mobile layout | S3 | Pupils import, phone layout |
+| A18.3 Import: upload file | 2102:544 | Screen, desktop layout | S17 | Built: /data/import step 1 (past results) |
+| A18.4 Import: match columns | 2102:956 | Screen, desktop layout | S17 | Not built: DESIGN-GAPS #151–#153 |
+| A18.5 Import: preview and commit | 2102:1398 | Screen, desktop layout | S17 | Built: /data/import steps 2–3 |
+| A18.6 Import history | 2102:1797 | Screen, desktop layout | S17 | Built: /data/imports |
+| A18.8 Export school data | 2102:2225 | Screen, desktop layout | S17 | Not built: DESIGN-GAPS #151–#153 |
+| A18.m3 Import: upload file | 2103:2069 | Screen, mobile layout | S17 | Built: same page, phone layout |
+| A18.m4 Import: match columns | 2103:2201 | Screen, mobile layout | S17 | Not built: DESIGN-GAPS #151–#153 |
+| A18.m5 Import: preview and commit | 2103:2344 | Screen, mobile layout | S17 | Built: same page, phone layout |
+| A18.m6 Import history | 2103:2468 | Screen, mobile layout | S17 | Built: same page, phone layout |
+| A18.m8 Export school data | 2103:2592 | Screen, mobile layout | S17 | Not built: DESIGN-GAPS #151–#153 |
+| A18.7 Import fees (Accountant) | 2103:2893 | Screen, desktop layout | S17 | Not built: DESIGN-GAPS #151–#153 |
+| A18.m7 Import fees (Accountant) | 2103:3447 | Screen, mobile layout | S17 | Not built: DESIGN-GAPS #151–#153 |
 
 ### 21 — P Platform Console (page 2017:279)
 

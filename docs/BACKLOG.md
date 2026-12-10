@@ -110,10 +110,17 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Practice: paying for mock codes online.
 - Practice: A17.4 "Online · synced" status and a "This term" filter.
 - Practice: a school batch code could link an outside account to that school (today only the parent's Practice button links).
-- Practice: rate limit on code redemption and sign-in attempts per IP (S17 security review).
 - CSV exports: guard cells that start with = + - @ against spreadsheet formulas (toCsv, all exports).
 - Promotion: balance arms automatically by gender and score (Figma A10 hint).
 - Promotion: move many pupils between arms at once (one select per pupil today).
 - Promotion: a "needs decision" band just around the pass mark.
 - Promotion: class teacher and parent views of promotion history.
 - Parent portal: hide or mark graduated children.
+- Data Centre: column matching for imports (Figma A18.4), so any spreadsheet layout works without the template.
+- Data Centre: overview page (A18.1), export school data (A18.8), import fees (A18.7).
+- Data Centre: accept .xlsx directly (needs a spreadsheet library).
+- Past results on report cards and parent portal (today: the pupil record only).
+- Gate: offline scanning that queues scans on the phone (brief target "no scan lost offline").
+- Security: `assertCan` inside the setup read functions too (pages already check).
+- Platform owner account with a second factor, to manage schools without the database (brief).
+- Status page for schools, fed by `/health/check`.
