@@ -231,7 +231,8 @@ describe("who sees which items", () => {
 describe("school logo", () => {
   it("shows the uploaded logo with the school's name as alt text and a fixed size", () => {
     const html = renderToStaticMarkup(createElement(SchoolLogoView, { name: "Wakefield International School", src: "/school/logo?v=5", size: 28 }));
-    expect(html).toMatch(/^<img /);
+    // React may put an image preload tag first; the logo is the <img> itself.
+    expect(html).toMatch(/<img [^>]*src="\/school\/logo\?v=5"/);
     expect(html).toContain('src="/school/logo?v=5"');
     expect(html).toContain('alt="Wakefield International School"');
     expect(html).toContain('width="28"');
