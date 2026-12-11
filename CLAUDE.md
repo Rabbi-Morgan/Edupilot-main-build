@@ -104,6 +104,7 @@ src/
     dev/mail/             /dev/mail — emails the app would have sent (dev only)
     layout.tsx, fonts.ts  root layout, font loading, theme attribute
   components/<Name>/      one folder per base component (Name.tsx + Name.module.css);
+                          AppShell (sidebar, top bar; sidebar-state.ts: collapse, open modules), SchoolLogo (logo or initials),
                           ActionForm (small server-action form with error / saved message),
                           PageHeader (page title bar), Button/ButtonLink (link styled as a button)
   features/<feature>/     service.ts (rules + queries), actions.ts (server actions), ui/
@@ -150,6 +151,7 @@ src/
     history/              past results import (S17): rules.ts (template, reading rows), service.ts (check, import, undo,
                           pupil history), actions.ts, ui/ImportHistory.tsx
     operations/           central (S17): rate-limit.ts, client-ip.ts, errors.ts (app_errors + alert email), jobs.ts (job_runs)
+    navigation/           menu.ts: the one menu config (modules, icons, pages, who sees them, phone tabs)
     dashboard/            home dashboards: rules.ts (role, greeting), home.ts (getHome), school-day.ts, waiting.ts,
                           money.ts, teaching.ts (each reuses its feature's service), ui/
   lib/                    names.ts (greetingName), format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,

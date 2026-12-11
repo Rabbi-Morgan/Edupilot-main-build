@@ -73,11 +73,8 @@
   border-radius: var(--radius-md);
   object-fit: contain;
 }
-.logoText {
-  display: grid;
-  place-items: center;
-  background: var(--brand-primary);
-  color: var(--brand-on-primary);
+/* The initials tile (no logo): SchoolLogo sets the colours; print sets the size. */
+.logo[role="img"] {
   font: 700 10pt var(--font-heading);
 }
 .schoolBlock {

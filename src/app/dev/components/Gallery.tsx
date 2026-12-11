@@ -14,7 +14,8 @@ import { Icon, type IconName } from "@/components/Icon/Icon";
 import { iconMarkup } from "@/components/Icon/icons";
 import { Input } from "@/components/Input/Input";
 import { Modal } from "@/components/Modal/Modal";
-import { NavItem, NavSubItem } from "@/components/NavItem/NavItem";
+import { NavGroupButton, NavItem, NavSubItem } from "@/components/NavItem/NavItem";
+import { SchoolLogo } from "@/components/SchoolLogo/SchoolLogo";
 import { OfflineIndicator } from "@/components/OfflineIndicator/OfflineIndicator";
 import { Select } from "@/components/Select/Select";
 import { StatCard } from "@/components/StatCard/StatCard";
@@ -115,7 +116,8 @@ export function Gallery() {
           <div className={styles.navDemo}>
             <NavItem href="#" icon="home" label="Home" active />
             <NavItem href="#" icon="users" label="Pupils" />
-            <NavItem href="#" icon="sliders" label="Setup" hasChildren />
+            <NavGroupButton icon="sliders" label="Setup" open controls="gallery-setup" onClick={() => {}} />
+            <SchoolLogo name="Wakefield International School" size={28} />
             <NavSubItem href="#" label="Classes" active />
             <NavSubItem href="#" label="Subjects" />
           </div>

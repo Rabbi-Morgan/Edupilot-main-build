@@ -86,6 +86,8 @@
 
   /* Layout sizes from the A01 desktop and mobile frames */
   --sidebar-width: 256px;
+  /* Collapsed sidebar: icons only (owner's spec, not in Figma; DESIGN-GAPS) */
+  --sidebar-width-collapsed: 72px;
   --topbar-height: 72px;
 }
 

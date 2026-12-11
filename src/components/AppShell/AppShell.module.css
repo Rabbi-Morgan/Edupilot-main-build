@@ -4,11 +4,23 @@
   background: var(--color-bg-canvas);
 }
 
+/* Desktop: the sidebar sits beside the page, 256 px, or 72 px when collapsed. */
 .sidebar {
   position: sticky;
   top: 0;
+  z-index: 35;
+  width: var(--sidebar-width);
   height: 100vh;
   flex-shrink: 0;
+}
+
+.sidebarCollapsed {
+  width: var(--sidebar-width-collapsed);
+}
+
+/* Switched on after the first paint, so a remembered collapsed state does not animate. */
+.animate {
+  transition: width 250ms ease-out;
 }
 
 .main {
@@ -36,22 +48,14 @@
   display: none;
 }
 
-/* ---- Mobile: below 768 px ---- */
-@media (max-width: 767px) {
-  .desktopOnly {
-    display: none;
-  }
-
-  .mobileOnly {
-    display: block;
-  }
-
-  /* Sidebar becomes a drawer that slides in from the left (Figma motion: drawer 300 ms). */
+/* ---- Below 1024 px: the sidebar is a drawer over the page ---- */
+@media (max-width: 1023px) {
   .sidebar {
     position: fixed;
     left: 0;
     top: 0;
     z-index: 50;
+    width: var(--sidebar-width);
     transform: translateX(-100%);
     transition: transform var(--motion-drawer);
   }
@@ -69,11 +73,29 @@
     border: none;
     background: rgba(15, 23, 42, 0.4);
   }
+}
+
+/* ---- Below 768 px: mobile header and bottom nav ---- */
+@media (max-width: 767px) {
+  .desktopOnly {
+    display: none;
+  }
+
+  .mobileOnly {
+    display: block;
+  }
 
   .content {
     padding: 16px;
     /* Room for the fixed bottom navigation. */
     padding-bottom: 85px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate,
+  .sidebar {
+    transition: none;
   }
 }
 

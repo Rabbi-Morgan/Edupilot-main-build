@@ -247,3 +247,18 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | "Not invited yet" added to the brief's four statuses | Migrated and newly added people without an invitation are neither "Invited" nor "expired". |
 | Parent accounts are made by the Administrator ("Make parent accounts for guardians"), no longer when a guardian asks at the sign-in page | Owner's design: the Administrator adds parents. |
 | Rate limits: sign-in 20 per identifier and 100 per network per 15 minutes; reset 3 per identifier and 20 per network per hour; invitations 5 per person per hour; current-password guesses 10 per 15 minutes | Brief: limit sign-in, resend and forgot password per identifier and per IP; the account lock does the rest. |
+
+## App shell: collapsible sidebar, module toggles, school logo (2026-12-11, owner's spec)
+
+| Decision | Why |
+|---|---|
+| The whole menu (sidebar modules, pages, icons, who sees them, phone tabs) lives in `src/features/navigation/menu.ts` | One source of truth; the layout only calls `menuFor` / `bottomNavFor`. |
+| "Allowed roles" are the existing permission checks, not role names | Groups and permissions can be edited per school; the menu must match what the page itself allows. |
+| Hidden items are left out of the menu, not hidden with CSS | Nothing a person cannot use is sent to their browser's menu. |
+| Collapsed state and open modules are remembered in localStorage (`edupilot.sidebar.collapsed`, `edupilot.sidebar.open`) | Owner's spec. The server draws the expanded sidebar; the remembered state is applied as soon as the page's script runs, so on a slow first load a collapsed sidebar can show expanded for a moment. |
+| In the collapsed sidebar, a single-page module (e.g. Home) just opens its page; a module with pages expands the sidebar and opens them | The spec's "expand and open that module" only applies to modules with pages. |
+| Pages are indented 20 px from the module row (the list starts 20 px in) | Spec: "indented 20 px under the module". |
+| Below 1024 px the sidebar is a drawer, always full width (no collapse there) | Spec; a narrow drawer would only hide labels. |
+| Tooltips are CSS-only (`position: fixed` with no offsets) and tied to the icon with `aria-describedby` | They show on hover and keyboard focus without being cut off by the scrolling sidebar, with no extra script. |
+| The school logo is one component, `SchoolLogo`, used in the top bar, the collapsed sidebar and printed report cards | Same picture and same initials fallback everywhere. Initials: first letters of up to three words, skipping "of", "and", "the". |
+| Shell tests draw the components to HTML with React's own `renderToStaticMarkup` and test the rules as plain functions; no browser testing library added | No new library; clicks and storage go through the same functions the components call, and were checked by hand at 1440, 1024 and 375 px. |

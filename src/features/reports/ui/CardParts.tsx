@@ -1,6 +1,7 @@
 // Pieces every report card shares: header with the school's branding, the preview strip, the
 // pupil photo, grade chips, comments, the grade key and the signature footer.
 import type { ReactNode } from "react";
+import { SchoolLogo } from "@/components/SchoolLogo/SchoolLogo";
 import { StatusChip } from "@/components/StatusChip/StatusChip";
 import type { SchemeBand } from "@/db/schema";
 import { gradeTone } from "@/features/results/ui/grade-tone";
@@ -16,14 +17,8 @@ export function CardHeader({ school, title, term }: { school: CardSchool; title:
   const line = [school.address, school.email, school.motto ? `Motto: ${school.motto}` : ""].filter(Boolean).join(" · ");
   return (
     <header className={styles.header}>
-      {school.hasLogo ? (
-        // eslint-disable-next-line @next/next/no-img-element -- our own logo route; printed at its final size
-        <img className={styles.logo} src={`/school/logo?v=${school.logoVersion}`} alt="" />
-      ) : (
-        <span className={`${styles.logo} ${styles.logoText}`} aria-hidden="true">
-          {school.shortName || initials(school.name)}
-        </span>
-      )}
+      {/* The same logo as the top bar, with the same initials tile when there is none. */}
+      <SchoolLogo name={school.name} src={school.hasLogo ? `/school/logo?v=${school.logoVersion}` : null} className={styles.logo} />
       <div className={styles.schoolBlock}>
         <h1 className={styles.schoolName}>{school.name}</h1>
         {line && <p className={styles.schoolLine}>{line}</p>}

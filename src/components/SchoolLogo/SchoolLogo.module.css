@@ -1,0 +1,19 @@
+.logo {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 8px;
+  object-fit: contain;
+  overflow: hidden;
+}
+
+/* No logo yet, or it failed to load: the school's brand colour with its initials. */
+.initials {
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  user-select: none;
+}
