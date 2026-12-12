@@ -5,7 +5,7 @@
 // approved class clears the approval.
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
-import { resultSheets, subjectResults } from "@/db/schema";
+import { pupilSubjects, pupils, resultSheets, subjectResults } from "@/db/schema";
 import { withSchool, type TenantTx } from "@/db/tenant";
 import { auditAs } from "@/features/audit/record";
 import { ForbiddenError, can, type Actor } from "@/features/permissions/actor";
@@ -44,14 +44,28 @@ async function startedSheets(tx: TenantTx, termId: string, armIds: string[]): Pr
   return new Set(rows.map((r) => `${r.armId}:${r.subjectId}`));
 }
 
+// Active pupils per arm and subject, in one query (the same pupils armPupils lists): the
+// Administrator's list covers every sheet in the school, 2,400 in a large one.
+async function sheetPupilCounts(tx: TenantTx, armIds: string[]): Promise<Map<string, number>> {
+  if (armIds.length === 0) return new Map();
+  const rows = await tx
+    .select({ armId: pupils.classArmId, subjectId: pupilSubjects.subjectId, n: sql<number>`count(*)::int` })
+    .from(pupils)
+    .innerJoin(pupilSubjects, eq(pupilSubjects.pupilId, pupils.id))
+    .where(and(eq(pupils.status, "active"), inArray(pupils.classArmId, armIds)))
+    .groupBy(pupils.classArmId, pupilSubjects.subjectId);
+  return new Map(rows.map((r) => [`${r.armId}:${r.subjectId}`, r.n]));
+}
+
 // The sheets of some class arms (every subject the arm takes), with their status.
 export async function sheetsOf(tx: TenantTx, termId: string, arms: Arm[], only?: (armId: string, subjectId: string) => boolean) {
   const ids = arms.map((a) => a.id);
-  const [subjectsByArm, submitted, started, approved] = await Promise.all([
+  const [subjectsByArm, submitted, started, approved, counts] = await Promise.all([
     armSubjects(tx, ids),
     submittedSheets(tx, termId, ids),
     startedSheets(tx, termId, ids),
     approvedArms(tx, termId),
+    sheetPupilCounts(tx, ids),
   ]);
   const schemes = new Map<string, Scheme>();
   const rows: SheetListRow[] = [];
@@ -67,13 +81,12 @@ export async function sheetsOf(tx: TenantTx, termId: string, arms: Arm[], only?:
           : started.has(key)
             ? "draft"
             : "not_started";
-      const pupils = await armPupils(tx, arm.id, subject.id);
       rows.push({
         armId: arm.id,
         armLabel: arm.label,
         subjectId: subject.id,
         subjectName: subject.name,
-        pupils: pupils.length,
+        pupils: counts.get(key) ?? 0,
         components: componentsLabel(schemes.get(arm.level)!.components),
         status,
       });

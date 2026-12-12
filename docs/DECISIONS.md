@@ -262,3 +262,15 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | Tooltips are CSS-only (`position: fixed` with no offsets) and tied to the icon with `aria-describedby` | They show on hover and keyboard focus without being cut off by the scrolling sidebar, with no extra script. |
 | The school logo is one component, `SchoolLogo`, used in the top bar, the collapsed sidebar and printed report cards | Same picture and same initials fallback everywhere. Initials: first letters of up to three words, skipping "of", "and", "the". |
 | Shell tests draw the components to HTML with React's own `renderToStaticMarkup` and test the rules as plain functions; no browser testing library added | No new library; clicks and storage go through the same functions the components call, and were checked by hand at 1440, 1024 and 375 px. |
+
+## Large schools (12,000 pupils, 5,000 staff)
+
+| Decision | Why |
+|---|---|
+| Users and Staff lists show 50 people per page with search, like the pupil list; Groups shows each group's count and its first 12 people, with "See all" opening Users filtered by that group | A school of this size has about 17,000 accounts; loading everyone on one page would be slow and unusable. |
+| "Invite everyone waiting" only marks people (`users.invite_queued_at`, `invite_queued_by`); the regular job (`/jobs/tick`) sends 200 per school per run (`INVITE_BATCH`) | Thousands of emails cannot fit in one request's time limit. 200 every 5 minutes stays inside the email provider's rate limit; 17,000 invitations take about 7 hours, so press it the evening before. |
+| Queued invitations are audited one by one in the name of the Administrator who pressed the button, plus one "asked for invitations" record | Same audit trail as pressing Send invitation per person. |
+| A queued invitation whose email fails is taken out of the queue and reported to the owner (`app_errors`); the person shows "Invited" and the Administrator can press Resend | One bad address must never block the rest or retry forever. |
+| "Make parent accounts for guardians" works on the whole list in a few queries per 500 guardians, with bulk audit records (`recordAudits`) | Five queries per guardian took too long for 15,000 guardians in one click. |
+| The staff record's "Sign-in account" choice leaves out accounts that are only in the Parent group | Otherwise the list holds thousands of parents. |
+| Pupil import stays at 2,000 rows per file | 12,000 pupils is six files; each file finishes well inside the time limit (see quality-targets.md). |

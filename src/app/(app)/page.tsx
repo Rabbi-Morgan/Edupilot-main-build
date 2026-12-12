@@ -49,7 +49,7 @@ export default async function HomePage() {
           {home.gate && <GateCard gate={home.gate} />}
         </div>
       )}
-      {home.absentees && <AbsenteesTable title="Absentees today" rows={home.absentees} />}
+      {home.absentees && <AbsenteesTable title="Absentees today" rows={home.absentees} total={home.absentTotal} />}
       {home.queue && <QueueTable rows={home.queue} />}
       {home.claims && <ClaimsTable rows={home.claims.rows} canConfirm={home.claims.canConfirm} />}
       {home.revenue && <RevenueTable rows={home.revenue} termLabel={home.revenueTerm} />}

@@ -13,7 +13,7 @@
 //   Result day    12,000 report cards in under 10 minutes
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import { classApprovals, classArms, groups, pupilSubjects, pupils, staff, subjectResults, subjects, termSchemes, terms, userGroups, users } from "@/db/schema";
+import { attendanceMarks, classApprovals, classArms, groups, pupilSubjects, pupils, staff, subjectResults, subjects, termSchemes, terms, userGroups, users } from "@/db/schema";
 import { withSchool } from "@/db/tenant";
 import { attendanceDay } from "@/features/attendance/overview";
 import { lookupGateCode, recordGateScan } from "@/features/attendance/gate";
@@ -25,7 +25,8 @@ import { makeProposal } from "@/features/promotion/proposal";
 import { runImport, MAX_IMPORT_ROWS } from "@/features/pupils/import";
 import { listPupils } from "@/features/pupils/pupils";
 import { getClassCards } from "@/features/reports/cards";
-import { getSheet } from "@/features/results/sheets";
+import { listApprovals } from "@/features/results/approval";
+import { getSheet, listMySheets } from "@/features/results/sheets";
 import { addSubject, createClass } from "@/features/setup/classes";
 import { createSession, openTerm } from "@/features/setup/terms";
 import { listStaff } from "@/features/staff/service";
@@ -42,6 +43,7 @@ const CLASSES = Array.from({ length: 12 }, (_, i) => `Year ${i + 1}`);
 const ARMS = "ABCDEFGHIJKLMNOPQRST".split("");
 const SUBJECTS = ["Mathematics", "English", "Basic Science", "Social Studies", "Civic Education", "Computer Studies", "CRS", "Yoruba", "French", "Creative Arts"];
 const NOW = new Date("2026-11-10T08:00:00+01:00");
+const DAY = "2026-11-10";
 // The server's time limit for one request (Vercel's maximum).
 const REQUEST_LIMIT_MS = 300_000;
 
@@ -166,12 +168,14 @@ describe.skipIf(!loadTestWanted)("load: one school of 12,000 pupils and 5,000 st
       ["Pupils, first page", () => listPupils(admin, {}, t.db)],
       ["Pupils, search", () => listPupils(admin, { search: "Pupil119" }, t.db)],
     ];
+    const slow: string[] = [];
     for (const [name, load] of loads) {
       const times = await pool(Array.from({ length: 12 }, () => () => timed(load).then((r) => r.ms)), 4);
       const p95 = pct(times, 95);
       record(`${name}, 95th percentile (12 loads, 4 at once)`, `${Math.round(p95)} ms`, "2,000 ms", p95 < 2000);
-      expect(p95, name).toBeLessThan(2000);
+      if (p95 >= 2000) slow.push(name);
     }
+    expect(slow).toEqual([]);
   }, 900_000);
 
   it("scans 2,000 morning arrivals at the gate, 8 phones at once, each under 1 second", async () => {
@@ -183,6 +187,19 @@ describe.skipIf(!loadTestWanted)("load: one school of 12,000 pupils and 5,000 st
       return ms;
     });
     const times = await pool(tasks, 8);
+    // The rest of the morning, written directly: everyone else arrives except 600 (5% absent),
+    // so the dashboards below see a normal school day.
+    await withSchool(
+      school,
+      async (tx) => {
+        const seen = new Set((await tx.select({ id: attendanceMarks.pupilId }).from(attendanceMarks).where(eq(attendanceMarks.day, DAY))).map((r) => r.id));
+        const kids = (await tx.select({ id: pupils.id, armId: pupils.classArmId }).from(pupils)).filter((k) => !seen.has(k.id)).slice(600);
+        for (let i = 0; i < kids.length; i += 2000) {
+          await tx.insert(attendanceMarks).values(kids.slice(i, i + 2000).map((k) => ({ schoolId: school, pupilId: k.id, day: DAY, classArmId: k.armId, morning: true, afternoon: true, arrivedAt: NOW })));
+        }
+      },
+      t.db,
+    );
     const p95 = pct(times, 95);
     record("Gate scan, 95th percentile (2,000 scans, 8 at once)", `${Math.round(p95)} ms (median ${Math.round(pct(times, 50))} ms)`, "1,000 ms", p95 < 1000);
     expect(p95).toBeLessThan(1000);
@@ -195,14 +212,19 @@ describe.skipIf(!loadTestWanted)("load: one school of 12,000 pupils and 5,000 st
       ["Home dashboard (Director)", () => getHome(director, NOW, t.db)],
       ["Home dashboard (Administrator)", () => getHome(admin, NOW, t.db)],
       ["Attendance monitor, today", () => attendanceDay(director, null, NOW, t.db)],
+      ["Results approval list, 240 classes", () => listApprovals(director, t.db)],
+      ["Score entry list (Administrator), 2,400 sheets", () => listMySheets(admin, t.db)],
       ["Score sheet, one class and subject", () => getSheet(admin, arm.id, maths.id, t.db)],
     ];
+    // Every page is measured before any check fails, so one slow page never hides another.
+    const slow: string[] = [];
     for (const [name, load] of loads) {
       const times = await pool(Array.from({ length: 12 }, () => () => timed(load).then((r) => r.ms)), 4);
       const p95 = pct(times, 95);
       record(`${name}, 95th percentile (12 loads, 4 at once)`, `${Math.round(p95)} ms`, "2,000 ms", p95 < 2000);
-      expect(p95, name).toBeLessThan(2000);
+      if (p95 >= 2000) slow.push(name);
     }
+    expect(slow).toEqual([]);
   }, 900_000);
 
   it("builds all 12,000 report cards in under 10 minutes", async () => {
@@ -218,15 +240,19 @@ describe.skipIf(!loadTestWanted)("load: one school of 12,000 pupils and 5,000 st
     expect(ms).toBeLessThan(600_000);
   }, 1_200_000);
 
-  it("issues 12,000 invoices in one click and keeps the fees overview under 2 seconds", async () => {
-    await saveFeeItem(admin, null, { name: "School fees", category: "Tuition", amount: "185000", blocksAccess: true, appliesTo: "levels", levels: ["primary"], classIds: [], pupilIds: "", schedule: "term", allowInstalments: false, status: "active" }, t.db);
-    const issue = await timed(() => issueInvoices(admin, termId, NOW, t.db));
+  it("issues 12,000 invoices in one click and keeps the fees overview and Director's home under 2 seconds", async () => {
+    await saveFeeItem(director, null, { name: "School fees", category: "Tuition", amount: "185000", blocksAccess: true, appliesTo: "levels", levels: ["primary"], classIds: [], pupilIds: "", schedule: "term", allowInstalments: false, status: "active" }, t.db);
+    const issue = await timed(() => issueInvoices(director, termId, NOW, t.db));
     record("Issue invoices for 12,000 pupils (one click)", `${(issue.ms / 1000).toFixed(1)} s`, "300 s", issue.ms < REQUEST_LIMIT_MS);
     expect(issue.ms).toBeLessThan(REQUEST_LIMIT_MS);
-    const times = await pool(Array.from({ length: 12 }, () => () => timed(() => getFeesOverview(admin, termId, NOW, t.db)).then((r) => r.ms)), 4);
+    const times = await pool(Array.from({ length: 12 }, () => () => timed(() => getFeesOverview(director, termId, NOW, t.db)).then((r) => r.ms)), 4);
     const p95 = pct(times, 95);
     record("Fees overview, 95th percentile (12 loads, 4 at once)", `${Math.round(p95)} ms`, "2,000 ms", p95 < 2000);
+    // With 12,000 invoices the Director's home adds the fee tiles.
+    const home = pct(await pool(Array.from({ length: 12 }, () => () => timed(() => getHome(director, NOW, t.db)).then((r) => r.ms)), 4), 95);
+    record("Home dashboard (Director) with 12,000 invoices, 95th percentile", `${Math.round(home)} ms`, "2,000 ms", home < 2000);
     expect(p95).toBeLessThan(2000);
+    expect(home).toBeLessThan(2000);
   }, 900_000);
 
   it("makes the promotion proposal for 12,000 pupils inside the time limit", async () => {

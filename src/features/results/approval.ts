@@ -38,10 +38,19 @@ async function armAverages(tx: TenantTx, termId: string, arms: Arm[]): Promise<M
     .select({ armId: subjectResults.classArmId, marks: subjectResults.marks })
     .from(subjectResults)
     .where(and(eq(subjectResults.termId, termId), inArray(subjectResults.classArmId, arms.map((a) => a.id))));
+  // Grouped once and one scheme per level: a large school has 240 arms and 120,000 results.
+  const byArm = new Map<string, typeof rows>();
+  for (const r of rows) {
+    if (!r.armId) continue;
+    const list = byArm.get(r.armId);
+    if (list) list.push(r);
+    else byArm.set(r.armId, [r]);
+  }
+  const schemes = new Map<string, Awaited<ReturnType<typeof termScheme>>>();
   for (const arm of arms) {
-    const scheme = await termScheme(tx, termId, arm.level);
-    const totals = rows.filter((r) => r.armId === arm.id).map((r) => totalOf(r.marks, scheme.components));
-    out.set(arm.id, averageOf(totals));
+    if (!schemes.has(arm.level)) schemes.set(arm.level, await termScheme(tx, termId, arm.level));
+    const components = schemes.get(arm.level)!.components;
+    out.set(arm.id, averageOf((byArm.get(arm.id) ?? []).map((r) => totalOf(r.marks, components))));
   }
   return out;
 }
