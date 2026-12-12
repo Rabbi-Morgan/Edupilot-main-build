@@ -1,10 +1,7 @@
 // Fee numbers for the home dashboards (Figma A01 Director "Fees collected", Accountant tiles,
 // payments awaiting confirmation and "Term revenue"). Reuses the fees overview (S9), so the
 // home and /fees always agree.
-import { eq, inArray } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
-import { classArms, classes, pupils } from "@/db/schema";
-import { withSchool } from "@/db/tenant";
 import { mayOpenInvoices } from "@/features/fees/access";
 import { getFeesOverview, type ClaimRow, type Totals } from "@/features/fees/invoices";
 import type { Actor } from "@/features/permissions/actor";
@@ -27,26 +24,11 @@ export async function feeSummary(actor: Actor, now = new Date(), db: Db = getDb(
   const claims = overview.toConfirm;
   let byLevel: LevelRevenue[] | null = null;
   if (overview.termTotals) {
-    // The fees overview knows each invoice's pupil; their class level groups the revenue
-    // (Figma "Term revenue" by class group; levels are the groups every school has).
-    const pupilIds = [...new Set(overview.invoices.map((i) => i.pupilId))];
-    const levels = await withSchool(
-      actor.schoolId,
-      async (tx) =>
-        pupilIds.length
-          ? tx
-              .select({ id: pupils.id, level: classes.level })
-              .from(pupils)
-              .innerJoin(classArms, eq(classArms.id, pupils.classArmId))
-              .innerJoin(classes, eq(classes.id, classArms.classId))
-              .where(inArray(pupils.id, pupilIds))
-          : [],
-      db,
-    );
-    const levelOf = new Map(levels.map((l) => [l.id, l.level]));
+    // Each invoice carries its pupil's class level (Figma "Term revenue" by class group; levels
+    // are the groups every school has).
     const sums = new Map<string, LevelRevenue>();
     for (const invoice of overview.invoices) {
-      const level = levelOf.get(invoice.pupilId) ?? "none";
+      const level = invoice.level ?? "none";
       const row = sums.get(level) ?? { level, label: level === "none" ? "No class" : levelLabel(level), billed: 0, collected: 0, outstanding: 0 };
       row.billed += invoice.total;
       row.collected += invoice.paid;

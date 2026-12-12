@@ -70,15 +70,17 @@ export type ApprovalRow = {
   status: ClassStatus;
 };
 
-async function approvalRows(tx: TenantTx, termId: string): Promise<ApprovalRow[]> {
+// `averages` false skips each class's average (the home dashboard only needs the statuses, and
+// averaging a large school's 120,000 results is most of the work).
+async function approvalRows(tx: TenantTx, termId: string, averages = true): Promise<ApprovalRow[]> {
   const arms = await allArms(tx);
   const subjectsByArm = await armSubjects(tx, arms.map((a) => a.id));
   // Class arms with no pupils have nothing to approve.
   const withPupils = arms.filter((a) => (subjectsByArm.get(a.id) ?? []).length > 0);
-  const [submitted, approved, averages, teachers] = await Promise.all([
+  const [submitted, approved, averageByArm, teachers] = await Promise.all([
     submittedSheets(tx, termId, withPupils.map((a) => a.id)),
     approvedArms(tx, termId),
-    armAverages(tx, termId, withPupils),
+    averages ? armAverages(tx, termId, withPupils) : new Map<string, number | null>(),
     tx.select({ armId: armClassTeachers.classArmId, name: staff.fullName }).from(armClassTeachers).innerJoin(staff, eq(staff.id, armClassTeachers.staffId)),
   ]);
   const teacherOf = new Map(teachers.map((t) => [t.armId, t.name]));
@@ -90,19 +92,19 @@ async function approvalRows(tx: TenantTx, termId: string): Promise<ApprovalRow[]
       classTeacher: teacherOf.get(arm.id) ?? "",
       subjectsIn: inCount,
       subjects: list.length,
-      average: averages.get(arm.id) ?? null,
+      average: averageByArm.get(arm.id) ?? null,
       status: classStatus(approved.has(arm.id), inCount, list.length),
     };
   });
 }
 
-export async function listApprovals(actor: Actor, db: Db = getDb()) {
+export async function listApprovals(actor: Actor, db: Db = getDb(), options: { averages?: boolean } = {}) {
   assertCanSeeApproval(actor);
   return withSchool(
     actor.schoolId,
     async (tx) => {
       const term = await openTerm(tx);
-      return { term, rows: await approvalRows(tx, term.id), canApprove: can(actor, "results.approve") };
+      return { term, rows: await approvalRows(tx, term.id, options.averages ?? true), canApprove: can(actor, "results.approve") };
     },
     db,
   );

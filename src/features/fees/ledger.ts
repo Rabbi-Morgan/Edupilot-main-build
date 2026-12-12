@@ -47,6 +47,8 @@ export type InvoiceRow = {
   pupilName: string;
   admissionNumber: string;
   className: string;
+  // The pupil's class level today (for revenue by level); null when they have no class.
+  level: string | null;
   familyId: string;
   termId: string;
   sessionId: string;
@@ -89,6 +91,7 @@ export async function loadInvoices(tx: TenantTx, where: SQL | undefined, today: 
       admissionNumber: pupils.admissionNumber,
       familyId: pupils.familyId,
       className: classes.name,
+      level: classes.level,
       armName: classArms.name,
       termId: invoices.termId,
       sessionId: terms.sessionId,
@@ -168,6 +171,7 @@ export async function loadInvoices(tx: TenantTx, where: SQL | undefined, today: 
       pupilName: `${h.firstName} ${h.lastName}`,
       admissionNumber: h.admissionNumber,
       className: h.className && h.armName ? armDisplayName(h.className, h.armName) : "No class",
+      level: h.level ?? null,
       familyId: h.familyId,
       termId: h.termId,
       sessionId: h.sessionId,

@@ -15,7 +15,7 @@ import { reportTerm, type ReportTerm } from "@/features/reports/access";
 import { InputError } from "@/lib/input-error";
 import { assertInvoices } from "./access";
 import { overrideInForce } from "./block-rule";
-import { blockedPupils, feeToday, invoiceBlockInfo, overridesFor } from "./block";
+import { blockedFrom, feeToday, invoiceBlockInfo, overridesFor } from "./block";
 import { bankDetails, invoiceEmail, payerEmail, sendFeeEmails, type FeeEmail } from "./emails";
 import { itemApplies } from "./items";
 import { feeLinesNet } from "./ledger-calc";
@@ -178,10 +178,12 @@ export async function getFeesOverview(actor: Actor, termId: string | undefined, 
   return withSchool(
     actor.schoolId,
     async (tx) => {
-      const { today } = await feeToday(tx, now);
+      const { today, weeks } = await feeToday(tx, now);
       const { term, terms: list } = await reportTerm(tx, termId);
       const [sessionRow] = await tx.select({ sessionId: terms.sessionId }).from(terms).where(eq(terms.id, term.id));
-      const sessionInvoices = await loadInvoices(tx, eq(terms.sessionId, sessionRow.sessionId), today);
+      // Every invoice once: the session's and term's are taken from it, and so is the fee block.
+      const everyInvoice = await loadInvoices(tx, undefined, today);
+      const sessionInvoices = everyInvoice.filter((i) => i.sessionId === sessionRow.sessionId);
       const termInvoices = sessionInvoices.filter((i) => i.termId === term.id);
       // Claims can be on any term's invoice (a parent may pay last term's balance late).
       const claimed = await invoicesWithClaims(tx, today);
@@ -195,7 +197,7 @@ export async function getFeesOverview(actor: Actor, termId: string | undefined, 
         receipts: claimsOf(termInvoices, (p) => p.status === "confirmed" || p.status === "reversed"),
         termTotals: seesTotals ? totalsOf(termInvoices) : null,
         sessionTotals: seesTotals ? totalsOf(sessionInvoices) : null,
-        blockedCount: (await blockedPupils(tx, null, now)).size,
+        blockedCount: (await blockedFrom(tx, everyInvoice, today, weeks)).size,
       };
     },
     db,
