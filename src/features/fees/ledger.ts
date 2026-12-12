@@ -112,7 +112,7 @@ export async function loadInvoices(tx: TenantTx, where: SQL | undefined, today: 
   if (heads.length === 0) return [];
   const ids = heads.map((h) => h.id);
 
-  const [lineRows, paymentRows, plans, people] = await Promise.all([
+  const [lineRows, paymentRows, plans] = await Promise.all([
     // Lines issued together share a timestamp, so school fees first, then by name.
     tx
       .select()
@@ -121,8 +121,11 @@ export async function loadInvoices(tx: TenantTx, where: SQL | undefined, today: 
       .orderBy(invoiceLines.createdAt, desc(invoiceLines.blocksAccess), invoiceLines.name),
     tx.select().from(payments).where(inArray(payments.invoiceId, ids)).orderBy(payments.recordedAt),
     tx.select().from(instalmentPlans).where(inArray(instalmentPlans.invoiceId, ids)),
-    tx.select({ id: users.id, name: users.fullName }).from(users),
   ]);
+  // Names only of the people who recorded or decided these payments (a large school has
+  // 17,000 accounts; loading every name for each fees page was most of its time).
+  const staffIds = [...new Set(paymentRows.flatMap((p) => [p.recordedBy, p.decidedBy]).filter((id): id is string => Boolean(id)))];
+  const people = staffIds.length ? await tx.select({ id: users.id, name: users.fullName }).from(users).where(inArray(users.id, staffIds)) : [];
   const nameOf = new Map(people.map((p) => [p.id, p.name]));
   // Grouped once by invoice: a large school issues 12,000 invoices a term, and filtering every
   // line and payment again for each invoice took seconds.

@@ -204,6 +204,29 @@ export async function getFeesOverview(actor: Actor, termId: string | undefined, 
   );
 }
 
+// What the home dashboards need about fees: this term's invoices and totals, and the claims
+// waiting for confirmation. The same rules as getFeesOverview, without the earlier terms' invoices
+// and the fee block count, which only the fees page shows.
+export async function getFeesHomeSummary(actor: Actor, now = new Date(), db: Db = getDb()) {
+  assertInvoices(actor);
+  return withSchool(
+    actor.schoolId,
+    async (tx) => {
+      const { today } = await feeToday(tx, now);
+      const { term } = await reportTerm(tx, undefined);
+      const termInvoices = await loadInvoices(tx, eq(invoices.termId, term.id), today);
+      const claimed = await invoicesWithClaims(tx, today);
+      return {
+        term,
+        invoices: termInvoices,
+        toConfirm: claimsOf(claimed, (p) => p.status === "claimed"),
+        termTotals: can(actor, "fees.view") ? totalsOf(termInvoices) : null,
+      };
+    },
+    db,
+  );
+}
+
 async function invoicesWithClaims(tx: TenantTx, today: string): Promise<InvoiceRow[]> {
   const rows = await tx.selectDistinct({ id: payments.invoiceId }).from(payments).where(eq(payments.status, "claimed"));
   return rows.length ? loadInvoices(tx, inArray(invoices.id, rows.map((r) => r.id)), today) : [];

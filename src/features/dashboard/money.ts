@@ -1,9 +1,9 @@
 // Fee numbers for the home dashboards (Figma A01 Director "Fees collected", Accountant tiles,
-// payments awaiting confirmation and "Term revenue"). Reuses the fees overview (S9), so the
-// home and /fees always agree.
+// payments awaiting confirmation and "Term revenue"). Uses the fees overview's own rules
+// (getFeesHomeSummary, S9), so the home and /fees always agree.
 import { getDb, type Db } from "@/db/client";
 import { mayOpenInvoices } from "@/features/fees/access";
-import { getFeesOverview, type ClaimRow, type Totals } from "@/features/fees/invoices";
+import { getFeesHomeSummary, type ClaimRow, type Totals } from "@/features/fees/invoices";
 import type { Actor } from "@/features/permissions/actor";
 import { LEVELS, levelLabel } from "@/features/setup/levels";
 
@@ -20,7 +20,7 @@ export type FeeSummary = {
 
 export async function feeSummary(actor: Actor, now = new Date(), db: Db = getDb()): Promise<FeeSummary | null> {
   if (!mayOpenInvoices(actor)) return null;
-  const overview = await getFeesOverview(actor, undefined, now, db);
+  const overview = await getFeesHomeSummary(actor, now, db);
   const claims = overview.toConfirm;
   let byLevel: LevelRevenue[] | null = null;
   if (overview.termTotals) {
