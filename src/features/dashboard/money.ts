@@ -23,20 +23,15 @@ export async function feeSummary(actor: Actor, now = new Date(), db: Db = getDb(
   const overview = await getFeesHomeSummary(actor, now, db);
   const claims = overview.toConfirm;
   let byLevel: LevelRevenue[] | null = null;
-  if (overview.termTotals) {
-    // Each invoice carries its pupil's class level (Figma "Term revenue" by class group; levels
-    // are the groups every school has).
-    const sums = new Map<string, LevelRevenue>();
-    for (const invoice of overview.invoices) {
-      const level = invoice.level ?? "none";
-      const row = sums.get(level) ?? { level, label: level === "none" ? "No class" : levelLabel(level), billed: 0, collected: 0, outstanding: 0 };
-      row.billed += invoice.total;
-      row.collected += invoice.paid;
-      row.outstanding += invoice.total - invoice.paid;
-      sums.set(level, row);
-    }
+  if (overview.byLevel) {
+    // Figma "Term revenue" by class group; levels are the groups every school has.
     const order = [...LEVELS.map((l) => l.key as string), "none"];
-    byLevel = [...sums.values()].sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level));
+    byLevel = overview.byLevel
+      .map((l) => {
+        const level = l.level ?? "none";
+        return { level, label: level === "none" ? "No class" : levelLabel(level), billed: l.billed, collected: l.collected, outstanding: l.billed - l.collected };
+      })
+      .sort((a, b) => order.indexOf(a.level) - order.indexOf(b.level));
   }
   return {
     termLabel: overview.term.label,

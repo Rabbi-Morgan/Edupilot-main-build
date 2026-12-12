@@ -5,7 +5,7 @@
 //   - Term and session totals: "View fees and revenue" only (plan S9 acceptance).
 // S12: a pupil on a bus also gets the zone fee as a line (transport/fees.ts).
 // An invoice is a snapshot: names and amounts are copied from the fee items when it is issued.
-import { desc, eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
 import { classArms, classes, feeItems, guardians, invoiceLines, invoices, payments, pupils, terms } from "@/db/schema";
 import { withSchool, type TenantTx } from "@/db/tenant";
@@ -204,9 +204,9 @@ export async function getFeesOverview(actor: Actor, termId: string | undefined, 
   );
 }
 
-// What the home dashboards need about fees: this term's invoices and totals, and the claims
-// waiting for confirmation. The same rules as getFeesOverview, without the earlier terms' invoices
-// and the fee block count, which only the fees page shows.
+// What the home dashboards need about fees: this term's totals by class level, and the claims
+// waiting for confirmation. The totals are added up in the database (termRevenue) by the same
+// rule as loadInvoices, so the home and /fees agree without loading 12,000 invoices.
 export async function getFeesHomeSummary(actor: Actor, now = new Date(), db: Db = getDb()) {
   assertInvoices(actor);
   return withSchool(
@@ -214,17 +214,75 @@ export async function getFeesHomeSummary(actor: Actor, now = new Date(), db: Db 
     async (tx) => {
       const { today } = await feeToday(tx, now);
       const { term } = await reportTerm(tx, undefined);
-      const termInvoices = await loadInvoices(tx, eq(invoices.termId, term.id), today);
-      const claimed = await invoicesWithClaims(tx, today);
+      const seesRevenue = can(actor, "fees.view");
+      const [byLevel, claimed] = await Promise.all([seesRevenue ? termRevenue(tx, term.id) : [], invoicesWithClaims(tx, today)]);
+      const termTotals: Totals | null = seesRevenue
+        ? byLevel.reduce(
+            (sum, l) => ({
+              billed: sum.billed + l.billed,
+              collected: sum.collected + l.collected,
+              outstanding: sum.outstanding + l.billed - l.collected,
+              invoices: sum.invoices + l.invoices,
+              owing: sum.owing + l.owing,
+            }),
+            { billed: 0, collected: 0, outstanding: 0, invoices: 0, owing: 0 },
+          )
+        : null;
       return {
         term,
-        invoices: termInvoices,
+        byLevel: seesRevenue ? byLevel : null,
         toConfirm: claimsOf(claimed, (p) => p.status === "claimed"),
-        termTotals: can(actor, "fees.view") ? totalsOf(termInvoices) : null,
+        termTotals,
       };
     },
     db,
   );
+}
+
+export type LevelSums = { level: string | null; invoices: number; billed: number; collected: number; owing: number };
+
+// One term's invoices added up per class level, in SQL. Same rule as loadInvoices:
+//   total = each fee line plus its adjustments, never below zero; paid = confirmed payments.
+// `owing` counts pupils with something left to pay (a pupil has one level, so the levels add up).
+export async function termRevenue(tx: TenantTx, termId: string): Promise<LevelSums[]> {
+  const rows = await tx.execute<{ level: string | null; invoices: string; billed: string; collected: string; owing: string }>(sql`
+    with term_invoices as (
+      select ${invoices.id} as id, ${invoices.pupilId} as pupil_id from ${invoices} where ${invoices.termId} = ${termId}
+    ),
+    adjusted as (
+      select ${invoiceLines.adjustsLineId} as line_id, sum(${invoiceLines.amount}) as amount
+      from ${invoiceLines} join term_invoices t on t.id = ${invoiceLines.invoiceId}
+      where ${invoiceLines.kind} = 'adjustment'
+      group by ${invoiceLines.adjustsLineId}
+    ),
+    totals as (
+      select ${invoiceLines.invoiceId} as invoice_id, sum(greatest(0, ${invoiceLines.amount} + coalesce(a.amount, 0))) as total
+      from ${invoiceLines} join term_invoices t on t.id = ${invoiceLines.invoiceId}
+      left join adjusted a on a.line_id = ${invoiceLines.id}
+      where ${invoiceLines.kind} = 'fee'
+      group by ${invoiceLines.invoiceId}
+    ),
+    paid as (
+      select ${payments.invoiceId} as invoice_id, sum(coalesce(${payments.confirmedAmount}, 0)) as paid
+      from ${payments} join term_invoices t on t.id = ${payments.invoiceId}
+      where ${payments.status} = 'confirmed'
+      group by ${payments.invoiceId}
+    )
+    select ${classes.level} as level,
+      count(*) as invoices,
+      coalesce(sum(coalesce(totals.total, 0)), 0) as billed,
+      coalesce(sum(coalesce(paid.paid, 0)), 0) as collected,
+      count(distinct case when coalesce(totals.total, 0) > coalesce(paid.paid, 0) then t.pupil_id end) as owing
+    from term_invoices t
+    join ${pupils} on ${pupils.id} = t.pupil_id
+    left join ${classArms} on ${classArms.id} = ${pupils.classArmId}
+    left join ${classes} on ${classes.id} = ${classArms.classId}
+    left join totals on totals.invoice_id = t.id
+    left join paid on paid.invoice_id = t.id
+    group by ${classes.level}
+  `);
+  // Sums come back as text (bigint), so turn them into numbers here.
+  return [...rows].map((r) => ({ level: r.level, invoices: Number(r.invoices), billed: Number(r.billed), collected: Number(r.collected), owing: Number(r.owing) }));
 }
 
 async function invoicesWithClaims(tx: TenantTx, today: string): Promise<InvoiceRow[]> {
