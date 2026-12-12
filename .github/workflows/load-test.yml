@@ -1,6 +1,6 @@
 # Load tests: 6× Wakefield (tests/load/load-6x.test.ts) and one school of 12,000 pupils and
 # 5,000 staff (tests/load/load-large.test.ts). Runs on demand (Actions → Load
-# test → Run workflow) and whenever the load test changes. Results are in the job summary;
+# test → Run workflow) and whenever the app, migrations or load tests change. Results are in the job summary;
 # copy them into docs/operations/quality-targets.md. Run it before each term (brief 20.1).
 name: Load test
 
@@ -10,6 +10,9 @@ on:
     paths:
       - "tests/load/**"
       - ".github/workflows/load-test.yml"
+      # App code and migrations too, so a change that slows a large school is caught on push.
+      - "src/**"
+      - "drizzle/**"
 
 jobs:
   load:
