@@ -113,7 +113,8 @@ src/
                           cookies, getActor/requireActor/requirePermission. Hashes live in user_passwords
                           (no grant for the app role)
     permissions/          permission catalogue, Actor + assertCan, matrix
-    users/                users and groups; invitations (sendInvitation), account-status.ts, usernames.ts
+    users/                users and groups (lists 50 per page); invitations (sendInvitation, inviteAllWaiting queues them and
+                          the tick sends INVITE_BATCH per run), account-status.ts, usernames.ts
     audit/                recordAudit(), audit log list
     email/                sendEmail() (dev inbox or Resend)
     setup/                school profile, theme, logo, sessions/terms, classes, subjects,
@@ -168,7 +169,8 @@ drizzle/                  SQL migrations (generated + hand-written RLS, group se
 scripts/create-admin.mjs  npm run admin:create — first Administrator for a school
 scripts/create-practice-editor.mjs  npm run practice:editor — a Practice team editor
 scripts/backup/           lib.mjs (encrypt, pg tools), backup.mjs, restore.mjs, restore-drill.mjs (S17)
-tests/                    Vitest tests (env, migrations, tenant isolation); tests/load/ the opt-in 6× load test
+tests/                    Vitest tests (env, migrations, tenant isolation); tests/load/ the opt-in load tests (6× Wakefield,
+                          one school of 12,000 pupils and 5,000 staff)
 docs/                     architecture, data model, API, decisions, design map/gaps, sprints;
                           operations/ (go-live, security review, training, restore drills, quality targets)
 .github/workflows/        ci.yml (lint, types, tests), backup.yml (hourly + nightly backups, restore drill),

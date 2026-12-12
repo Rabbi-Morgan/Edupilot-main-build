@@ -3,11 +3,13 @@
 // open sessions and account status (never a password). Administrators get Add user, Manage,
 // Send invitation, Enable, and two go-live helpers (parent accounts, invite everyone waiting).
 // Desktop shows a table; phones show one card per person, as in the mobile frame.
+// 50 people per page (a large school has thousands of staff and parents).
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ActionForm } from "@/components/ActionForm/ActionForm";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { Button } from "@/components/Button/Button";
+import { ButtonLink } from "@/components/Button/ButtonLink";
 import { FilterChips } from "@/components/FilterChips/FilterChips";
 import { Input } from "@/components/Input/Input";
 import { StatusChip } from "@/components/StatusChip/StatusChip";
@@ -16,7 +18,7 @@ import { requirePermission } from "@/features/auth/current-user";
 import { can } from "@/features/permissions/actor";
 import { addGuardianAccountsAction, enableUserAction, inviteAllWaitingAction, resendInviteAction } from "@/features/users/actions";
 import { ACCOUNT_TONE } from "@/features/users/ui/account-tone";
-import { listGroups, listUsers, type UserRow } from "@/features/users/service";
+import { INVITE_BATCH, listGroups, listUsers, USERS_PAGE_SIZE, type UserRow } from "@/features/users/service";
 import { AccessHeader } from "@/features/users/ui/AccessHeader";
 import { InviteUser } from "@/features/users/ui/InviteUser";
 import styles from "@/features/users/ui/access.module.css";
@@ -30,21 +32,22 @@ export default async function UsersPage({ searchParams }: PageProps<"/access/use
   const params = await searchParams;
   const search = typeof params.q === "string" ? params.q : "";
   const groupKey = typeof params.group === "string" ? params.group : "";
+  const pageNumber = Number(params.page) || 1;
 
-  const [users, groups, everyone] = await Promise.all([
-    listUsers(actor, { search, groupKey }),
-    listGroups(actor),
-    listUsers(actor),
-  ]);
+  const [list, groups] = await Promise.all([listUsers(actor, { search, groupKey, page: pageNumber }), listGroups(actor)]);
+  const users = list.rows;
+  const first = list.total === 0 ? 0 : (list.page - 1) * USERS_PAGE_SIZE + 1;
+  const last = Math.min(list.page * USERS_PAGE_SIZE, list.total);
   const canManage = can(actor, "users.manage");
 
-  // Keeps the other filter when one changes.
-  const href = (next: { q?: string; group?: string }) => {
+  // Keeps the other filter when one changes; a new filter starts again at page 1.
+  const href = (next: { q?: string; group?: string; page?: number }) => {
     const query = new URLSearchParams();
     const q = next.q ?? search;
     const group = next.group ?? groupKey;
     if (q) query.set("q", q);
     if (group) query.set("group", group);
+    if (next.page && next.page > 1) query.set("page", String(next.page));
     const text = query.toString();
     return text ? `/access/users?${text}` : "/access/users";
   };
@@ -76,7 +79,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/access/use
           items={[
             { href: href({ group: "" }), label: "All roles", active: !groupKey },
             ...groups
-              .filter((g) => g.members.length > 0)
+              .filter((g) => g.memberCount > 0)
               .map((g) => ({ href: href({ group: g.key }), label: g.name, active: g.key === groupKey })),
           ]}
         />
@@ -165,15 +168,41 @@ export default async function UsersPage({ searchParams }: PageProps<"/access/use
           <ActionForm action={addGuardianAccountsAction} submitLabel="Make parent accounts for guardians" pendingLabel="Making…" variant="secondary">
             <p className={styles.personEmail}>An invited Parent account for every guardian with an email (no email is sent yet).</p>
           </ActionForm>
-          <ActionForm action={inviteAllWaitingAction} submitLabel="Invite everyone waiting" pendingLabel="Sending…" variant="secondary">
-            <p className={styles.personEmail}>Emails an invitation to everyone not invited yet or whose invitation expired.</p>
+          <ActionForm action={inviteAllWaitingAction} submitLabel="Invite everyone waiting" pendingLabel="Queuing…" variant="secondary">
+            <p className={styles.personEmail}>
+              Emails an invitation to everyone not invited yet or whose invitation expired, {INVITE_BATCH} every 5 minutes.
+              {list.invitesQueued > 0 && ` ${list.invitesQueued} still waiting to go out.`}
+            </p>
           </ActionForm>
         </div>
       )}
 
-      <p className={styles.count}>
-        Showing {users.length} of {everyone.length} users
-      </p>
+      <div className={styles.pager}>
+        <p className={styles.count}>
+          Showing {first} to {last} of {list.total}
+          {list.total !== list.everyone && ` (${list.everyone} users in all)`}
+        </p>
+        <div className={styles.pagerButtons}>
+          <ButtonLink
+            href={href({ page: list.page - 1 })}
+            variant="secondary"
+            size="sm"
+            className={list.page <= 1 ? styles.disabledLink : undefined}
+            aria-disabled={list.page <= 1}
+          >
+            Previous
+          </ButtonLink>
+          <ButtonLink
+            href={href({ page: list.page + 1 })}
+            variant="secondary"
+            size="sm"
+            className={list.page >= list.pageCount ? styles.disabledLink : undefined}
+            aria-disabled={list.page >= list.pageCount}
+          >
+            Next
+          </ButtonLink>
+        </div>
+      </div>
     </div>
   );
 }

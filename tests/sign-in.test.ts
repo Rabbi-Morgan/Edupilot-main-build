@@ -18,7 +18,7 @@ import { ForbiddenError, type Actor } from "@/features/permissions/actor";
 import { createPupil } from "@/features/pupils/pupils";
 import { createClass } from "@/features/setup/classes";
 import { accountStatus } from "@/features/users/account-status";
-import { addGuardianAccounts, getUser, inviteAllWaiting, inviteUser, listUsers, sendInvitation } from "@/features/users/service";
+import { addGuardianAccounts, getUser, inviteAllWaiting, inviteUser, listUsers, sendInvitation, sendQueuedInvitations } from "@/features/users/service";
 import { InputError } from "@/lib/input-error";
 import { actorFor, createSchool, createUser } from "./helpers/fixtures";
 import { createTestDatabase, type TestDatabase } from "./helpers/test-database";
@@ -198,11 +198,24 @@ describe("password sign-in", () => {
       expect(made.created).toBeGreaterThanOrEqual(1);
       const [mum] = await t.db.select().from(users).where(eq(users.email, "okafor@example.com"));
       expect(mum).toMatchObject({ status: "invited", username: "okafor" });
-      const { sent } = await inviteAllWaiting(admin, t.db);
-      expect(sent).toBeGreaterThanOrEqual(1);
+      // The click only queues; the regular job sends them (thousands would not fit in one click).
+      const { queued } = await inviteAllWaiting(admin, t.db);
+      expect(queued).toBeGreaterThanOrEqual(1);
+      expect(devOutbox().some((m) => m.to === "okafor@example.com")).toBe(false);
+      // Pressing again before the job runs queues nobody twice.
+      expect((await inviteAllWaiting(admin, t.db)).queued).toBe(0);
+      const { sent } = await sendQueuedInvitations(schoolId, new Date(), t.db);
+      expect(sent).toBe(queued);
       expect(devOutbox().some((m) => m.to === "okafor@example.com")).toBe(true);
+      const [sentTo] = await t.db.select().from(users).where(eq(users.email, "okafor@example.com"));
+      expect(sentTo.inviteQueuedAt).toBeNull();
+      // Audited in the Administrator's name, as if they had pressed Send invitation.
+      const audits = await t.db.select().from(auditLog).where(and(eq(auditLog.action, "auth.invitation_sent"), eq(auditLog.recordId, sentTo.id)));
+      expect(audits).toHaveLength(1);
+      expect(audits[0].actorUserId).toBe(admin.userId);
       // Nobody with a working invitation gets a second one.
-      expect((await inviteAllWaiting(admin, t.db)).sent).toBe(0);
+      expect((await inviteAllWaiting(admin, t.db)).queued).toBe(0);
+      expect((await sendQueuedInvitations(schoolId, new Date(), t.db)).sent).toBe(0);
     });
   });
 
@@ -312,7 +325,7 @@ describe("password sign-in", () => {
   describe("what the Administrator can see", () => {
     it("never a password: the app's database role cannot read user_passwords at all", async () => {
       await expect(withSchool(schoolId, (tx) => tx.select().from(userPasswords), t.db)).rejects.toThrow();
-      const rows = await listUsers(admin, {}, t.db);
+      const rows = (await listUsers(admin, {}, t.db)).rows;
       for (const row of rows) {
         expect(Object.keys(row)).not.toContain("hash");
         expect(Object.keys(row)).not.toContain("password");

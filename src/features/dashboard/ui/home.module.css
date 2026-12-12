@@ -164,3 +164,15 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* "See all N absentees" under the shortened table. */
+.moreLink {
+  font: 600 14px/20px var(--font-ui);
+  color: var(--brand-text);
+  text-decoration: none;
+}
+
+.moreLink:hover,
+.moreLink:focus-visible {
+  text-decoration: underline;
+}

@@ -1,8 +1,8 @@
 // Staff records (Figma A19.1 Staff list, A19.2 Add staff): everyone who works at the
 // school, with or without a sign-in. Pay details are for payroll, a later sprint.
-import { and, asc, eq, isNull, ne, or } from "drizzle-orm";
+import { and, asc, eq, ilike, isNull, ne, or, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
-import { staff, users, type StaffCategory, type StaffStatus } from "@/db/schema";
+import { groups, staff, userGroups, users, type StaffCategory, type StaffStatus } from "@/db/schema";
 import { withSchool } from "@/db/tenant";
 import { auditAs } from "@/features/audit/record";
 import { assertCan, type Actor } from "@/features/permissions/actor";
@@ -20,23 +20,47 @@ export type StaffInput = {
   userId: string;
 };
 
-export async function listStaff(actor: Actor, filter: { category?: string } = {}, db: Db = getDb()) {
+// One page of the staff list (50 people), with search by name, position or phone, so a school
+// with thousands of staff opens quickly. `total` and `counts` are current staff (not "left").
+export const STAFF_PAGE_SIZE = 50;
+
+export async function listStaff(actor: Actor, filter: { category?: string; search?: string; page?: number } = {}, db: Db = getDb()) {
   assertCan(actor, "staff.manage");
   return withSchool(
     actor.schoolId,
     async (tx) => {
+      const byCategory = await tx
+        .select({ category: staff.category, n: sql<number>`count(*)::int` })
+        .from(staff)
+        .where(ne(staff.status, "left"))
+        .groupBy(staff.category);
+      const counts = Object.fromEntries(STAFF_CATEGORIES.map((c) => [c.key, byCategory.find((r) => r.category === c.key)?.n ?? 0]));
+      const total = byCategory.reduce((sum, r) => sum + r.n, 0);
+
+      const conditions = [];
+      if (filter.category) conditions.push(eq(staff.category, filter.category as StaffCategory));
+      const search = filter.search?.trim();
+      if (search) conditions.push(or(ilike(staff.fullName, `%${search}%`), ilike(staff.position, `%${search}%`), ilike(staff.phone, `%${search}%`)));
+      const where = conditions.length ? and(...conditions) : undefined;
+      const [{ matching }] = await tx.select({ matching: sql<number>`count(*)::int` }).from(staff).where(where);
+      const pageCount = Math.max(1, Math.ceil(matching / STAFF_PAGE_SIZE));
+      const page = Math.max(1, Math.min(filter.page ?? 1, pageCount));
+
       const rows = await tx
         .select({ staff, userStatus: users.status })
         .from(staff)
         .leftJoin(users, eq(users.id, staff.userId))
-        .orderBy(asc(staff.fullName));
-      const all = rows.map((r) => ({ ...r.staff, hasSignIn: r.userStatus !== null && r.userStatus !== "disabled" }));
-      const counts = Object.fromEntries(STAFF_CATEGORIES.map((c) => [c.key, all.filter((s) => s.category === c.key && s.status !== "left").length]));
-      const current = all.filter((s) => s.status !== "left");
+        .where(where)
+        .orderBy(asc(staff.fullName), asc(staff.id))
+        .limit(STAFF_PAGE_SIZE)
+        .offset((page - 1) * STAFF_PAGE_SIZE);
       return {
-        rows: filter.category ? all.filter((s) => s.category === filter.category) : all,
-        total: current.length,
+        rows: rows.map((r) => ({ ...r.staff, hasSignIn: r.userStatus !== null && r.userStatus !== "disabled" })),
+        total,
         counts: counts as Record<StaffCategory, number>,
+        matching,
+        page,
+        pageCount,
       };
     },
     db,
@@ -56,16 +80,34 @@ export async function getStaff(actor: Actor, staffId: string, db: Db = getDb()) 
 }
 
 // Sign-in accounts not yet linked to another staff record (for the "Sign-in account" choice).
+// Accounts that are only in the Parent group are left out: a large school has thousands of
+// them, and a parent who also works at the school is in a staff group as well.
 export async function linkableUsers(actor: Actor, currentStaffId: string | null, db: Db = getDb()) {
   assertCan(actor, "staff.manage");
   return withSchool(
     actor.schoolId,
     async (tx) => {
+      const parentOnly = tx
+        .select({ userId: userGroups.userId })
+        .from(userGroups)
+        .innerJoin(groups, eq(groups.id, userGroups.groupId))
+        .groupBy(userGroups.userId)
+        .having(sql`bool_and(${groups.key} = 'parent')`)
+        .as("parent_only");
       const rows = await tx
         .select({ id: users.id, fullName: users.fullName, email: users.email })
         .from(users)
         .leftJoin(staff, eq(staff.userId, users.id))
-        .where(currentStaffId ? or(isNull(staff.id), eq(staff.id, currentStaffId)) : isNull(staff.id))
+        .leftJoin(parentOnly, eq(parentOnly.userId, users.id))
+        .where(
+          and(
+            currentStaffId ? or(isNull(staff.id), eq(staff.id, currentStaffId)) : isNull(staff.id),
+            or(
+              isNull(parentOnly.userId),
+              currentStaffId ? eq(staff.id, currentStaffId) : undefined,
+            ),
+          ),
+        )
         .orderBy(asc(users.fullName));
       return rows;
     },
