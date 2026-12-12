@@ -59,6 +59,25 @@
   color: var(--color-text-muted);
 }
 
+/* Previous / Next under the list, as on the pupil list. */
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pagerButtons {
+  display: flex;
+  gap: 8px;
+}
+
+.disabledLink {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
 /* Name + email cell with avatar, as in the Figma Users table. */
 .person {
   display: flex;

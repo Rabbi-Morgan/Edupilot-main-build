@@ -35,6 +35,29 @@ export async function recordAudit(db: DbOrTx, entry: AuditInput): Promise<void> 
   });
 }
 
+// Many audit records in one insert (for bulk jobs such as making parent accounts), with the
+// same defaults as recordAudit. Same rule: inside the transaction of the change.
+export async function recordAudits(db: DbOrTx, entries: AuditInput[]): Promise<void> {
+  for (let i = 0; i < entries.length; i += 500) {
+    await db.insert(auditLog).values(
+      entries.slice(i, i + 500).map((entry) => ({
+        schoolId: entry.schoolId,
+        actorUserId: entry.actorUserId,
+        actorName: entry.actorName,
+        action: entry.action,
+        summary: entry.summary,
+        recordType: entry.recordType,
+        recordId: entry.recordId,
+        recordLabel: entry.recordLabel,
+        oldValue: entry.oldValue ?? null,
+        newValue: entry.newValue ?? null,
+        source: entry.source ?? "School app",
+        result: entry.result ?? "done",
+      })),
+    );
+  }
+}
+
 // recordAudit with the school and the person filled in from the signed-in actor.
 export function auditAs(
   db: DbOrTx,

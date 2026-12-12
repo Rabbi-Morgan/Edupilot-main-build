@@ -1,4 +1,4 @@
-import { index, pgTable, smallint, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { index, pgTable, smallint, text, timestamp, unique, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
 import { schools } from "./schools";
 
 // A person who can sign in to one school. The same email at two schools is two rows,
@@ -23,12 +23,17 @@ export const users = pgTable(
     failedSignIns: smallint("failed_sign_ins").notNull().default(0),
     lockedUntil: timestamp("locked_until", { withTimezone: true }),
     lastSignInAt: timestamp("last_sign_in_at", { withTimezone: true }),
+    // "Invite everyone waiting" sets these; the regular job (/jobs/tick) sends the invitation
+    // in batches and clears them, so thousands of emails never run inside one click.
+    inviteQueuedAt: timestamp("invite_queued_at", { withTimezone: true }),
+    inviteQueuedBy: uuid("invite_queued_by").references((): AnyPgColumn => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     unique("users_school_email_unique").on(table.schoolId, table.email),
     unique("users_school_username_unique").on(table.schoolId, table.username),
     index("users_email_idx").on(table.email),
+    index("users_invite_queue_idx").on(table.schoolId, table.inviteQueuedAt),
   ],
 );
 
