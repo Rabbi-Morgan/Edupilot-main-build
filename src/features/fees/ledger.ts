@@ -121,10 +121,14 @@ export async function loadInvoices(tx: TenantTx, where: SQL | undefined, today: 
     tx.select({ id: users.id, name: users.fullName }).from(users),
   ]);
   const nameOf = new Map(people.map((p) => [p.id, p.name]));
+  // Grouped once by invoice: a large school issues 12,000 invoices a term, and filtering every
+  // line and payment again for each invoice took seconds.
+  const linesOf = groupBy(lineRows, (l) => l.invoiceId);
+  const paymentsOf = groupBy(paymentRows, (p) => p.invoiceId);
+  const planOf = new Map(plans.map((p) => [p.invoiceId, p.instalments]));
 
   return heads.map((h) => {
-    const lines: LineRow[] = lineRows
-      .filter((l) => l.invoiceId === h.id)
+    const lines: LineRow[] = (linesOf.get(h.id) ?? [])
       .map((l) => ({
         id: l.id,
         kind: l.kind,
@@ -136,8 +140,7 @@ export async function loadInvoices(tx: TenantTx, where: SQL | undefined, today: 
         reason: l.reason,
         allowInstalments: l.allowInstalments,
       }));
-    const list: PaymentRow[] = paymentRows
-      .filter((p) => p.invoiceId === h.id)
+    const list: PaymentRow[] = (paymentsOf.get(h.id) ?? [])
       .map((p) => ({
         id: p.id,
         reference: p.reference,
@@ -174,7 +177,7 @@ export async function loadInvoices(tx: TenantTx, where: SQL | undefined, today: 
       dueOn: h.dueOn,
       lines,
       payments: list,
-      plan: plans.find((p) => p.invoiceId === h.id)?.instalments ?? null,
+      plan: planOf.get(h.id) ?? null,
       total,
       paid,
       balance: Math.max(0, total - paid),
@@ -183,6 +186,17 @@ export async function loadInvoices(tx: TenantTx, where: SQL | undefined, today: 
       status: invoiceStatus(total, paid, h.dueOn, today),
     };
   });
+}
+
+function groupBy<T>(rows: T[], key: (row: T) => string): Map<string, T[]> {
+  const out = new Map<string, T[]>();
+  for (const row of rows) {
+    const k = key(row);
+    const list = out.get(k);
+    if (list) list.push(row);
+    else out.set(k, [row]);
+  }
+  return out;
 }
 
 export async function loadInvoice(tx: TenantTx, invoiceId: string, today: string): Promise<InvoiceRow | null> {
