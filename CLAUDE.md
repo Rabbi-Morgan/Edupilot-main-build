@@ -170,7 +170,7 @@ scripts/create-admin.mjs  npm run admin:create — first Administrator for a sch
 scripts/create-practice-editor.mjs  npm run practice:editor — a Practice team editor
 scripts/backup/           lib.mjs (encrypt, pg tools), backup.mjs, restore.mjs, restore-drill.mjs (S17)
 tests/                    Vitest tests (env, migrations, tenant isolation); tests/load/ the opt-in load tests (6× Wakefield,
-                          one school of 12,000 pupils and 5,000 staff)
+                          one school of 12,000 pupils and 5,000 staff, 100 schools at peak)
 docs/                     architecture, data model, API, decisions, design map/gaps, sprints;
                           operations/ (go-live, security review, training, restore drills, quality targets)
 .github/workflows/        ci.yml (lint, types, tests), backup.yml (hourly + nightly backups, restore drill),
