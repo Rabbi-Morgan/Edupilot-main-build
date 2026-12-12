@@ -22,3 +22,36 @@ leave room for that.
 
 "Each target applies to every school and must still hold when several schools peak at the
 same time": targets 1–3 were measured with six schools at once.
+
+## One large school: 12,000 pupils and 5,000 staff
+
+Measured by `tests/load/load-large.test.ts` in the "Load test" workflow (run #11, commit
+3f19379, 13 December 2026). One school with 12,000 pupils in 240 classes (12 classes × 20
+arms), 5,000 staff accounts and records, 12,000 parent accounts, 120,000 results and 12,000
+invoices. Pages were loaded 12 times, 4 at once; the limit for a page is 2 seconds.
+
+| What | Measured | Limit |
+|---|---|---|
+| Users, Groups, Staff, Pupils lists (first page, last page, search) | 21–129 ms | 2,000 ms |
+| Home dashboard: Director / Administrator | 983 ms / 1,004 ms | 2,000 ms |
+| Home dashboard (Director) with 12,000 invoices | 1,329 ms | 2,000 ms |
+| Attendance monitor, today | 429 ms | 2,000 ms |
+| Gate scan, 95th percentile (2,000 scans, 8 at once) | 55 ms | 1,000 ms |
+| Results approval list, 240 classes | 1,025 ms | 2,000 ms |
+| Score entry list (2,400 sheets) / one score sheet | 10 ms / 12 ms | 2,000 ms |
+| Fees overview | 1,101 ms | 2,000 ms |
+| Report cards, all 12,000 (4 classes at once) | 1.3 s | 600 s |
+| Issue invoices for 12,000 pupils (one click) | 13.2 s | 300 s |
+| Pupil import, slowest file of 2,000 | 0.8 s | 300 s |
+| Parent accounts for 12,000 guardians (one click) | 4.0 s | 300 s |
+| Invite everyone waiting, 17,000 people (the click) | 0.3 s | 10 s |
+| Background invitations, one batch of 200 | 0.6 s (all 17,000 in about 7 hours) | 120 s |
+| Promotion proposal, 12,000 pupils | 1.1 s | 300 s |
+
+What changed to get there (branch `large-school`): people lists page 50 at a time; "Invite
+everyone" queues invitations and the message tick sends 200 every 5 minutes; parent accounts
+are made in bulk; gate counts, results lists, invoice loading and the home fee totals are
+worked out in the database or grouped once instead of per row.
+
+Not yet measured: 100 schools at peak at the same time (score entry, comments, report cards
+and the message tick across all schools). That load test is next.
