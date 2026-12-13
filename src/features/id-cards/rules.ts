@@ -27,6 +27,20 @@ export const PUPIL_PREFIX = "PUPIL:";
 export function pupilQrPayload(qrToken: string): string {
   return `${PUPIL_PREFIX}${qrToken}`;
 }
+// S23 staff cards: "STAFF:<token>". The gate names the staff member but records no attendance
+// (staff arrivals are not part of S23).
+export const STAFF_PREFIX = "STAFF:";
+export function staffQrPayload(qrToken: string): string {
+  return `${STAFF_PREFIX}${qrToken}`;
+}
+export function mayUseStaffCards(actor: Pick<Actor, "school" | "permissions">): boolean {
+  return actor.school.features.idCards && actor.permissions.has("staff.manage");
+}
+// "TB" for Tunde Balogun, from a full name (staff have one name field).
+export function initialsOfName(fullName: string): string {
+  const words = fullName.trim().split(/\s+/).filter(Boolean);
+  return initialsOf(words[0] ?? "", words.length > 1 ? words[words.length - 1] : "");
+}
 export function newCardToken(): string {
   return randomBytes(18).toString("base64url");
 }

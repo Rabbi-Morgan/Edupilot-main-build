@@ -12,8 +12,9 @@ import { InputError } from "@/lib/input-error";
 import { timeAt } from "./clock";
 import { activePupils, assertOpenDay, marksFor, writeMark } from "./shared";
 import { dayHasEnded, isLate, schoolNow, type AttendanceSettings } from "./settings";
-import { PUPIL_PREFIX } from "@/features/id-cards/rules";
+import { PUPIL_PREFIX, STAFF_PREFIX } from "@/features/id-cards/rules";
 import { pupilForCardToken } from "@/features/id-cards/service";
+import { staffForCardToken } from "@/features/id-cards/staff-cards";
 
 export type GateChild = { id: string; name: string; className: string; arrived: string; left: string; late: boolean };
 export type GateFamily = { title: string; children: GateChild[] };
@@ -26,6 +27,11 @@ const FAMILY_PREFIX = "FAMILY:";
 // card QR (S21: just that child), or a pupil's School ID typed by hand ("Enter pupil manually"),
 // which brings up that pupil's whole family.
 async function findFamilyPupilIds(tx: TenantTx, code: string): Promise<{ title: string; ids: string[] }> {
+  // S23 staff card: say whose it is; staff arrivals are not recorded at the gate.
+  if (code.toUpperCase().startsWith(STAFF_PREFIX)) {
+    const person = await staffForCardToken(tx, code.slice(STAFF_PREFIX.length).trim());
+    throw new InputError(`Staff card: ${[person.name, person.position].filter(Boolean).join(", ")}. Staff arrivals are not recorded here.`);
+  }
   if (code.toUpperCase().startsWith(PUPIL_PREFIX)) {
     const pupilId = await pupilForCardToken(tx, code.slice(PUPIL_PREFIX.length).trim());
     const [pupil] = await tx.select({ firstName: pupils.firstName, lastName: pupils.lastName }).from(pupils).where(eq(pupils.id, pupilId));

@@ -7,7 +7,7 @@ import { requireActor } from "@/features/auth/current-user";
 import { ForbiddenError } from "@/features/permissions/actor";
 import { InputError } from "@/lib/input-error";
 import { assignSubject, removeSubjectAssignment, setClassTeacherArms } from "./assignments";
-import { createStaff, updateStaff } from "./service";
+import { createStaff, createStaffWithSignIn, setStaffPhoto, updateStaff } from "./service";
 
 export type StaffFormState = { error?: string; done?: boolean };
 
@@ -32,12 +32,28 @@ const fields = (form: FormData) => ({
   email: text(form, "email"),
   status: text(form, "status") || "active",
   userId: text(form, "userId"),
+  startDate: text(form, "startDate"),
+  employmentType: text(form, "employmentType"),
 });
+
+// Photo arrives as a 400 × 400 JPEG made in the browser (PhotoPicker), or nothing.
+async function photoFrom(form: FormData): Promise<Buffer | null> {
+  const file = form.get("photo");
+  return file instanceof File && file.size > 0 ? Buffer.from(await file.arrayBuffer()) : null;
+}
 
 export async function saveStaffAction(_prev: StaffFormState, form: FormData): Promise<StaffFormState> {
   const actor = await requireActor();
   const staffId = text(form, "staffId");
-  const result = await run(() => (staffId ? updateStaff(actor, staffId, fields(form)) : createStaff(actor, fields(form))), "/staff");
+  const signInGroup = text(form, "signInGroup");
+  const result = await run(async () => {
+    const photo = await photoFrom(form);
+    let id = staffId;
+    if (staffId) await updateStaff(actor, staffId, fields(form));
+    else id = (signInGroup ? await createStaffWithSignIn(actor, fields(form), signInGroup) : await createStaff(actor, fields(form))).id;
+    if (photo) await setStaffPhoto(actor, id, photo);
+    else if (staffId && text(form, "removePhoto") === "1") await setStaffPhoto(actor, id, null);
+  }, "/staff");
   if (result.done) redirect("/staff");
   return result;
 }

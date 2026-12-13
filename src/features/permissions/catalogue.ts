@@ -1,7 +1,7 @@
 // Every permission the app knows, in the order the Permissions matrix shows them
 // (Figma A04.2, node 2040:372). Server code checks these keys; the UI only hides links.
 //
-// The default ticks for each group live in SQL (latest version: drizzle/0027_s12_rls.sql, function
+// The default ticks for each group live in SQL (latest version: drizzle/0050_s23_rls.sql, function
 // edupilot_seed_school) so new schools get them automatically when their row is created.
 // Later sprints enforce the keys they own (e.g. S9 enforces payments.confirm).
 
@@ -89,6 +89,10 @@ export const PERMISSIONS = [
   // S17. Data Centre (Figma A18): import past results and undo an import. Administrator and
   // Administration, who run the other imports (drizzle/0035_s17_rls.sql).
   { key: "data.import", label: "Import past results and undo imports" },
+  // S23. Payroll (Figma A19): the Accountant prepares and pays, the Director views; the
+  // Administrator has neither (plan). Both go off with the school's payroll switch (S19).
+  { key: "payroll.view", label: "See payroll runs and payslips" },
+  { key: "payroll.manage", label: "Prepare and pay payroll" },
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number]["key"];

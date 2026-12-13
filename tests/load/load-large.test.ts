@@ -76,7 +76,7 @@ describe.skipIf(!loadTestWanted)("load: one school of 12,000 pupils and 5,000 st
         .values(Array.from({ length: Math.min(1000, STAFF - i) }, (_, j) => ({ schoolId: school, email: `staff${i + j}@large.test`, username: `staff${i + j}`, fullName: `Staff Member ${String(i + j).padStart(4, "0")}`, status: "invited" as const })))
         .returning({ id: users.id, fullName: users.fullName });
       await t.db.insert(userGroups).values(made.map((u, j) => ({ schoolId: school, userId: u.id, groupId: groupOf((i + j) % 3 ? "subject_teacher" : "class_teacher") })));
-      await t.db.insert(staff).values(made.map((u, j) => ({ schoolId: school, fullName: u.fullName, category: (i + j) % 10 ? ("teaching" as const) : ("administration" as const), position: "Teacher", userId: u.id })));
+      await t.db.insert(staff).values(made.map((u, j) => ({ schoolId: school, staffNumber: `LD-S-${i}-${j}`, fullName: u.fullName, category: (i + j) % 10 ? ("teaching" as const) : ("administration" as const), position: "Teacher", userId: u.id })));
     }
 
     await createSession(admin, { name: "2026/27", terms: [{ opensOn: "2026-09-14", closesOn: "2026-12-11" }, { opensOn: "2027-01-04", closesOn: "2027-03-26" }, { opensOn: "2027-04-26", closesOn: "2027-07-16" }] }, t.db);

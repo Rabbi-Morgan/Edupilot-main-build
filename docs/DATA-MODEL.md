@@ -230,7 +230,7 @@ connection reads it. `sign_in_tokens` (S1, emailed links and codes) was dropped 
 
 | Table | Columns | Unique / notes |
 |---|---|---|
-| staff | id, school_id, full_name, category (teaching / administration / gate_security / drivers_support), position, phone, email, status (active / on_leave / left), user_id (FK → users, set null), created_at, updated_at | user_id unique (one staff record per sign-in account) |
+| staff | id, school_id, full_name, category (teaching / administration / gate_security / drivers_support), position, phone, email, status (active / on_leave / left), user_id (FK → users, set null), created_at, updated_at; S23: staff_number (WIS-S-0001), start_date, employment_type (full_time / part_time / contract), photo (bytea), photo_updated_at | user_id unique (one staff record per sign-in account); (school_id, staff_number) unique |
 | arm_class_teachers | class_arm_id (primary key, cascade), school_id, staff_id (cascade) | one class teacher per arm |
 | subject_teachers | id, school_id, staff_id, subject_id, class_arm_id (all cascade) | unique (subject_id, class_arm_id): one teacher per subject per arm |
 
@@ -392,6 +392,18 @@ promotion. `edupilot_app` may SELECT, INSERT, UPDATE batches and SELECT, INSERT,
 `app_errors`: server errors (place with ids removed, first line of the message, fingerprint,
 whether an alert email went out). `job_runs`: when each scheduled job last finished
 (`/health/check` reads the tick's). Details: `docs/sprints/S17/data-and-api.md`.
+
+### pay_records, payroll_runs, payroll_lines (S23)
+
+Tenant tables (RLS, isolation test). Whole naira, as fees. App role: SELECT, INSERT, UPDATE.
+
+| Table | Columns | Notes |
+|---|---|---|
+| pay_records | id, school_id, staff_id (cascade, unique), basic_salary (> 0), allowances (jsonb [{name, amount}]), pay_day, bank_name, account_number, account_name, updated_at | one per staff member; account shown masked everywhere else |
+| payroll_runs | id, school_id, month (first day), status (draft / paid), prepared_by, paid_at, created_at | unique (school_id, month); a paid run is locked |
+| payroll_lines | id, school_id, run_id (cascade), staff_id (set null), staff_name, position, email, bank_name, account_number, account_name, basic_salary, allowances, deductions (jsonb, typed in the run), net_pay, status (unpaid / paid / held), paid_at | copied from the pay record when the run starts, so later changes never alter a past run |
+
+`id_cards` (S21) also holds staff cards: `pupil_id` or `staff_id`, exactly one (check); one live card each.
 
 ### signatures, class_approvals signature columns (S22)
 

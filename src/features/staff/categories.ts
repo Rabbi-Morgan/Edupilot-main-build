@@ -20,3 +20,10 @@ export function categoryLabel(key: string): string {
 export function statusLabel(key: string): string {
   return STAFF_STATUSES.find((s) => s.key === key)?.label ?? key;
 }
+
+// S23 Add staff "Employment type" (Figma A19.2).
+export const EMPLOYMENT_TYPES = [
+  { key: "full_time", label: "Full time" },
+  { key: "part_time", label: "Part time" },
+  { key: "contract", label: "Contract" },
+] as const;

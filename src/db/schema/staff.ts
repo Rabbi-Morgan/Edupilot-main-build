@@ -1,13 +1,16 @@
-import { index, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { customType, date, index, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { classArms, subjects } from "./classes";
 import { schools } from "./schools";
 import { users } from "./users";
 
 export type StaffCategory = "teaching" | "administration" | "gate_security" | "drivers_support";
 export type StaffStatus = "active" | "on_leave" | "left";
+export type EmploymentType = "full_time" | "part_time" | "contract";
 
-// Everyone who works at the school, with or without a sign-in (Figma A19.1). Pay details
-// belong to payroll, a later sprint.
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+// Everyone who works at the school, with or without a sign-in (Figma A19.1, A19.2). Pay details
+// live in payroll (S23, pay_records).
 export const staff = pgTable(
   "staff",
   {
@@ -24,10 +27,22 @@ export const staff = pgTable(
     status: text("status").$type<StaffStatus>().notNull().default("active"),
     // The person's sign-in account, if they have one (Users and access).
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    // S23 (Figma A19.2): Staff ID "WIS-S-0049", given when the record is saved; printed on the
+    // staff ID card. Existing staff were numbered by drizzle/0051_s23_staff_cards.sql.
+    staffNumber: text("staff_number").notNull(),
+    startDate: date("start_date", { mode: "string" }),
+    employmentType: text("employment_type").$type<EmploymentType>().notNull().default("full_time"),
+    // Square JPEG, like pupils' photos (at most 200 KB). Shown on the staff ID card.
+    photo: bytea("photo"),
+    photoUpdatedAt: timestamp("photo_updated_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("staff_school_idx").on(table.schoolId), unique("staff_user_unique").on(table.userId)],
+  (table) => [
+    index("staff_school_idx").on(table.schoolId),
+    unique("staff_user_unique").on(table.userId),
+    unique("staff_number_unique").on(table.schoolId, table.staffNumber),
+  ],
 );
 
 // The class teacher of one arm (5A). One per arm.
