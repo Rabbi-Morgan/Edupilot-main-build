@@ -1,12 +1,15 @@
 // Users and their groups. Every function checks the actor's permission first and works
 // inside withSchool(), so it only ever touches the actor's own school.
-import { and, asc, eq, gt, ilike, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, ilike, inArray, isNull, or, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
-import { groups, sessions, userGroups, users, type UserStatus } from "@/db/schema";
+import { accountLinks, families, groups, guardians, pupils, schools, sessions, userGroups, users, type UserStatus } from "@/db/schema";
 import { withSchool, type TenantTx } from "@/db/tenant";
 import { recordAudit } from "@/features/audit/record";
-import { isValidEmail, normaliseEmail, requestSignIn } from "@/features/auth/sign-in";
+import { createAccountLink, INVITATION_DAYS, sendInvitationEmail } from "@/features/auth/account-links";
+import { isValidEmail, normaliseEmail, normaliseUsername, usernameProblem } from "@/features/auth/identifiers";
 import { assertCan, type Actor } from "@/features/permissions/actor";
+import { accountStatus, type AccountStatus, type LatestInvitation } from "./account-status";
+import { freeUsername } from "./usernames";
 
 export class UserInputError extends Error {
   constructor(message: string) {
@@ -19,7 +22,10 @@ export type UserRow = {
   id: string;
   fullName: string;
   email: string;
+  username: string;
   status: UserStatus;
+  // What the Administrator sees about sign-in (never a password).
+  account: AccountStatus;
   lastSignInAt: Date | null;
   activeSessions: number;
   groups: { id: string; key: string; name: string }[];
@@ -54,7 +60,7 @@ export async function listUsers(
       const search = filters.search?.trim();
       const conditions = [];
       if (search) {
-        conditions.push(or(ilike(users.fullName, `%${search}%`), ilike(users.email, `%${search}%`)));
+        conditions.push(or(ilike(users.fullName, `%${search}%`), ilike(users.email, `%${search}%`), ilike(users.username, `%${search}%`)));
       }
       if (filters.groupKey) {
         conditions.push(
@@ -74,7 +80,9 @@ export async function listUsers(
           id: users.id,
           fullName: users.fullName,
           email: users.email,
+          username: users.username,
           status: users.status,
+          lockedUntil: users.lockedUntil,
           lastSignInAt: users.lastSignInAt,
         })
         .from(users)
@@ -84,8 +92,11 @@ export async function listUsers(
       const ids = rows.map((r) => r.id);
       const byUser = await groupsByUser(tx, ids);
       const sessionCounts = await liveSessionCounts(tx, ids);
-      return rows.map((r) => ({
+      const invitations = await latestInvitations(tx, ids);
+      const now = new Date();
+      return rows.map(({ lockedUntil, ...r }) => ({
         ...r,
+        account: accountStatus({ status: r.status, lockedUntil }, invitations.get(r.id) ?? null, now),
         activeSessions: sessionCounts.get(r.id) ?? 0,
         groups: byUser.get(r.id) ?? [],
       }));
@@ -104,7 +115,9 @@ export async function getUser(actor: Actor, userId: string, db: Db = getDb()): P
           id: users.id,
           fullName: users.fullName,
           email: users.email,
+          username: users.username,
           status: users.status,
+          lockedUntil: users.lockedUntil,
           lastSignInAt: users.lastSignInAt,
         })
         .from(users)
@@ -112,7 +125,14 @@ export async function getUser(actor: Actor, userId: string, db: Db = getDb()): P
       if (!row) return null;
       const sessionCounts = await liveSessionCounts(tx, [userId]);
       const byUser = await groupsByUser(tx, [userId]);
-      return { ...row, activeSessions: sessionCounts.get(userId) ?? 0, groups: byUser.get(userId) ?? [] };
+      const invitation = (await latestInvitations(tx, [userId])).get(userId) ?? null;
+      const { lockedUntil, ...rest } = row;
+      return {
+        ...rest,
+        account: accountStatus({ status: row.status, lockedUntil }, invitation, new Date()),
+        activeSessions: sessionCounts.get(userId) ?? 0,
+        groups: byUser.get(userId) ?? [],
+      };
     },
     db,
   );
@@ -173,6 +193,24 @@ async function liveSessionCounts(tx: TenantTx, userIds: string[]) {
   return counts;
 }
 
+// The newest invitation per person (for "Invited" or "Invitation expired").
+async function latestInvitations(tx: TenantTx, userIds: string[]) {
+  const map = new Map<string, LatestInvitation>();
+  if (userIds.length === 0) return map;
+  const rows = await tx
+    .selectDistinctOn([accountLinks.userId], {
+      userId: accountLinks.userId,
+      expiresAt: accountLinks.expiresAt,
+      usedAt: accountLinks.usedAt,
+      revokedAt: accountLinks.revokedAt,
+    })
+    .from(accountLinks)
+    .where(and(inArray(accountLinks.userId, userIds), eq(accountLinks.kind, "invitation")))
+    .orderBy(accountLinks.userId, desc(accountLinks.createdAt));
+  for (const { userId, ...invitation } of rows) map.set(userId, invitation);
+  return map;
+}
+
 // Only ids that are real groups of this school survive (RLS hides other schools' groups).
 async function validGroups(tx: TenantTx, groupIds: string[]) {
   if (groupIds.length === 0) return [];
@@ -198,29 +236,42 @@ async function countOtherActiveAdministrators(tx: TenantTx, exceptUserId: string
   return count;
 }
 
+// The Administrator adds a staff member or a parent (Parent group): name, email, username and
+// groups. The account starts "invited" with no password. With sendInvitation (the default) the
+// invitation email goes at once; otherwise it can be sent later from the person's page.
 export async function inviteUser(
   actor: Actor,
-  input: { fullName: string; email: string; groupIds: string[] },
+  input: { fullName: string; email: string; username?: string; groupIds: string[]; sendInvitation?: boolean },
   db: Db = getDb(),
 ): Promise<{ id: string }> {
   assertCan(actor, "users.manage");
   const fullName = input.fullName.trim();
   const email = normaliseEmail(input.email);
+  const wanted = normaliseUsername(input.username ?? "");
   if (!fullName) throw new UserInputError("Enter the person's full name.");
   if (!isValidEmail(email)) throw new UserInputError("Enter a valid email address.");
+  if (wanted) {
+    const problem = usernameProblem(wanted);
+    if (problem) throw new UserInputError(problem);
+  }
 
   const created = await withSchool(
     actor.schoolId,
     async (tx) => {
       const [existing] = await tx.select({ id: users.id }).from(users).where(eq(users.email, email));
       if (existing) throw new UserInputError("Someone at this school already uses this email.");
+      if (wanted) {
+        const [taken] = await tx.select({ id: users.id }).from(users).where(eq(users.username, wanted));
+        if (taken) throw new UserInputError("Someone at this school already has this username. Choose another.");
+      }
+      const username = wanted || (await freeUsername(tx, email));
 
       const chosen = await validGroups(tx, input.groupIds);
       if (chosen.length === 0) throw new UserInputError("Choose at least one group.");
 
       const [user] = await tx
         .insert(users)
-        .values({ schoolId: actor.schoolId, email, fullName, status: "invited" })
+        .values({ schoolId: actor.schoolId, email, username, fullName, status: "invited" })
         .returning({ id: users.id });
       await tx
         .insert(userGroups)
@@ -231,20 +282,119 @@ export async function inviteUser(
         actorUserId: actor.userId,
         actorName: actor.fullName,
         action: "user.invited",
-        summary: `Invited as ${chosen.map((g) => g.name).join(", ")}`,
+        summary: `Added as ${chosen.map((g) => g.name).join(", ")}`,
         recordType: "user",
         recordId: user.id,
         recordLabel: fullName,
-        newValue: { email, groups: chosen.map((g) => g.key) },
+        newValue: { email, username, groups: chosen.map((g) => g.key) },
       });
       return user;
     },
     db,
   );
 
-  // After the commit: the invitation is simply a sign-in email.
-  await requestSignIn(db, email);
+  if (input.sendInvitation !== false) await sendInvitation(actor, created.id, db);
   return created;
+}
+
+// Sends (or sends again) the invitation email: a new link for 30 days, which cancels any older
+// invitation link. Only for someone who has not set a password yet.
+export async function sendInvitation(actor: Actor, userId: string, db: Db = getDb(), now = new Date()): Promise<void> {
+  assertCan(actor, "users.manage");
+  const { person, token } = await withSchool(
+    actor.schoolId,
+    async (tx) => {
+      const [person] = await tx
+        .select({ id: users.id, fullName: users.fullName, email: users.email, username: users.username, status: users.status, schoolName: schools.name })
+        .from(users)
+        .innerJoin(schools, eq(schools.id, users.schoolId))
+        .where(eq(users.id, userId));
+      if (!person) throw new UserInputError("That person was not found.");
+      if (person.status === "disabled") throw new UserInputError("Enable the account first.");
+      if (person.status === "active") throw new UserInputError("This person has already set a password. They can use Forgot password.");
+      const token = await createAccountLink(tx, { schoolId: actor.schoolId, userId, kind: "invitation", createdBy: actor.userId }, now);
+      await recordAudit(tx, {
+        schoolId: actor.schoolId,
+        actorUserId: actor.userId,
+        actorName: actor.fullName,
+        action: "auth.invitation_sent",
+        summary: `Sent an invitation to ${person.email} (works for ${INVITATION_DAYS} days)`,
+        recordType: "user",
+        recordId: person.id,
+        recordLabel: person.fullName,
+      });
+      return { person, token };
+    },
+    db,
+  );
+  // After the commit, so a failed email never leaves a half-made invitation unrecorded.
+  await sendInvitationEmail(person, token);
+}
+
+// Go-live help: an invitation for everyone still waiting whose last link has expired or who was
+// never invited. People with a working invitation are left alone.
+export async function inviteAllWaiting(actor: Actor, db: Db = getDb(), now = new Date()): Promise<{ sent: number }> {
+  assertCan(actor, "users.manage");
+  const waiting = (await listUsers(actor, {}, db)).filter((u) => u.account === "Not invited yet" || u.account === "Invitation expired");
+  for (const person of waiting) await sendInvitation(actor, person.id, db, now);
+  return { sent: waiting.length };
+}
+
+// Makes an invited parent account (Parent group) for every guardian with an email whose child
+// is active, so the Administrator can invite them. A staff member who is also a guardian keeps
+// their account and joins Parent. Disabled accounts are left alone. No email is sent here.
+export async function addGuardianAccounts(actor: Actor, db: Db = getDb()): Promise<{ created: number; joined: number }> {
+  assertCan(actor, "users.manage");
+  return withSchool(
+    actor.schoolId,
+    async (tx) => {
+      const [parentGroup] = await tx.select({ id: groups.id }).from(groups).where(eq(groups.key, "parent"));
+      if (!parentGroup) throw new UserInputError("This school has no Parent group.");
+      const found = await tx
+        .selectDistinctOn([sql`lower(${guardians.email})`], { email: sql<string>`lower(${guardians.email})`, fullName: guardians.fullName })
+        .from(guardians)
+        .innerJoin(families, eq(families.id, guardians.familyId))
+        .innerJoin(pupils, and(eq(pupils.familyId, families.id), eq(pupils.status, "active")))
+        .where(sql`coalesce(${guardians.email}, '') <> ''`)
+        .orderBy(sql`lower(${guardians.email})`, guardians.fullName);
+
+      let created = 0;
+      let joined = 0;
+      for (const guardian of found) {
+        if (!isValidEmail(guardian.email)) continue;
+        let [account] = await tx.select({ id: users.id, status: users.status, fullName: users.fullName }).from(users).where(eq(users.email, guardian.email));
+        if (account?.status === "disabled") continue;
+        const isNew = !account;
+        if (!account) {
+          const username = await freeUsername(tx, guardian.email);
+          [account] = await tx
+            .insert(users)
+            .values({ schoolId: actor.schoolId, email: guardian.email, username, fullName: guardian.fullName, status: "invited" })
+            .returning({ id: users.id, status: users.status, fullName: users.fullName });
+        }
+        const added = await tx
+          .insert(userGroups)
+          .values({ schoolId: actor.schoolId, userId: account.id, groupId: parentGroup.id })
+          .onConflictDoNothing()
+          .returning({ userId: userGroups.userId });
+        if (added.length === 0) continue;
+        if (isNew) created++;
+        else joined++;
+        await recordAudit(tx, {
+          schoolId: actor.schoolId,
+          actorUserId: actor.userId,
+          actorName: actor.fullName,
+          action: isNew ? "parent.account_created" : "parent.group_added",
+          summary: isNew ? `Made a parent account for ${account.fullName}` : `Added ${account.fullName} to Parent (guardian on record)`,
+          recordType: "user",
+          recordId: account.id,
+          recordLabel: guardian.email,
+        });
+      }
+      return { created, joined };
+    },
+    db,
+  );
 }
 
 export async function setUserGroups(
@@ -345,27 +495,7 @@ export async function setUserDisabled(
   );
 }
 
+// The Users table's "Resend" button.
 export async function resendInvite(actor: Actor, userId: string, db: Db = getDb()): Promise<void> {
-  assertCan(actor, "users.manage");
-  const user = await withSchool(
-    actor.schoolId,
-    async (tx) => {
-      const [row] = await tx.select().from(users).where(eq(users.id, userId));
-      if (!row) throw new UserInputError("That person was not found.");
-      if (row.status === "disabled") throw new UserInputError("Enable the account first.");
-      await recordAudit(tx, {
-        schoolId: actor.schoolId,
-        actorUserId: actor.userId,
-        actorName: actor.fullName,
-        action: "user.invite_resent",
-        summary: "Sent a new sign-in email",
-        recordType: "user",
-        recordId: row.id,
-        recordLabel: row.fullName,
-      });
-      return row;
-    },
-    db,
-  );
-  await requestSignIn(db, user.email);
+  await sendInvitation(actor, userId, db);
 }

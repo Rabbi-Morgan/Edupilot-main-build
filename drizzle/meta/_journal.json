@@ -253,6 +253,27 @@
       "when": 1796906300264,
       "tag": "0035_s17_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796919110059,
+      "tag": "0036_passwords_invitations",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796919120338,
+      "tag": "0037_drop_sign_in_tokens",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1796919145606,
+      "tag": "0038_passwords_rls",
+      "breakpoints": true
     }
   ]
 }

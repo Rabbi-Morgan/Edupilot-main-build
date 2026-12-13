@@ -15,8 +15,11 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /dev/components | S0 | development only (404 in production) | Component preview |
 | /dev/components/app-shell | S0 | development only (404 in production) | AppShell layout preview |
 | / | S0, changed S1, S13 | signed in | Home dashboard (Figma A01 Home): tiles by the most senior role, sections by permission (`src/features/dashboard/home.ts`). Not signed in → /sign-in; parents → /parent; Gate Staff with nothing else → /gate |
-| /sign-in | S1 | anyone (signed-in people are sent on) | Ask for a sign-in email. Figma A02.1 |
-| /sign-in/check | S1 | anyone who just asked | Enter the 6-digit code. Figma A02.2 |
+| /sign-in | S1, passwords 2026-12-10 | anyone (signed-in people are sent on) | Username, email or School ID + password. Figma A02.1 layout |
+| /invite?token= | passwords | public; opening uses nothing up | "Set your password" for an invitation (30 days, once) |
+| /forgot-password | passwords | public | Ask for a reset link; same answer whether or not the account exists |
+| /reset-password?token= | passwords | public; opening uses nothing up | Choose a new password (1 hour, once) |
+| /account/password | passwords | signed in | Change your password; other devices are signed out |
 | /welcome | S1 | signed in | "Welcome back". Figma A02.3 |
 | /no-access | S1 | anyone | Shown when a page needs a permission the person does not have |
 | /access/users | S1 | `users.view` | Users list, search, group filter, invite. Figma A04.1 |
@@ -85,7 +88,6 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 | /print/child-card?child=&term= | S11 | `portal.view`, own child, not fee blocked | A4 report card for a parent |
 | /results/links?term=, /results/links/new, /results/links/[id] | S11 | `result_links.view` (create, copy, send: `result_links.manage`) | Result links. Figma A07.15–17 |
 | /r/[token] | S11 | public; last four phone digits, then a 30-minute pass | A parent's result link |
-| /auth/link?token= | S11 | public | Sign in button page (replaces the S1 GET route) |
 | /transport | S12 | `transport.view`, `.manage` or `.assign` | Routes overview. Figma A12.d1 |
 | /transport/routes/new, /transport/routes/[id] | S12 | new: `transport.manage`; detail: as /transport | Route: stops, pupils, bus and driver. Figma A12.d2 |
 | /transport/vehicles, /transport/crew (`?edit=`) | S12 | as /transport (edit: `transport.manage`) | Buses; drivers and assistants. Figma A12.d3 / A12.d4 |
@@ -107,13 +109,18 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 
 | Action | File | Added in | Permission | Audit record | Purpose |
 |---|---|---|---|---|---|
-| requestSignInAction | src/features/auth/actions.ts | S1 | none | — | Send a sign-in email (same answer whether or not the email exists) |
-| resendCodeAction | src/features/auth/actions.ts | S1 | none | — | Send the email again (max 3 per 10 minutes) |
-| verifyCodeAction | src/features/auth/actions.ts | S1 | none | `auth.signed_in`; `auth.code_blocked` after 5 wrong codes | Sign in with the 6-digit code |
+| signInAction | src/features/auth/actions.ts | passwords | none; rate limited per identifier and network | `auth.signed_in`; `auth.locked` after 10 wrong passwords | Sign in with username, email or School ID + password; asks which school if two match |
+| acceptInvitationAction | src/features/auth/actions.ts | passwords | the invitation link | `auth.invitation_accepted` | Set the first password (uses the link), sign in |
+| forgotPasswordAction | src/features/auth/actions.ts | passwords | none; rate limited per identifier and network | — | Email reset links after the response; same answer always |
+| resetPasswordAction | src/features/auth/actions.ts | passwords | the reset link | `auth.password_reset` | Set a new password (uses the link), sign out everywhere, sign in |
+| changePasswordAction | src/features/auth/actions.ts | passwords | signed in; current password; rate limited | `auth.password_changed` | Change your password; other devices signed out |
 | signOutAction | src/features/auth/actions.ts | S1 | signed in | `auth.signed_out` | Sign out this device |
 | revokeSessionAction | src/features/auth/actions.ts | S1 | signed in, own session only | `auth.signed_out` | Sign out one of your other devices |
 | revokeOtherSessionsAction | src/features/auth/actions.ts | S1 | signed in | `auth.signed_out` | Sign out everywhere else |
-| inviteUserAction | src/features/users/actions.ts | S1 | `users.manage` | `user.invited` | Add a person and email them a sign-in link |
+| inviteUserAction | src/features/users/actions.ts | S1, passwords | `users.manage` | `user.invited`, `auth.invitation_sent` | Add a staff member or parent (name, email, username, groups); optionally email the invitation |
+| sendInvitationAction, resendInviteAction | src/features/users/actions.ts | passwords | `users.manage`; 5 per person per hour | `auth.invitation_sent` | Send a new invitation (cancels the old link); only for people without a password |
+| inviteAllWaitingAction | src/features/users/actions.ts | passwords | `users.manage` | `auth.invitation_sent` each | Invite everyone not invited yet or whose invitation expired |
+| addGuardianAccountsAction | src/features/users/actions.ts | passwords | `users.manage` | `parent.account_created`, `parent.group_added` | Invited Parent accounts for guardians with an email (replaces making them at the sign-in page) |
 | saveUserGroupsAction | src/features/users/actions.ts | S1 | `users.manage` | `user.groups_changed` (old and new groups) | Set which groups a person is in |
 | setUserDisabledAction | src/features/users/actions.ts | S1 | `users.manage` | `user.disabled` / `user.enabled` | Turn an account off (signs them out everywhere) or on |
 | enableUserAction | src/features/users/actions.ts | S1 | `users.manage` | `user.enabled` | "Enable" button on the Users table |
@@ -207,7 +214,7 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 
 | Method | Path | Added in | Permission | Purpose |
 |---|---|---|---|---|
-| GET | /auth/link?token=… | S1 (removed in S11) | — | Replaced by the Sign in button page so email scanners cannot use the link up |
+| GET | /auth/link?token=… | S1 (removed in S11; the page removed with passwords) | — | Emailed sign-in links no longer exist |
 | GET | /parent/photo?child=, /r/[token]/photo | S11 | own child; a valid link pass | The child's photo |
 | GET | /pupils/[id]/photo | S3 | `pupils.view` (own school only) | The pupil's photo; 404 if none |
 | GET | /pupils/import/template | S3 | `pupils.edit` | The import template CSV |
@@ -228,7 +235,7 @@ the person to `/no-access`), and every service function calls `assertCan()` (thr
 
 | Command | Added in | Purpose |
 |---|---|---|
-| `npm run admin:create -- you@example.com "Your Name" [school-slug]` | S1 | Make (or re-enable) an Administrator so the first person can sign in. Audited as `user.admin_created` |
+| `npm run admin:create -- you@example.com "Your Name" [school-slug]` | S1 | Make (or re-enable) an Administrator and print a one-time invitation link (30 days) to choose a password. Audited as `user.admin_created` and `auth.invitation_sent` |
 | `npm run practice:editor -- you@example.com "Your Name"` | S15 | Make a Practice team editor and print a 24-hour link to choose a password |
 | `npm run backup -- [folder]` | S17 | Encrypted backup of `BACKUP_DATABASE_URL` (or `DATABASE_URL`) with `BACKUP_PASSPHRASE`, plus a row-count file. Needs pg_dump 17 or newer |
 | `npm run restore -- <file> <empty database URL>` | S17 | Restore a backup into an empty database and check every table's row count |

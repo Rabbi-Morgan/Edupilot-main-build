@@ -25,6 +25,7 @@ describe("migrations", () => {
       where table_schema = 'public' order by table_name`;
     expect(tables.map((t) => t.table_name)).toEqual([
       "academic_sessions",
+      "account_links",
       "app_errors",
       "applications",
       "arm_class_teachers",
@@ -94,7 +95,6 @@ describe("migrations", () => {
       "school_profiles",
       "schools",
       "sessions",
-      "sign_in_tokens",
       "staff",
       "subject_results",
       "subject_teachers",
@@ -105,6 +105,7 @@ describe("migrations", () => {
       "transport_changes",
       "transport_zones",
       "user_groups",
+      "user_passwords",
       "users",
       "vehicles",
     ]);
@@ -119,7 +120,7 @@ describe("migrations", () => {
     const rows = await testDb.sql<{ relname: string; relrowsecurity: boolean }[]>`
       select relname, relrowsecurity from pg_class
       where relname in ('schools', 'school_notes', 'users', 'groups', 'user_groups',
-        'group_permissions', 'sessions', 'sign_in_tokens', 'audit_log',
+        'group_permissions', 'sessions', 'account_links', 'audit_log',
         'school_profiles', 'academic_sessions', 'terms', 'classes', 'class_arms', 'subjects',
         'grade_bands', 'rubric_levels', 'notification_settings', 'families', 'guardians',
         'pupils', 'pupil_subjects', 'staff', 'arm_class_teachers', 'subject_teachers',
@@ -133,6 +134,15 @@ describe("migrations", () => {
         'history_results') order by relname`;
     expect(rows).toHaveLength(65);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
+  });
+
+  it("keep password hashes out of the app's reach: RLS on and no grant on user_passwords", async () => {
+    const [row] = await testDb.sql<{ relrowsecurity: boolean }[]>`select relrowsecurity from pg_class where relname = 'user_passwords'`;
+    expect(row.relrowsecurity).toBe(true);
+    const grants = await testDb.sql`
+      select privilege_type from information_schema.role_table_grants
+      where grantee = 'edupilot_app' and table_name = 'user_passwords'`;
+    expect(grants).toHaveLength(0);
   });
 
   it("turn on row-level security, with no grant, for the central operations tables (S17)", async () => {

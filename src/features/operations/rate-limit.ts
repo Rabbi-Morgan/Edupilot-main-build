@@ -1,4 +1,5 @@
-// Rate limits for pages anyone can reach (S17 security review): sign-in emails, Practice
+// Rate limits for pages anyone can reach (S17 security review): password sign-in, forgot
+// password, invitations, Practice
 // sign-in, sign-up, password reset and code redemption, result-link digits.
 //
 // CENTRAL OPERATIONS DATA: one counter row per action and caller in rate_limit_hits, read on
@@ -13,8 +14,17 @@ export type Limit = { action: string; max: number; windowSeconds: number };
 
 // The limits in one place, so they are easy to read and change.
 export const LIMITS = {
-  signInEmailPerAddress: { action: "sign-in-email", max: 5, windowSeconds: 3600 },
-  signInEmailPerIp: { action: "sign-in-email-ip", max: 30, windowSeconds: 3600 },
+  // Password sign-in (staff and parents). The account itself locks after 10 wrong passwords.
+  signInPerIdentifier: { action: "sign-in-id", max: 20, windowSeconds: 900 },
+  signInPerIp: { action: "sign-in-ip", max: 100, windowSeconds: 900 },
+  // Forgot password: reset emails per identifier and per network.
+  resetPerIdentifier: { action: "reset-id", max: 3, windowSeconds: 3600 },
+  resetPerIp: { action: "reset-ip", max: 20, windowSeconds: 3600 },
+  // Invitations an Administrator sends: per person invited, and per network.
+  invitationPerUser: { action: "invitation-user", max: 5, windowSeconds: 3600 },
+  invitationPerIp: { action: "invitation-ip", max: 600, windowSeconds: 3600 },
+  // Guesses of the current password on Account → Password.
+  passwordChangePerUser: { action: "password-change", max: 10, windowSeconds: 900 },
   practiceSignInPerIp: { action: "practice-sign-in-ip", max: 30, windowSeconds: 900 },
   practiceSignUpPerIp: { action: "practice-sign-up-ip", max: 10, windowSeconds: 3600 },
   practiceResetPerIp: { action: "practice-reset-ip", max: 10, windowSeconds: 3600 },

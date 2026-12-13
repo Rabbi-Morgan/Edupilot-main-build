@@ -14,14 +14,14 @@ passwords and payments stay with the owner.
 - [ ] A production project (Pro plan recommended for its own daily backups, in addition to ours), region chosen.
 - [ ] Session pooler URL (port 5432) copied; the user can `SET ROLE edupilot_app` (default `postgres` user can).
 - [ ] From your computer, with `DATABASE_URL` set to production: `npm run db:migrate`.
-- [ ] `npm run admin:create -- <director's email> "<name>"` for Wakefield's first Administrator.
+- [ ] `npm run admin:create -- <director's email> "<name>"` for Wakefield's first Administrator. It prints a one-time link (30 days): give it to that person privately; they choose a password.
 
 ## 3. App (Vercel)
 - [ ] Import the GitHub repository in Vercel; framework Next.js; Node 24.
 - [ ] Environment variables (Production): `DATABASE_URL`, `APP_URL` (e.g. https://app.edupilot.ng),
       `EMAIL_FROM`, `RESEND_API_KEY`, `CRON_SECRET`, `SECRETS_KEY`, `ALERT_EMAIL`.
       Make `CRON_SECRET` and `SECRETS_KEY` with the commands in `.env.example`; keep copies in a password manager.
-- [ ] Domain added; HTTPS works; Resend domain verified (sign-in emails arrive, not in spam).
+- [ ] Domain added; HTTPS works; Resend domain verified (invitation and reset emails arrive, not in spam).
 - [ ] Scheduler: every 5 minutes, `GET https://<domain>/jobs/tick` with header
       `Authorization: Bearer <CRON_SECRET>`. Vercel Cron on Hobby runs only once a day, so use
       Vercel Pro cron, or a free external cron service (e.g. cron-job.org) that can send the header.
@@ -44,7 +44,7 @@ passwords and payments stay with the owner.
 - [ ] School setup: profile, logo, theme, session and terms, classes and arms, subjects, grading,
       notification switches, attendance times.
 - [ ] Pupils imported (Pupils → Import), guardians checked, family QR cards printed.
-- [ ] Staff and users invited; groups checked on Access → Users.
+- [ ] Staff added on Access → Users (groups checked); "Make parent accounts for guardians", then "Invite everyone waiting". Follow up anyone still "Invited" or "Invitation expired".
 - [ ] Past results imported (Data Centre → Import past results), one session per file; spot-check
       five pupils' Past results against the old sheets.
 - [ ] Staff training done (`training-guide.md`); gate phone set up and tested on the real phone.

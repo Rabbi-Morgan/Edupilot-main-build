@@ -4,7 +4,7 @@
 
 export type Env = {
   DATABASE_URL: string;
-  // Public address of the app, used to build sign-in links in emails.
+  // Public address of the app, used to build invitation and reset links in emails.
   APP_URL: string;
   // Email sending. Without RESEND_API_KEY, emails go to the dev inbox (/dev/mail).
   EMAIL_FROM: string;

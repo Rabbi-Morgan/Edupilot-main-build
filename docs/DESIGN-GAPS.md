@@ -101,7 +101,6 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 94 | A16 **Announcements** (list, new, approval) | S10 | Not built: important notices are A14 Broadcast (owner's choice) | Confirm A16's sprint |
 | 95 | Permissions matrix has no rows for **Send important notices**, **See the message log** | S10 | Rows added by the catalogue | Matrix rows |
 | 96 | No frame for the **public result link page** (digits, locked, expired, withdrawn, fee notice) | S11 | Small centred card per state with the school name | Viewer states |
-| 97 | No frame for the **Sign in button page** at /auth/link | S11 | A02 card with one button | Button page |
 | 98 | No frame for **More / Profile** (contact details, children's teachers, bus route) | S11 | Card list in A09 style | More page |
 | 99 | No frame for the **parent Notices list** | S11 | Card list with title and date | Notices list |
 | 100 | A09 **Practice** card, **Messages** tab, **Upload proof** | S11 | Not built (BACKLOG); tabs are Home, Attendance, Results, Fees, More | — |
@@ -159,3 +158,6 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 152 | A18.1 Data Centre overview, A18.8 Export, A18.7 Import fees | S17 | Not built: the menu goes straight to Import and Import history | — (BACKLOG) |
 | 153 | A18.3 upload accepts .xlsx | S17 | CSV only, with "Save as CSV UTF-8" help | — (BACKLOG) |
 | 154 | "Too many tries" message (rate limits) | S17 | The form's usual error line | Error state for sign-in and result-link pages |
+| 155 | Password screens for staff and parents: sign in with password, Set your password (invitation), Forgot password, Reset password, Account → Password | passwords | A02 layout with the Practice Q01 password fields; "First time? Use the invitation link" note | Staff/parent versions of A02 with password, set-password and reset frames |
+| 156 | Account statuses Locked, Invitation expired, Not invited yet on Users (A04.1) | passwords | Existing chip tones (danger, warning) | Chip styles for these states |
+| 157 | Add user modal: username field and "Email the invitation now"; Send invitation card on a person's page; go-live buttons | passwords | Shared Modal, Input, Checkbox, ActionForm | Add user and invitation frames |

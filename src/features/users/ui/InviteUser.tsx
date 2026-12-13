@@ -1,7 +1,7 @@
 "use client";
-// "Invite user" button and its modal. Figma has the button on A04.1 (2040:74) but no
-// invite modal; it uses the shared Modal, Input and Checkbox (logged in DESIGN-GAPS.md).
-// The new person gets the normal sign-in email and becomes Active on first sign-in.
+// "Add user" button and its modal: a staff member or a parent (Parent group). Figma has the
+// button on A04.1 (2040:74) but no modal; it uses the shared Modal, Input and Checkbox
+// (DESIGN-GAPS). The person gets an invitation email, sets a password and becomes Active.
 import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/Button/Button";
 import { Checkbox } from "@/components/Checkbox/Checkbox";
@@ -25,9 +25,9 @@ export function InviteUser({ groups }: { groups: { id: string; name: string }[] 
           setOpen(true);
         }}
       >
-        Invite user
+        Add user
       </Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Invite user">
+      <Modal open={open} onClose={() => setOpen(false)} title="Add user">
         <InviteForm key={formKey} groups={groups} onDone={() => setOpen(false)} />
       </Modal>
     </>
@@ -46,7 +46,7 @@ function InviteForm({
 
   useEffect(() => {
     if (state.done) {
-      toast({ tone: "success", title: "Invite sent", body: "They can sign in from the email." });
+      toast({ tone: "success", title: "User added", body: "If you sent the invitation, they set a password from the email." });
       onDone();
     }
     // Runs once per finished submit; toast and onDone do not change what should happen.
@@ -56,7 +56,14 @@ function InviteForm({
   return (
     <form action={action} className={styles.form}>
       <Input label="Full name" name="fullName" required autoComplete="off" />
-      <Input label="School email" name="email" type="email" required autoComplete="off" />
+      <Input label="Email" name="email" type="email" required autoComplete="off" />
+      <Input
+        label="Username (optional)"
+        name="username"
+        autoComplete="off"
+        autoCapitalize="none"
+        helper="Leave empty to use the part of the email before @. Letters, numbers, dots, dashes."
+      />
       <fieldset className={`${styles.form} ${styles.fieldset}`}>
         <legend className={styles.personName}>Groups</legend>
         <div className={styles.checkList}>
@@ -65,6 +72,7 @@ function InviteForm({
           ))}
         </div>
       </fieldset>
+      <Checkbox label="Email the invitation now (the link works for 30 days)" name="sendInvitation" defaultChecked />
       {state.error && (
         <p className={styles.error} role="alert">
           {state.error}
@@ -72,7 +80,7 @@ function InviteForm({
       )}
       <div className={styles.formActions}>
         <Button type="submit" disabled={pending}>
-          {pending ? "Sending…" : "Send invite"}
+          {pending ? "Saving…" : "Add user"}
         </Button>
         <Button variant="secondary" onClick={onDone}>
           Cancel

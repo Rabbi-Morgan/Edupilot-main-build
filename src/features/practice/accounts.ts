@@ -6,7 +6,7 @@ import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
 import { practiceAccounts, practiceSessions, practiceTokens, type PracticeAccount, type PracticeTokenKind } from "@/db/schema";
 import { randomToken, sha256 } from "@/features/auth/crypto";
-import { isValidEmail, normaliseEmail } from "@/features/auth/sign-in";
+import { isValidEmail, normaliseEmail } from "@/features/auth/identifiers";
 import { InputError } from "@/lib/input-error";
 import { hashPassword, passwordProblem, verifyPassword } from "./password";
 

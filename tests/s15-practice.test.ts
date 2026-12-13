@@ -4,10 +4,10 @@
 // with instant feedback (and no answer before answering), flags, the school link's checks,
 // and that the school app's restricted role cannot read the central practice tables.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { addGuardianAccounts } from "@/features/users/service";
 import { eq } from "drizzle-orm";
 import { classArms, practiceAccounts, practiceQuestions, users } from "@/db/schema";
 import { withSchool } from "@/db/tenant";
-import { ensureParentAccounts } from "@/features/auth/sign-in";
 import { ForbiddenError, type Actor } from "@/features/permissions/actor";
 import { NotYourChildError } from "@/features/portal/children";
 import {
@@ -154,7 +154,8 @@ describe("Edupilot Practice (database)", () => {
       (await createPupil(admin, { firstName, lastName: "Yusuf", dateOfBirth: "2012-03-14", gender: "female", classArmId: arm, admissionDate: "", homeAddress: "", guardian: { fullName: `Parent of ${firstName}`, relationship: "Mother", phone: email === "yusuf@example.com" ? "08035550142" : "08035550999", email } }, t.db)).id;
     kid.amina = await add("Amina", "yusuf@example.com");
     kid.other = await add("Bola", "someone@example.com");
-    await ensureParentAccounts(t.db, "yusuf@example.com");
+    // Parent accounts are made by the Administrator from guardians' emails (passwords change).
+    await addGuardianAccounts(admin, t.db);
     const [parentUser] = await t.db.select().from(users).where(eq(users.email, "yusuf@example.com"));
     parent = await actorFor(t.db, parentUser);
   });

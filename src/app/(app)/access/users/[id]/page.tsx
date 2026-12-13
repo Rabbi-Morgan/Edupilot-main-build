@@ -1,15 +1,19 @@
-// /access/users/[id] — one person: their groups and whether their account is on.
+// /access/users/[id] — one person: username, account status (never a password), invitation,
+// groups and whether their account is on.
 // Anyone with "View users" can look; only "Manage users and roles" can change (checked
 // again on the server in users/service.ts). Not in Figma (docs/DESIGN-GAPS.md).
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ActionForm } from "@/components/ActionForm/ActionForm";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { Icon } from "@/components/Icon/Icon";
 import { StatusChip } from "@/components/StatusChip/StatusChip";
 import { requirePermission } from "@/features/auth/current-user";
 import { can } from "@/features/permissions/actor";
+import { sendInvitationAction } from "@/features/users/actions";
 import { getUser, listGroups } from "@/features/users/service";
+import { ACCOUNT_TONE } from "@/features/users/ui/account-tone";
 import { AccountStatusForm, UserGroupsForm } from "@/features/users/ui/ManageUser";
 import styles from "@/features/users/ui/access.module.css";
 import { formatWhen } from "@/lib/format";
@@ -43,16 +47,25 @@ export default async function ManageUserPage({ params }: PageProps<"/access/user
           <div>
             <h1 className={styles.title}>{user.fullName}</h1>
             <p className={styles.subtitle}>
-              {user.email} · Last sign-in {formatWhen(user.lastSignInAt).toLowerCase()}
+              {user.email} · username <strong>{user.username}</strong> · Last sign-in {formatWhen(user.lastSignInAt).toLowerCase()}
             </p>
           </div>
         </div>
-        <StatusChip
-          tone={user.status === "active" ? "success" : user.status === "invited" ? "warning" : "neutral"}
-        >
-          {user.status === "active" ? "Active" : user.status === "invited" ? "Invite sent" : "Disabled"}
-        </StatusChip>
+        <StatusChip tone={ACCOUNT_TONE[user.account]}>{user.account}</StatusChip>
       </header>
+
+      {canManage && user.status === "invited" && (
+        <section className={styles.card} aria-label="Invitation">
+          <ActionForm action={sendInvitationAction} submitLabel={user.account === "Not invited yet" ? "Send invitation" : "Send a new invitation"} pendingLabel="Sending…">
+            <input type="hidden" name="userId" value={user.id} />
+            <p className={styles.personEmail}>
+              {user.account === "Invited"
+                ? "An invitation is waiting. Sending a new one cancels the old link."
+                : "Emails a link to set a password. It works once, for 30 days."}
+            </p>
+          </ActionForm>
+        </section>
+      )}
 
       <UserGroupsForm
         userId={user.id}

@@ -33,8 +33,8 @@ read and edit. Clarity over cleverness.
   `school_notes` policy in `drizzle/0001_tenant_rls.sql`), grants to `edupilot_app`, and a
   tenant-isolation test.
 - Never query a tenant table with `getDb()` directly. Use `withSchool(schoolId, tx => ...)`.
-  The only exceptions are the sign-in lookups in `src/features/auth/sign-in.ts` and
-  `sessions.ts`, and the public application form's school lookup in
+  The only exceptions are the sign-in lookups in `src/features/auth/sign-in.ts`,
+  `account-links.ts` (invitation and reset pages), `my-password.ts` and `sessions.ts`, and the public application form's school lookup in
   `src/features/admissions/public.ts`, and the list of schools in the message tick
   (`src/features/notices/tick.ts`), and the result link lookup by token
   (`src/features/result-links/viewer.ts`), all marked "CROSS-SCHOOL ACCESS".
@@ -95,7 +95,8 @@ src/
     r/[token]/            public result link page (last four digits, then the card)
     jobs/tick/            POST /jobs/tick — the message tick (and S16 mock auto-submit), called by a scheduler with CRON_SECRET
     apply/[slug]/         public online application form (no sign-in), done page, logo
-    sign-in/, welcome/    sign-in screens (Figma A02); auth/link/ is the Sign in button page for the emailed link
+    sign-in/, welcome/    password sign-in (Figma A02 layout); invite/ (set your password), forgot-password/,
+                          reset-password/; signed-in Account → Password is (app)/account/password
     no-access/            shown when a page needs a permission you do not have
     school/logo/          GET /school/logo — the signed-in school's logo
     health/               /health — app and database status; /health/check — JSON for an uptime checker (S17)
@@ -106,9 +107,12 @@ src/
                           ActionForm (small server-action form with error / saved message),
                           PageHeader (page title bar), Button/ButtonLink (link styled as a button)
   features/<feature>/     service.ts (rules + queries), actions.ts (server actions), ui/
-    auth/                 sign-in, sessions, cookies, getActor/requireActor/requirePermission
+    auth/                 passwords: sign-in.ts (identifier + password, lockout), account-links.ts (invitations,
+                          resets), password.ts (argon2id, rules), my-password.ts, identifiers.ts; sessions,
+                          cookies, getActor/requireActor/requirePermission. Hashes live in user_passwords
+                          (no grant for the app role)
     permissions/          permission catalogue, Actor + assertCan, matrix
-    users/                users and groups
+    users/                users and groups; invitations (sendInvitation), account-status.ts, usernames.ts
     audit/                recordAudit(), audit log list
     email/                sendEmail() (dev inbox or Resend)
     setup/                school profile, theme, logo, sessions/terms, classes, subjects,
@@ -184,7 +188,7 @@ docs/                     architecture, data model, API, decisions, design map/g
 | Create an empty SQL migration (for RLS, grants) | `npx drizzle-kit generate --custom --name=<name>` |
 | Apply migrations | `npm run db:migrate` |
 | Browse the database | `npm run db:studio` |
-| Make a school's first Administrator | `npm run admin:create -- you@example.com "Your Name"` (add a school slug to target another school) |
+| Make a school's first Administrator | `npm run admin:create -- you@example.com "Your Name"` (add a school slug to target another school); prints an invitation link to set a password |
 | Make a Practice team editor | `npm run practice:editor -- you@example.com "Your Name"` (prints a link to choose a password) |
 | See emails in development | http://localhost:3000/dev/mail (or the terminal); SMS / WhatsApp show there too |
 | Stop the dev message tick | `EDUPILOT_DEV_TICK=off` in `.env.local` |
