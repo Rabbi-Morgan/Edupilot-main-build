@@ -82,17 +82,25 @@ export function gradeKeyText(bands: SchemeBand[]): string {
   return bands.map((b) => (b.min === 0 ? `${b.grade} below ${b.max + 1}` : `${b.grade} ${b.min} to ${b.max}`)).join(" · ");
 }
 
+// S22: a signature line. Once the class is approved it carries the signature frozen then
+// (class teacher, Director); before that, or with none saved, the person's name.
+export function SignLine({ name, image, role }: { name: string; image: string | null | undefined; role: string }) {
+  return (
+    <div className={styles.signature}>
+      <div className={styles.signName}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small PNG data URL frozen at approval */}
+        {image ? <img className={styles.signImage} src={image} alt={`Signature of ${name || role}`} /> : name}
+      </div>
+      <p className={styles.signRole}>{image && name ? `${role} · ${name}` : role}</p>
+    </div>
+  );
+}
+
 export function SignatureFooter({ data }: { data: ClassCards }) {
   return (
     <footer className={styles.footer}>
-      <div className={styles.signature}>
-        <div className={styles.signName}>{data.classTeacher}</div>
-        <p className={styles.signRole}>Class teacher</p>
-      </div>
-      <div className={styles.signature}>
-        <div className={styles.signName}>{data.headName}</div>
-        <p className={styles.signRole}>Head of School</p>
-      </div>
+      <SignLine name={data.classTeacher} image={data.approval?.signatures.classTeacher} role="Class teacher" />
+      <SignLine name={data.headName} image={data.approval?.signatures.director} role="Head of School" />
       {data.approval && (
         <p className={styles.approved}>
           ✓ Approved by {data.approval.by} · {data.approval.on}

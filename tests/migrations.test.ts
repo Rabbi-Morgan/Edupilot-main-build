@@ -102,6 +102,7 @@ describe("migrations", () => {
       "school_profiles",
       "schools",
       "sessions",
+      "signatures",
       "staff",
       "subject_results",
       "subject_teachers",
@@ -138,8 +139,8 @@ describe("migrations", () => {
         'messaging_channels', 'result_links', 'result_link_events', 'vehicles', 'bus_crew', 'transport_zones', 'routes',
         'route_stops', 'transport_assignments', 'transport_changes', 'mock_results', 'promotion_rules',
         'promotion_steps', 'promotion_runs', 'promotion_pupils', 'promotion_arm_reviews', 'import_batches',
-        'history_results', 'id_cards') order by relname`;
-    expect(rows).toHaveLength(66);
+        'history_results', 'id_cards', 'signatures') order by relname`;
+    expect(rows).toHaveLength(67);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 

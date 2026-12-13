@@ -72,7 +72,7 @@ src/
   app/                    Next.js routes
     (app)/                signed-in pages; layout.tsx checks sign-in and builds the menu; page.tsx is "/", the home dashboard
       access/             /access/users, /users/[id], /groups, /permissions, /audit
-      account/sessions/   /account/sessions — your signed-in devices
+      account/sessions/   /account/sessions — your signed-in devices; account/signature/ — My signature (S22)
       setup/              /setup/profile, /terms, /classes, /assignments, /grading, /notifications, /admissions, /calendar, /attendance
       pupils/             /pupils, /new, /[id], /[id]/edit, /[id]/photo, /guardians, /families, /import (+ bulk photos), /id-cards (S21)
       staff/              /staff, /staff/new, /staff/[id]
@@ -130,6 +130,7 @@ src/
     setup/                school profile, theme, logo, sessions/terms, classes, subjects,
                           grading, notification switches (one file each)
     pupils/               pupils, School IDs, families + QR, guardians, CSV import, bulk photos (setPupilPhotoByFileName)
+    signatures/           S22 My signature: service.ts (save, frozen at approval, images for cards), ui/SignaturePad.tsx
     id-cards/             S21 pupil ID cards: rules.ts (designs, PUPIL: QR, status, photo file names), service.ts (design,
                           print log, report lost, gate lookup), actions.ts, ui/IdCard.tsx (three Figma designs)
     staff/                staff records, teacher assignments

@@ -14,6 +14,7 @@ import { mayOpenReports } from "@/features/reports/access";
 import { mayOpenResultLinks } from "@/features/result-links/links";
 import { transportMenu } from "@/features/transport/access";
 import { mayUseIdCards } from "@/features/id-cards/rules";
+import { signatureRole } from "@/features/signatures/service";
 
 type Rule = (actor: Actor) => boolean;
 
@@ -76,6 +77,8 @@ export const STAFF_MENU: MenuModule[] = [
       { href: "/results/reports", label: "Report cards", show: mayOpenReports },
       { href: "/results/links", label: "Result links", show: mayOpenResultLinks },
       { href: "/results/practice", label: "Practice results", show: mayViewPracticeResults },
+      // S22 (Figma A07.22 / A07.23). Not in the A07 sidebars (docs/DESIGN-GAPS.md).
+      { href: "/account/signature", label: "My signature", show: (a) => signatureRole(a) !== null },
     ],
   },
   // Figma A10 (S14).

@@ -14,6 +14,7 @@ import { allArms, armInfo, armSubjects, openTerm, type Arm } from "./access";
 import { averageOf, totalOf } from "./calc";
 import { termScheme } from "./schemes";
 import { addHistory, approvalOf, approvedArms, submittedSheets } from "./state";
+import { signaturesForApproval } from "@/features/signatures/service";
 
 export type ClassStatus = "approved" | "ready" | "missing" | "not_started";
 
@@ -176,7 +177,9 @@ async function approveOne(tx: TenantTx, actor: Actor, termId: string, arm: Arm) 
   if (missing.length > 0) {
     throw new InputError(`${arm.label} cannot be approved until every subject is submitted. Missing: ${missing.join(", ")}.`);
   }
-  await tx.insert(classApprovals).values({ schoolId: actor.schoolId, termId, classArmId: arm.id, approvedBy: actor.userId });
+  // S22: the class teacher's and the Director's signatures are frozen onto the cards now.
+  const signed = await signaturesForApproval(tx, arm.id, actor);
+  await tx.insert(classApprovals).values({ schoolId: actor.schoolId, termId, classArmId: arm.id, approvedBy: actor.userId, ...signed });
   await addHistory(tx, actor, { termId, armId: arm.id, action: "approved", detail: `All ${list.length} subjects approved` });
   await auditAs(tx, actor, {
     action: "results.approved",

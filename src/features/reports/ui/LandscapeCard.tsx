@@ -7,7 +7,7 @@
 import { formatDay } from "@/lib/format";
 import type { ClassCards, PupilCard } from "../cards";
 import { examKeyOf, formatDays, type CardSubjectRow } from "../card-calc";
-import { CardHeader, GradeChip, Mark, PreviewStrip, PupilPhoto } from "./CardParts";
+import { CardHeader, GradeChip, Mark, PreviewStrip, PupilPhoto, SignLine } from "./CardParts";
 import { ScoreChart } from "./ScoreChart";
 import styles from "./report-card.module.css";
 
@@ -202,14 +202,16 @@ export function LandscapeCard({ data, card }: { data: ClassCards; card: PupilCar
           </div>
         </section>
         <footer className={styles.footer}>
-          <div className={styles.signature}>
-            <div className={styles.signName}>{data.classTeacher}</div>
-            <p className={styles.signRole}>Class teacher signature{data.approval ? ` · Date: ${data.approval.on}` : ""}</p>
-          </div>
-          <div className={styles.signature}>
-            <div className={styles.signName}>{data.headName}</div>
-            <p className={styles.signRole}>Head of School signature{data.approval ? ` · Date: ${data.approval.on}` : ""}</p>
-          </div>
+          <SignLine
+            name={data.classTeacher}
+            image={data.approval?.signatures.classTeacher}
+            role={`Class teacher signature${data.approval ? ` · Date: ${data.approval.on}` : ""}`}
+          />
+          <SignLine
+            name={data.headName}
+            image={data.approval?.signatures.director}
+            role={`Head of School signature${data.approval ? ` · Date: ${data.approval.on}` : ""}`}
+          />
           <div className={styles.nextTerm}>
             <span className={styles.reportTitle}>Next term begins</span>
             <p className={styles.nextTermDate}>{data.nextTermBegins ? formatDay(data.nextTermBegins) : "To be announced"}</p>

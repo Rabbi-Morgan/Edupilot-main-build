@@ -239,6 +239,14 @@
   border-bottom: 1px solid var(--color-border-strong);
   font: italic 400 13pt var(--font-heading);
 }
+/* S22: the signature image sits on the line, as Figma A07.22 "How it prints". */
+.signImage {
+  display: block;
+  max-width: 100%;
+  height: 12mm;
+  object-fit: contain;
+  object-position: left bottom;
+}
 .signRole {
   margin: 1.5mm 0 0;
   color: var(--color-text-secondary);
