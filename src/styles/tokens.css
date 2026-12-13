@@ -89,6 +89,13 @@
   /* Collapsed sidebar: icons only (owner's spec, not in Figma; DESIGN-GAPS) */
   --sidebar-width-collapsed: 72px;
   --topbar-height: 72px;
+
+  /* Platform Console sidebar (Figma P01 sidebar 2173:1424; raw values there, no Figma variable) */
+  --console-sidebar-bg: #0f1b3d;
+  --console-sidebar-text: #e2e8f0;
+  --console-sidebar-muted: #9eadc7;
+  --console-sidebar-active: #ffffff1f;
+  --console-sidebar-border: #ffffff40;
 }
 
 /* Indigo is spelled out again so an element inside a teal or rose school can still show

@@ -336,20 +336,20 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| P01 Console / Schools and onboarding · Desktop 1440 | 2032:2 | Screen, desktop layout | None (confirm with owner) | No sprint covers the platform console |
-| P01.2 Add school: licence · Desktop 1440 | 2071:131 | Screen, desktop layout | None (confirm with owner) | No sprint covers the platform console |
-| P02 Licences and renewals · Desktop 1440 | 2071:294 | Screen, desktop layout | None (confirm with owner) | No sprint covers the platform console |
-| P03 Support access · Desktop 1440 | 2071:510 | Screen, desktop layout | None (confirm with owner) | No sprint covers the platform console |
-| P01.m1 Schools · Mobile 375 | 2071:686 | Screen, mobile layout | None (confirm with owner) | No sprint covers the platform console |
-| P01.m2 School detail · Mobile 375 | 2071:756 | Screen, mobile layout | None (confirm with owner) | No sprint covers the platform console |
-| P02.m Licences · Mobile 375 | 2071:824 | Screen, mobile layout | None (confirm with owner) | No sprint covers the platform console |
-| P03.m Support access · Mobile 375 | 2071:889 | Screen, mobile layout | None (confirm with owner) | No sprint covers the platform console |
-| P04 Operations and releases · Desktop 1440 | 2072:460 | Screen, desktop layout | None (confirm with owner) | No sprint covers the platform console |
-| P05 Platform audit · Desktop 1440 | 2072:669 | Screen, desktop layout | None (confirm with owner) | No sprint covers the platform console |
-| P06 Data export and erasure · Desktop 1440 | 2072:867 | Screen, desktop layout | None (confirm with owner) | No sprint covers the platform console |
-| P04.m Operations · Mobile 375 | 2072:1054 | Screen, mobile layout | None (confirm with owner) | No sprint covers the platform console |
-| P05.m Platform audit · Mobile 375 | 2072:1128 | Screen, mobile layout | None (confirm with owner) | No sprint covers the platform console |
-| P06.m Erasure request · Mobile 375 | 2072:1194 | Screen, mobile layout | None (confirm with owner) | No sprint covers the platform console |
+| P01 Console / Schools and onboarding · Desktop 1440 | 2032:2 | Screen, desktop layout | Console slice 1 | Built: `/console/schools` (gaps #162, #163) |
+| P01.2 Add school: licence · Desktop 1440 | 2071:131 | Screen, desktop layout | Console slice 1 | Built without the licence step: `/console/schools/new` (gap #164) |
+| P02 Licences and renewals · Desktop 1440 | 2071:294 | Screen, desktop layout | Console, later | Not built (BACKLOG) |
+| P03 Support access · Desktop 1440 | 2071:510 | Screen, desktop layout | Console, later | Not built (BACKLOG) |
+| P01.m1 Schools · Mobile 375 | 2071:686 | Screen, mobile layout | Console slice 1 | Built: `/console/schools` at phone width |
+| P01.m2 School detail · Mobile 375 | 2071:756 | Screen, mobile layout | Console slice 1 | Built: `/console/schools/[id]` (gap #165) |
+| P02.m Licences · Mobile 375 | 2071:824 | Screen, mobile layout | Console, later | Not built (BACKLOG) |
+| P03.m Support access · Mobile 375 | 2071:889 | Screen, mobile layout | Console, later | Not built (BACKLOG) |
+| P04 Operations and releases · Desktop 1440 | 2072:460 | Screen, desktop layout | Console slice 1 | Built from app data: `/console/operations` (gap #166) |
+| P05 Platform audit · Desktop 1440 | 2072:669 | Screen, desktop layout | Console, later | Not built (BACKLOG) |
+| P06 Data export and erasure · Desktop 1440 | 2072:867 | Screen, desktop layout | Console, later | Not built (BACKLOG) |
+| P04.m Operations · Mobile 375 | 2072:1054 | Screen, mobile layout | Console slice 1 | Built: `/console/operations` at phone width |
+| P05.m Platform audit · Mobile 375 | 2072:1128 | Screen, mobile layout | Console, later | Not built (BACKLOG) |
+| P06.m Erasure request · Mobile 375 | 2072:1194 | Screen, mobile layout | Console, later | Not built (BACKLOG) |
 
 ### 22 — Q Practice (page 2017:280)
 

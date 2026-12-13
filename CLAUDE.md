@@ -37,7 +37,8 @@ read and edit. Clarity over cleverness.
   `account-links.ts` (invitation and reset pages), `my-password.ts` and `sessions.ts`, and the public application form's school lookup in
   `src/features/admissions/public.ts`, and the list of schools in the message tick
   (`src/features/notices/tick.ts`), and the result link lookup by token
-  (`src/features/result-links/viewer.ts`), all marked "CROSS-SCHOOL ACCESS".
+  (`src/features/result-links/viewer.ts`), and the Platform Console (`src/features/platform/`: school
+  list, counts and status only), all marked "CROSS-SCHOOL ACCESS".
 - S17 operations tables (`rate_limit_hits`, `app_errors`, `job_runs`, `src/features/operations/`) are
   central, read on the owner connection, marked "CENTRAL OPERATIONS DATA"; never put school data in them.
 - Edupilot Practice (`src/features/practice/`, S15) is central, not tenant, data: its `practice_*`
@@ -46,6 +47,10 @@ read and edit. Clarity over cleverness.
   through `withSchool` (the parent's own child) or the marked school list.
   S16: a linked pupil's finished mock is copied into the school's `mock_results` tenant table
   inside `withSchool` (`src/features/practice/sync.ts`); the school app reads only that copy.
+- Platform Console (`/console`, `src/features/platform/`) has its own owner accounts, sessions and cookie
+  (`platform_*` tables, no school_id, no grant for the school app's role). Every console page and action starts
+  with `requireOwner()`; every owner action calls `recordPlatformAudit(tx, ...)` in the same transaction.
+  Design: `docs/PLATFORM-CONSOLE.md`.
 - Every server action gets the person with `requireActor()` and calls a service function that
   starts with `assertCan(actor, "<permission>")`. Pages use `requirePermission()`.
 - Every change that must be audited calls `recordAudit(tx, ...)` inside the same `withSchool`
@@ -88,6 +93,8 @@ src/
                           /forgot, /reset, /enter (parent's one-time link), /image/[id]; /practice/team/* for editors
                           (questions, formats, import, passages, schools, mocks, codes);
                           S16: /practice/mocks, /exam/[id] (timed mock), /results (+ /[id]), /redeem
+    console/              Platform Console (own sign-in and cookie): /console/sign-in, /password (one-time link),
+                          /schools (P01), /schools/new (P01.2), /schools/[id] (suspend), /operations (P04)
     gate/                 /gate — phone gate scanner (full screen, outside the menu layout)
     print/report-cards/   A4 report cards to print or save as PDF (outside the menu layout)
     print/receipts/       A4 receipt for a confirmed payment (outside the menu layout)
@@ -153,6 +160,9 @@ src/
                           pupil history), actions.ts, ui/ImportHistory.tsx
     operations/           central (S17): rate-limit.ts, client-ip.ts, errors.ts (app_errors + alert email), jobs.ts (job_runs)
     navigation/           menu.ts: the one menu config (modules, icons, pages, who sees them, phone tabs)
+    platform/             Platform Console, central: accounts.ts + session.ts (owner sign-in), audit.ts
+                          (platform_audit), schools.ts (list, add school + first Administrator, suspend; CROSS-SCHOOL),
+                          operations.ts (P04 health from app_errors, job_runs), actions.ts, ui/
     dashboard/            home dashboards: rules.ts (role, greeting), home.ts (getHome), school-day.ts, waiting.ts,
                           money.ts, teaching.ts (each reuses its feature's service), ui/
   lib/                    names.ts (greetingName), format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
@@ -168,6 +178,7 @@ src/
 drizzle/                  SQL migrations (generated + hand-written RLS, group seeding)
 scripts/create-admin.mjs  npm run admin:create — first Administrator for a school
 scripts/create-practice-editor.mjs  npm run practice:editor — a Practice team editor
+scripts/create-console-owner.mjs  npm run console:owner — a Platform Console owner (prints a password link)
 scripts/backup/           lib.mjs (encrypt, pg tools), backup.mjs, restore.mjs, restore-drill.mjs (S17)
 tests/                    Vitest tests (env, migrations, tenant isolation); tests/load/ the opt-in load tests (6× Wakefield,
                           one school of 12,000 pupils and 5,000 staff)
@@ -193,6 +204,7 @@ docs/                     architecture, data model, API, decisions, design map/g
 | Apply migrations | `npm run db:migrate` |
 | Browse the database | `npm run db:studio` |
 | Make a school's first Administrator | `npm run admin:create -- you@example.com "Your Name"` (add a school slug to target another school); prints an invitation link to set a password |
+| Make a Platform Console owner | `npm run console:owner -- you@example.com "Your Name"` (prints a link to choose a password; then /console/sign-in) |
 | Make a Practice team editor | `npm run practice:editor -- you@example.com "Your Name"` (prints a link to choose a password) |
 | See emails in development | http://localhost:3000/dev/mail (or the terminal); SMS / WhatsApp show there too |
 | Stop the dev message tick | `EDUPILOT_DEV_TICK=off` in `.env.local` |

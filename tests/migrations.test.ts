@@ -58,6 +58,10 @@ describe("migrations", () => {
       "notification_settings",
       "open_days",
       "payments",
+      "platform_audit",
+      "platform_owners",
+      "platform_sessions",
+      "platform_tokens",
       "practice_accounts",
       "practice_answers",
       "practice_attempt_answers",
@@ -164,6 +168,17 @@ describe("migrations", () => {
     const grants = await testDb.sql`
       select table_name from information_schema.role_table_grants
       where grantee = 'edupilot_app' and table_name like 'practice_%'`;
+    expect(grants).toHaveLength(0);
+  });
+
+  it("turn on row-level security, with no grant, for the Platform Console tables", async () => {
+    const rows = await testDb.sql<{ relname: string; relrowsecurity: boolean }[]>`
+      select relname, relrowsecurity from pg_class where relname like 'platform_%' and relkind = 'r'`;
+    expect(rows).toHaveLength(4);
+    expect(rows.every((r) => r.relrowsecurity)).toBe(true);
+    const grants = await testDb.sql`
+      select table_name from information_schema.role_table_grants
+      where grantee = 'edupilot_app' and table_name like 'platform_%'`;
     expect(grants).toHaveLength(0);
   });
 

@@ -63,6 +63,8 @@ export async function findSession(db: Db, token: string): Promise<SessionInfo | 
         gt(sessions.expiresAt, now),
         // A disabled person is signed out everywhere at once.
         ne(users.status, "disabled"),
+        // Suspending a school (Platform Console) signs everyone there out at their next page.
+        ne(schools.status, "suspended"),
       ),
     )
     .limit(1);

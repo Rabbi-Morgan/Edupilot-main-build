@@ -25,3 +25,4 @@ export * from "./mock-results";
 export * from "./promotion";
 export * from "./operations";
 export * from "./history";
+export * from "./platform";

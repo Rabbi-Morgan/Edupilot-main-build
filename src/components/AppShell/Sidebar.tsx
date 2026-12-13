@@ -40,6 +40,8 @@ type SidebarProps = {
   onNavigate?: () => void;
   // Server action that signs out. Leave out (e.g. in the component preview) to hide it.
   signOutAction?: () => Promise<void>;
+  // The Platform Console's navy sidebar (Figma P01 sidebar 2173:1424).
+  dark?: boolean;
 };
 
 // ids must be valid and unique on the page; keys may contain "/".
@@ -56,7 +58,7 @@ export function Sidebar(props: SidebarProps) {
   }
 
   return (
-    <nav aria-label="Main menu" className={`${styles.sidebar} ${collapsed ? styles.collapsed : ""}`} data-collapsed={collapsed}>
+    <nav aria-label="Main menu" className={`${styles.sidebar} ${collapsed ? styles.collapsed : ""} ${props.dark ? styles.dark : ""}`} data-collapsed={collapsed}>
       <div className={styles.header}>
         {collapsed ? (
           <SchoolLogo name={schoolName} src={props.logoUrl} size={32} />

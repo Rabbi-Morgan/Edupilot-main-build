@@ -1,4 +1,8 @@
-# Platform Console: design note (draft, waiting for the owner's OK)
+# Platform Console: design note
+
+**Status:** confirmed by the owner on 2026-12-13 ("Yes, build it", with the recommended answers:
+separate owner accounts, P01 + Add school + P04 first, `schools.status` with suspend, 2-step
+sign-in in the next slice). Slice 1 is built; what is left is in docs/BACKLOG.md.
 
 The Platform Console is where the platform owner (you) manages every school: add a school,
 invite its first Administrator, and watch the service. Figma page 21 "P Platform Console"
@@ -51,8 +55,8 @@ Same pattern as Edupilot Practice (`src/features/practice/accounts.ts` + `sessio
 
 | Order | Frame | Route | Data |
 |---|---|---|---|
-| 0 | none in Figma (DESIGN-GAPS) | `/console/sign-in`, `/console/reset` | Practice sign-in layout with the console's dark sidebar colours |
-| 1 | P01 Schools · P01.m1 | `/console` | `schools` + pupil counts; status chip |
+| 0 | none in Figma (DESIGN-GAPS) | `/console/sign-in`, `/console/password` | The A02 / Q01.1 sign-in layout |
+| 1 | P01 Schools · P01.m1 | `/console/schools` | `schools` + pupil counts; status chip |
 | 2 | P01.2 Add school (steps 1 and 3 only) | `/console/schools/new` | inserts `schools` (the existing trigger `edupilot_seed_school` gives it its standard groups and default settings); invites the first Administrator: prints the link on screen and emails it (like `admin:create`) |
 | 3 | P04 Operations · P04.m | `/console/operations` | existing central `app_errors` (last 7 days, grouped by fingerprint), `job_runs` (message tick, backups), a database ping (`src/db/health.ts`) |
 
@@ -69,9 +73,8 @@ app does not control), platform audit screen (P05), data export and erasure (P06
 Import schools, the school's web address as a sub-domain (today schools sign in at the one
 address; the "web address" column shows `/apply/<slug>` until per-school addresses exist).
 
-## Questions for the owner
+## How to start
 
-1. Separate owner accounts as above (own table, cookie, CLI for the first owner)? Yes / change.
-2. First screens: P01 + Add school (without licence) + P04 Operations? Yes / change.
-3. Add `schools.status` with onboarding / active / suspended, and let Suspended block sign-in?
-4. 2-step sign-in: next slice (recommended), or required before the console ships?
+1. `npm run db:migrate`
+2. `npm run console:owner -- you@example.com "Your Name"` and open the printed link (24 hours).
+3. Choose a password; you land on `/console/schools`. Sign in again later at `/console/sign-in`.

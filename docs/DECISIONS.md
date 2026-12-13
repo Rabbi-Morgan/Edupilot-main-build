@@ -274,3 +274,17 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | "Make parent accounts for guardians" works on the whole list in a few queries per 500 guardians, with bulk audit records (`recordAudits`) | Five queries per guardian took too long for 15,000 guardians in one click. |
 | The staff record's "Sign-in account" choice leaves out accounts that are only in the Parent group | Otherwise the list holds thousands of parents. |
 | Pupil import stays at 2,000 rows per file | 12,000 pupils is six files; each file finishes well inside the time limit (see quality-targets.md). |
+
+## Platform Console (first slice)
+
+| Decision | Why |
+|---|---|
+| Owner accounts live in their own tables (`platform_owners`, `platform_sessions`, `platform_tokens`) with their own cookie (`edupilot_console`, path `/console`, sameSite strict, 12 hours), like Practice | A school account, whatever its permissions, has no console cookie, so it cannot reach the console. Owner's OK on docs/PLATFORM-CONSOLE.md (2026-12-13). |
+| Owners are made only with `npm run console:owner`, which prints a one-time 24-hour link; no sign-up page and no "Forgot password" email | Fewer ways in. Running the command again gives a fresh link. |
+| Owner passwords use the school app's argon2id code and rules; 5 wrong passwords lock the owner for 15 minutes, plus a per-network limit | No new library; the console can change every school, so it locks sooner than a school account (10). |
+| 2-step sign-in for owners is the next slice, not this one | Owner's choice. It needs no library (TOTP is an HMAC over the time, `node:crypto`). BACKLOG. |
+| Cross-school reads live only in `src/features/platform/`, on the owner connection, each marked "CROSS-SCHOOL ACCESS: platform console", and read only name, address, status and counts | "School records stay hidden here" (Figma P01). Support access (P03) will be the deliberate way into a school's records. |
+| Every owner action writes `platform_audit` in the same transaction; adding a school also writes the school's own `audit_log` | Owner's rule: every change is audited. The school can see who made its first Administrator. |
+| Add school is one transaction: the school row (trigger adds groups and defaults), platform audit, then the first Administrator through `withSchool` passed that transaction (a savepoint) | All or nothing: never a school without its Administrator. `withSchool` takes a transaction for this one case. |
+| `schools.status`: onboarding → active when the first invitation is accepted; suspended blocks sign-in, open sessions and links in `sign-in.ts`, `sessions.ts`, `account-links.ts` | One column, checked in the three places that let someone in. Nothing is deleted while suspended. |
+| The console reuses AppShell with `sidebarTone="dark"`, which re-sets the colour variables on the sidebar only | Figma's console sidebar is the school sidebar on navy (P01 2173:1424); one shell to maintain. |

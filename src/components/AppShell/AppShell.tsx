@@ -53,6 +53,8 @@ type AppShellProps = {
   contextChip?: string;
   // Server action for the sign-out button in the sidebar.
   signOutAction?: () => Promise<void>;
+  // "dark": the navy Platform Console sidebar (Figma P01, 2173:1424). Default: the school app's white one.
+  sidebarTone?: "light" | "dark";
   children: ReactNode;
 };
 
@@ -181,6 +183,7 @@ export function AppShell(props: AppShellProps) {
           }}
           onNavigate={() => setDrawerOpen(false)}
           signOutAction={props.signOutAction}
+          dark={props.sidebarTone === "dark"}
         />
       </div>
       {drawerOpen && <button type="button" className={styles.scrim} aria-label="Close menu" tabIndex={-1} onClick={closeDrawer} />}

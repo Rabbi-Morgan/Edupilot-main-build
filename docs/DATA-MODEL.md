@@ -393,6 +393,19 @@ promotion. `edupilot_app` may SELECT, INSERT, UPDATE batches and SELECT, INSERT,
 whether an alert email went out). `job_runs`: when each scheduled job last finished
 (`/health/check` reads the tick's). Details: `docs/sprints/S17/data-and-api.md`.
 
+### platform_owners, platform_sessions, platform_tokens, platform_audit, schools.status (Platform Console)
+
+**Central platform tables** (no school_id): RLS on with no policy and no grant to
+`edupilot_app`; used only by `src/features/platform/` on the owner connection.
+`platform_owners`: the people who run the platform (name, email, argon2id hash, failed
+attempts, locked until); made only by `npm run console:owner`. `platform_sessions`: their
+signed-in devices (token hash, 12 hours). `platform_tokens`: one-time "choose your password"
+links (hash, 24 hours, used at). `platform_audit`: every owner action (owner, action, summary,
+school and its name at the time, old and new value), append-only.
+`schools.status`: `onboarding` (added in the console, until the first invitation is accepted),
+`active` (default, every older school), `suspended` (no sign-in, sessions or links). Checked by
+a constraint. Design: `docs/PLATFORM-CONSOLE.md`.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A

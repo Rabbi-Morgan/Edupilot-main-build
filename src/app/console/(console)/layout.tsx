@@ -1,0 +1,52 @@
+// Every signed-in Platform Console page (Figma P01–P04). requireOwner() checks the console's own
+// cookie on the server; a school account has no such cookie, so it is sent to the console
+// sign-in, whatever its permissions in its school. Every service checks the owner again.
+// Licences, Support access, Platform audit and Data and erasure are not built yet
+// (docs/PLATFORM-CONSOLE.md, docs/DESIGN-GAPS.md), so they are not in the menu.
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { AppShell, type BottomNavTab, type SidebarLink } from "@/components/AppShell/AppShell";
+import { getEnv } from "@/config/env";
+import { consoleSignOutAction } from "@/features/platform/actions";
+import { requireOwner } from "@/features/platform/session";
+
+export const metadata: Metadata = { title: "Platform Console · Edupilot", robots: { index: false } };
+
+const NAV: SidebarLink[] = [
+  {
+    key: "console-schools",
+    href: "/console/schools",
+    icon: "school",
+    label: "Schools",
+    children: [
+      { href: "/console/schools", label: "All schools" },
+      { href: "/console/schools/new", label: "Add school" },
+      { href: "/console/schools?status=onboarding", label: "Onboarding" },
+      { href: "/console/schools?status=suspended", label: "Suspended" },
+    ],
+  },
+  { key: "console-operations", href: "/console/operations", icon: "sliders", label: "Operations", children: [{ href: "/console/operations", label: "System health" }] },
+];
+
+const TABS: BottomNavTab[] = [
+  { href: "/console/schools", icon: "school", label: "Schools" },
+  { href: "/console/schools/new", icon: "plus", label: "Add school" },
+  { href: "/console/operations", icon: "sliders", label: "Operations" },
+];
+
+export default async function ConsoleLayout({ children }: { children: ReactNode }) {
+  const owner = await requireOwner();
+  return (
+    <AppShell
+      schoolName="Platform Console"
+      user={{ name: owner.fullName, role: "Owner" }}
+      nav={NAV}
+      bottomNav={TABS}
+      contextChip={getEnv().IS_PRODUCTION ? "Production" : "Development"}
+      signOutAction={consoleSignOutAction}
+      sidebarTone="dark"
+    >
+      {children}
+    </AppShell>
+  );
+}

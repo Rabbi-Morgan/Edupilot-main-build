@@ -91,6 +91,8 @@ export async function findOpenLink(db: Db, token: string, kind: LinkKind, now = 
         isNull(accountLinks.revokedAt),
         gt(accountLinks.expiresAt, now),
         kind === "invitation" ? eq(users.status, "invited") : eq(users.status, "active"),
+        // No links work at a school the platform owner suspended.
+        ne(schools.status, "suspended"),
       ),
     )
     .limit(1);
@@ -127,6 +129,11 @@ export async function spendPasswordLink(
       .values({ userId: link.userId, schoolId: link.schoolId, hash, changedAt: now })
       .onConflictDoUpdate({ target: userPasswords.userId, set: { hash, changedAt: now } });
     await tx.update(users).set({ status: "active" }).where(and(eq(users.id, link.userId), ne(users.status, "disabled")));
+    // A school added in the Platform Console is "onboarding" until its first person (the
+    // Administrator invited there) sets a password.
+    if (input.kind === "invitation") {
+      await tx.update(schools).set({ status: "active" }).where(and(eq(schools.id, link.schoolId), eq(schools.status, "onboarding")));
+    }
     // A new password ends every other signed-in device, and cancels any other open link.
     await tx.update(sessions).set({ revokedAt: now }).where(and(eq(sessions.userId, link.userId), isNull(sessions.revokedAt)));
     await tx
