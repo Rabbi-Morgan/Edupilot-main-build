@@ -339,6 +339,15 @@ describe("notifications", () => {
       await expect(retryMessage(otherAdmin, one.id, undefined, t.db)).rejects.toThrow(InputError);
       const total = await runTick(lagos("2026-10-12", "07:00"), t.db);
       expect(total.errors).toBe(0);
+      // Several schools at once, every one reached.
+      expect(total.schoolsLeft).toBe(0);
+      expect(total.schools).toBeGreaterThanOrEqual(2);
+    });
+
+    it("a run past its time budget leaves the rest of the schools for the next run", async () => {
+      const total = await runTick(lagos("2026-10-12", "07:05"), t.db, { budgetMs: 0 });
+      expect(total.errors).toBe(0);
+      expect(total.schoolsLeft).toBe(total.schools);
     });
   });
 });
