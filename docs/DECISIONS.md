@@ -275,6 +275,13 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 | The staff record's "Sign-in account" choice leaves out accounts that are only in the Parent group | Otherwise the list holds thousands of parents. |
 | Pupil import stays at 2,000 rows per file | 12,000 pupils is six files; each file finishes well inside the time limit (see quality-targets.md). |
 
+## 100 schools
+
+| Decision | Why |
+|---|---|
+| The message tick runs 4 schools at a time and starts no new school after 4 minutes (`TICK_SCHOOLS_AT_ONCE`, `TICK_BUDGET_MS`); schools not reached wait for the next run, and the first school moves round each run | One after another, 100 schools on a busy morning could outlast the 5 minutes between runs. 4 leaves one of the pool's 5 connections for pages; every step is safe to repeat, so a late school loses 5 minutes, not messages. A run that leaves schools is logged for the owner |
+| `tests/load/load-100.test.ts` runs the app as 8 servers (8 pools of 5 connections) on one database | At peak the host starts several copies of the app; one pool of 5 would measure the test's own queue, not the database |
+
 ## Platform Console (first slice)
 
 | Decision | Why |

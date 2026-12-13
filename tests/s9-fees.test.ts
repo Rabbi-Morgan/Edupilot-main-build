@@ -11,7 +11,7 @@ import { devOutbox } from "@/features/email/send";
 import { addAdjustment, overrideFeeBlock, setInstalmentPlan } from "@/features/fees/adjustments";
 import { blockedPupils, resultsHiddenFromParents } from "@/features/fees/block";
 import { blockStartsOn, invoiceBlocks, overrideInForce, planOnSchedule } from "@/features/fees/block-rule";
-import { getFeesOverview, getInvoicePage, issueInvoices } from "@/features/fees/invoices";
+import { getFeesHomeSummary, getFeesOverview, getInvoicePage, issueInvoices } from "@/features/fees/invoices";
 import { getFeeSettings, listFeeItems, saveFeeItem, saveFeeSettings, type FeeItemInput } from "@/features/fees/items";
 import { allocate, feeLinesNet, invoiceStatus, paidNowByLine, type LedgerLine } from "@/features/fees/ledger-calc";
 import { naira, parseAmount } from "@/features/fees/money";
@@ -406,6 +406,27 @@ describe("fees and payments", () => {
       const two = await recordPayment(office, { invoiceId: invoiceOf.amina, reference: "R-2", amount: "11000", transferDate: "2026-10-20" }, DAY_43, t.db);
       await confirmPayment(accountant, { paymentId: two, amount: "" }, DAY_43, t.db);
       expect(devOutbox().length).toBe(before + 1);
+    });
+  });
+
+  describe("home dashboard fee totals (added up in the database)", () => {
+    it("match the fees overview, with a scholarship and confirmed, rejected and reversed payments", async () => {
+      const overview = await getFeesOverview(accountant, undefined, DAY_43, t.db);
+      const home = await getFeesHomeSummary(accountant, DAY_43, t.db);
+      expect(home.term.id).toBe(overview.term.id);
+      expect(overview.termTotals!.collected).toBeGreaterThan(0);
+      expect(home.termTotals).toEqual(overview.termTotals);
+      // Per level, billed and collected add up to the same totals.
+      const levels = home.byLevel!;
+      expect(levels.reduce((sum, l) => sum + l.billed, 0)).toBe(overview.termTotals!.billed);
+      expect(levels.reduce((sum, l) => sum + l.collected, 0)).toBe(overview.termTotals!.collected);
+      expect(home.toConfirm.map((c) => c.id).sort()).toEqual(overview.toConfirm.map((c) => c.id).sort());
+    });
+
+    it("the office sees the claims but no revenue", async () => {
+      const home = await getFeesHomeSummary(office, DAY_43, t.db);
+      expect(home.termTotals).toBeNull();
+      expect(home.byLevel).toBeNull();
     });
   });
 
