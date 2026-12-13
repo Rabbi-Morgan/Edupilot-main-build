@@ -4,7 +4,7 @@
 // these tables have no school_id. Row-level security is on with no policy and no grant, so the
 // school app's restricted role (withSchool) can never read them. Only src/features/platform/
 // uses them, on the owner connection (docs/PLATFORM-CONSOLE.md).
-import { date, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { schools } from "./schools";
 
 // owner: does everything · support: views and acknowledges only (checked on the server).
@@ -99,9 +99,100 @@ export const platformLicences = pgTable("platform_licences", {
   // "Pupils expected" from Add school step 1, for sizing the licence.
   pupilsExpected: integer("pupils_expected").notNull().default(0),
   paidOn: date("paid_on"),
+  // S24 (Figma P02): the next renewal date. Starts at the end of year one; Record payment moves
+  // it on a year. renewalReminderFor is the renewal date the 60-day reminder was sent for.
+  renewsOn: date("renews_on", { mode: "string" }),
+  renewalReminderFor: date("renewal_reminder_for", { mode: "string" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+// S24 licence invoices (Figma P02 "Send invoice", "Invoices"). The amount is typed by the owner.
+export const platformLicenceInvoices = pgTable("platform_licence_invoices", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  schoolId: uuid("school_id")
+    .notNull()
+    .references(() => schools.id, { onDelete: "cascade" }),
+  // LIC-2026-0001
+  number: text("number").notNull().unique(),
+  periodFrom: date("period_from", { mode: "string" }).notNull(),
+  periodTo: date("period_to", { mode: "string" }).notNull(),
+  amount: integer("amount").notNull(),
+  sentTo: text("sent_to").notNull().default(""),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  paidOn: date("paid_on", { mode: "string" }),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// S24 backups and restore drills, reported by the backup workflow (POST /jobs/backup-report).
+export const platformBackupRuns = pgTable(
+  "platform_backup_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // hourly · nightly · drill
+    kind: text("kind").notNull(),
+    ok: boolean("ok").notNull(),
+    detail: text("detail").notNull().default(""),
+    finishedAt: timestamp("finished_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("platform_backup_runs_finished_idx").on(table.finishedAt)],
+);
+
+// S24 release log kept by hand (owner's choice: the app cannot deploy itself). staged → live →
+// previous; Roll back makes the previous version live again.
+export type ReleaseStatus = "staged" | "live" | "previous";
+export const platformReleases = pgTable("platform_releases", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  version: text("version").notNull().unique(),
+  notes: text("notes").notNull().default(""),
+  status: text("status").$type<ReleaseStatus>().notNull().default("staged"),
+  // Release steps ticked before going live (keys from features/platform/releases.ts).
+  steps: text("steps").array().notNull().default([]),
+  wentLiveAt: timestamp("went_live_at", { withTimezone: true }),
+  createdBy: text("created_by").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// S24 hosting bills, entered by hand; a reminder 7 days before each is due.
+export const platformHostingBills = pgTable("platform_hosting_bills", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  provider: text("provider").notNull(),
+  amount: integer("amount").notNull(),
+  dueOn: date("due_on", { mode: "string" }).notNull(),
+  paidOn: date("paid_on", { mode: "string" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// S24 alert settings and the hosting card: one row (id = 1).
+export const platformSettings = pgTable("platform_settings", {
+  id: integer("id").primaryKey().default(1),
+  // Extra addresses for platform alerts, besides ALERT_EMAIL; comma separated.
+  alertEmails: text("alert_emails").notNull().default(""),
+  alertBackups: boolean("alert_backups").notNull().default(true),
+  alertRenewals: boolean("alert_renewals").notNull().default(true),
+  alertHosting: boolean("alert_hosting").notNull().default(true),
+  // "Visa ending 4821", and the month it expires ("2027-03").
+  cardLabel: text("card_label").notNull().default(""),
+  cardExpires: text("card_expires").notNull().default(""),
+  // Printed on licence invoices: where schools pay ("GTBank · 0123456789 · Edupilot Ltd").
+  invoiceBankDetails: text("invoice_bank_details").notNull().default(""),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// S24 alerts sent, so each is sent once: kind + key (a backup run id, a bill id and due date…).
+export const platformAlerts = pgTable(
+  "platform_alerts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").notNull(),
+    key: text("key").notNull(),
+    message: text("message").notNull(),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [unique("platform_alerts_kind_key_unique").on(table.kind, table.key), index("platform_alerts_sent_idx").on(table.sentAt)],
+);
 
 export type PlatformOwner = typeof platformOwners.$inferSelect;
 export type PlatformAuditEntry = typeof platformAudit.$inferSelect;
 export type PlatformLicence = typeof platformLicences.$inferSelect;
+export type PlatformRelease = typeof platformReleases.$inferSelect;

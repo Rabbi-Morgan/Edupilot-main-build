@@ -338,13 +338,13 @@ Each sprint updates this file with the node ids it actually used.
 |---|---|---|---|---|
 | P01 Console / Schools and onboarding · Desktop 1440 | 2032:2 | Screen, desktop layout | Console slice 1 | Built: `/console/schools` (gaps #162, #163) |
 | P01.2 Add school: licence · Desktop 1440 | 2071:131 | Screen, desktop layout | S19 | Built: step 2 of `/console/schools/new` (gap #172) |
-| P02 Licences and renewals · Desktop 1440 | 2071:294 | Screen, desktop layout | Console, later | Not built (S24 / S25) |
-| P03 Support access · Desktop 1440 | 2071:510 | Screen, desktop layout | Console, later | Not built (S24 / S25) |
+| P02 Licences and renewals · Desktop 1440 | 2071:294 | Screen, desktop layout | Console S24 | Built: `/console/licences`, `/console/licences/[schoolId]`, `/console/licences/invoices`, `/console/invoice/[id]` (gaps #186, #187) |
+| P03 Support access · Desktop 1440 | 2071:510 | Screen, desktop layout | Console S24 | Built: `/console/support`, `/console/support/[grantId]`; school side `/access/support` (gaps #188, #189) |
 | P01.m1 Schools · Mobile 375 | 2071:686 | Screen, mobile layout | Console slice 1 | Built: `/console/schools` at phone width |
 | P01.m2 School detail · Mobile 375 | 2071:756 | Screen, mobile layout | S19 | Built: `/console/schools/[id]` at phone width |
-| P02.m Licences · Mobile 375 | 2071:824 | Screen, mobile layout | Console, later | Not built (S24 / S25) |
-| P03.m Support access · Mobile 375 | 2071:889 | Screen, mobile layout | Console, later | Not built (S24 / S25) |
-| P04 Operations and releases · Desktop 1440 | 2072:460 | Screen, desktop layout | Console slice 1 | Built from app data: `/console/operations` (gap #166) |
+| P02.m Licences · Mobile 375 | 2071:824 | Screen, mobile layout | Console S24 | Built: `/console/licences` at phone width (table scrolls) |
+| P03.m Support access · Mobile 375 | 2071:889 | Screen, mobile layout | Console S24 | Built: `/console/support` at phone width |
+| P04 Operations and releases · Desktop 1440 | 2072:460 | Screen, desktop layout | Console slice 1 | Built: `/console/operations` + tabs `/backups`, `/releases`, `/hosting` (S24; gaps #166, #190) |
 | P05 Platform audit · Desktop 1440 | 2072:669 | Screen, desktop layout | Console, later | Not built (S24 / S25) |
 | P06 Data export and erasure · Desktop 1440 | 2072:867 | Screen, desktop layout | Console, later | Not built (S24 / S25) |
 | P04.m Operations · Mobile 375 | 2072:1054 | Screen, mobile layout | Console slice 1 | Built: `/console/operations` at phone width |

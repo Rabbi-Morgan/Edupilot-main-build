@@ -7,6 +7,11 @@
 #     BACKUP_DATABASE_URL  the production database (Supabase session pooler URL)
 #     BACKUP_PASSPHRASE    16+ characters, also kept in the owner's password manager
 #   Without them the job says so and stops, so it is safe before go-live.
+#   S24: each run, good or failed, is reported to the app (POST /jobs/backup-report), which shows
+#   it on Console → Operations and emails an alert when one fails. Needs two more secrets:
+#     EDUPILOT_URL  the app's address, e.g. https://app.edupilot.ng
+#     CRON_SECRET   the same value as the app's CRON_SECRET
+#   Without them the report step is skipped.
 #
 # drill: whenever the backup scripts change (and on demand), a full backup → restore → check
 #   on CI's own throwaway database, so the scripts are proven before they are needed.
@@ -67,6 +72,19 @@ jobs:
           path: backups/
           retention-days: ${{ github.event.schedule == '30 1 * * *' && 30 || 7 }}
           if-no-files-found: error
+      - name: Report the result to the app
+        if: always() && steps.ready.outputs.ok == 'true'
+        env:
+          EDUPILOT_URL: ${{ secrets.EDUPILOT_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          KIND: ${{ github.event.schedule == '30 1 * * *' && 'nightly' || 'hourly' }}
+          OK: ${{ job.status == 'success' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$EDUPILOT_URL" ] || [ -z "$CRON_SECRET" ]; then echo "Report skipped: EDUPILOT_URL or CRON_SECRET not set."; exit 0; fi
+          curl -fsS -X POST "$EDUPILOT_URL/jobs/backup-report" \
+            -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" \
+            --data "{\"kind\":\"$KIND\",\"ok\":$OK,\"detail\":\"$RUN_URL\"}"
 
   drill:
     if: github.event_name != 'schedule'
@@ -107,3 +125,15 @@ jobs:
         run: npm run db:migrate
       - name: Backup, restore into a clean database, check every table
         run: npm run backup:drill
+      - name: Report the drill to the app
+        if: always()
+        env:
+          EDUPILOT_URL: ${{ secrets.EDUPILOT_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          OK: ${{ job.status == 'success' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$EDUPILOT_URL" ] || [ -z "$CRON_SECRET" ]; then echo "Report skipped: EDUPILOT_URL or CRON_SECRET not set."; exit 0; fi
+          curl -fsS -X POST "$EDUPILOT_URL/jobs/backup-report" \
+            -H "Authorization: Bearer $CRON_SECRET" -H "Content-Type: application/json" \
+            --data "{\"kind\":\"drill\",\"ok\":$OK,\"detail\":\"$RUN_URL\"}"

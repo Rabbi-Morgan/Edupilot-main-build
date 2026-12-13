@@ -441,6 +441,19 @@ maintenance fee in naira, paid on, pupils expected); `schools.feature_*` (seven 
 P01.8; payroll off by default); and the tenant table `onboarding_files` (the pupil file checked
 in Add school, as CSV; RLS policy, SELECT only for `edupilot_app`, written by the console).
 
+S24 adds (central, RLS on, no grant): `platform_licences.renews_on` (next renewal; starts at the end
+of year one) and `renewal_reminder_for` (the renewal date the 60-day reminder went for);
+`platform_licence_invoices` (number `LIC-YYYY-NNNN` unique, school, period, amount, sent to,
+sent at, paid on); `platform_backup_runs` (kind hourly · nightly · drill, ok, detail, finished at);
+`platform_releases` (version unique, notes, status staged · live · previous, at most one live,
+steps ticked, went live at); `platform_hosting_bills` (provider, amount, due on, paid on);
+`platform_settings` (one row: alert emails and three switches, card label and expiry month,
+invoice bank details); `platform_alerts` (kind + key unique: each alert is sent once).
+Tenant tables: `support_grants` (requested by a console account, reason, scope pupils ·
+attendance · fees, hours 1–72, status requested · granted · declined · cancelled, decided by,
+ends at, ended at and by; SELECT and UPDATE for `edupilot_app`: the Administrator decides) and
+`support_views` (grant, who, page, when; SELECT only). Both written by the console.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A
