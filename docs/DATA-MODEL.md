@@ -393,6 +393,14 @@ promotion. `edupilot_app` may SELECT, INSERT, UPDATE batches and SELECT, INSERT,
 whether an alert email went out). `job_runs`: when each scheduled job last finished
 (`/health/check` reads the tick's). Details: `docs/sprints/S17/data-and-api.md`.
 
+### id_cards, school_profiles.id_card_design (S21)
+
+`id_cards` (tenant): one row per pupil ID card ever issued: pupil, `qr_token` (random, unique;
+the gate reads "PUPIL:<token>"), `replaces_id` (the lost card it replaced), `cancelled_at` (set
+when reported lost; the gate refuses it), print count and last print (when, who). At most one
+uncancelled card per pupil (partial unique index). Grants: SELECT, INSERT, UPDATE (never deleted).
+`school_profiles.id_card_design`: classic | bold | landscape (Figma A05.6 options A–C).
+
 ### platform_owners, platform_sessions, platform_tokens, platform_audit, schools.status (Platform Console)
 
 **Central platform tables** (no school_id): RLS on with no policy and no grant to

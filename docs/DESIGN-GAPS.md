@@ -49,7 +49,7 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 42 | No **Assign teacher** form on A03.4 | S3 | Modal: teacher, class-teacher arms, subject with arm checkboxes, remove chips | Assign teacher form |
 | 43 | **Pagination** on A05.1 is not a component | S3 | Previous / Next with "Page 2 of 8" | Pagination component |
 | 44 | No **photo capture/crop** screen | S3 | Take photo / Choose file; cropped square in the browser | Photo picker |
-| 45 | A05.1 **"Enrollments"** and A05.6 **ID cards** | S3 | Not built (BACKLOG) | — |
+| 45 | A05.1 **"Enrollments"** and A05.6 **ID cards** | S3 | Enrollments not built (BACKLOG); ID cards built in S21 | — |
 | 46 | A11 uses **New / Interview / Offered / Enrolled** columns and a Review queue / Entrance tests / Decisions submenu | S4 | The plan's Received / Test scheduled / Admitted columns, Declined as a filter, one Pipeline page (owner's choice) | Update A11 to the four statuses |
 | 47 | No **public online application form** or thank-you page | S4 | `/apply/<slug>`: school logo, name and theme, the shared form fields, reference shown after sending | Public application form (desktop and phone) |
 | 48 | No **New / Edit application** form | S4 | Card with the shared Text Field, Select and Date fields: child, class applied for, guardian, start date | Application form |
@@ -178,3 +178,6 @@ For each: what was built instead, and what to design. Remove a row once Figma co
 | 172 | P01.2 Licence: "Invoice is created on Continue"; "school can sign in after you mark the licence as paid"; web address as `<slug>.edupilot.app` | S19 | Licence saved with the school; no invoice, sign-in not tied to payment (S24); the web address is the slug (#163) | Built with P02 in S24 |
 | 173 | P01.6 "Request support access" button; Renewal due status and "Reminder sent 60 days before" | S19 | Privacy card text only; licence card without reminders | P03 and P02 (S24) |
 | 174 | P01.9 Import schools: no Administrator name column | S19 | Optional "Administrator name" column; without it the account is called "School Administrator" | Add the column to the frame |
+| 175 | A05.6 ID cards: not in the A05.1 sidebar; no "Report lost" action (the list shows "Lost, reissued"); no class picker; "Blue house" on the card | S21 | "ID cards" added under Pupils and families; a Report lost button cancels the card's QR and issues a new one; a Class select above the list; no house field yet (BACKLOG), the class alone is printed | Add the menu item, lost-card action and class picker to the frame |
+| 176 | Bulk pupil photos (plan S21 "photo in import"): no frame | S21 | A "Pupil photos" card under Import pupils: choose many files named by School ID, a result line per file | Frame for bulk photos |
+| 177 | A05.6 print sheet and single-card PDF: no frame | S21 | `/print/id-cards`: A4, real card size, 9 portrait or 8 landscape per side, fronts then mirrored backs for two-sided printing; Print or save as PDF | Frame for the print sheet |

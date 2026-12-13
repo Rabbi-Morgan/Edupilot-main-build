@@ -10,7 +10,8 @@ import styles from "./people.module.css";
 const SIZE = 400;
 const TARGET_BYTES = 120 * 1024;
 
-async function toSquareJpeg(file: File): Promise<Blob> {
+// Also used by bulk photos on Import pupils (PhotoImport).
+export async function toSquareJpeg(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   if (bitmap.width < 300 || bitmap.height < 300) throw new Error("The photo must be at least 300 × 300 px.");
   const side = Math.min(bitmap.width, bitmap.height);

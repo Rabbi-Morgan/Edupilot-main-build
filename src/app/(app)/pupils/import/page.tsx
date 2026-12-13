@@ -1,11 +1,12 @@
 // /pupils/import — Figma A05.3 Import pupils (desktop 2042:524, mobile 2049:2067).
 // A file checked by the platform owner when the school was added is offered first (no Figma
-// frame: an AlertBanner; DESIGN-GAPS).
+// frame: an AlertBanner; DESIGN-GAPS). S21: bulk pupil photos below the import.
 import type { Metadata } from "next";
 import { AlertBanner } from "@/components/AlertBanner/AlertBanner";
 import { requirePermission } from "@/features/auth/current-user";
 import { getOnboardingFile } from "@/features/pupils/onboarding-file";
 import { ImportPupils } from "@/features/pupils/ui/ImportPupils";
+import { PhotoImport } from "@/features/pupils/ui/PhotoImport";
 
 export const metadata: Metadata = { title: "Import pupils · Edupilot" };
 
@@ -24,6 +25,10 @@ export default async function ImportPupilsPage() {
         </AlertBanner>
       )}
       <ImportPupils />
+      {/* S21: photos for pupils already imported (no Figma frame; DESIGN-GAPS). */}
+      <div style={{ marginTop: 24 }}>
+        <PhotoImport />
+      </div>
     </>
   );
 }

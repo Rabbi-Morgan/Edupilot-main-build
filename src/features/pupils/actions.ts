@@ -8,7 +8,7 @@ import { ForbiddenError } from "@/features/permissions/actor";
 import { InputError } from "@/lib/input-error";
 import { addGuardian, removeGuardian, updateGuardian } from "./families";
 import { checkImport, runImport } from "./import";
-import { createPupil, setPupilPhoto, setPupilStatus, setPupilSubjects, updatePupil } from "./pupils";
+import { createPupil, setPupilPhotoByFileName, setPupilPhoto, setPupilStatus, setPupilSubjects, updatePupil } from "./pupils";
 
 export type PupilFormState = { error?: string; done?: boolean };
 
@@ -138,6 +138,23 @@ export async function runImportAction(_prev: ImportState, form: FormData): Promi
     return { fileName, result };
   } catch (error) {
     if (error instanceof InputError || error instanceof ForbiddenError) return { error: error.message, fileName, csv };
+    throw error;
+  }
+}
+
+// S21 bulk photos: one photo per call (the browser sends them one after another, each already
+// made 400 × 400 under 120 KB), named by School ID.
+export type PhotoImportResult = { name?: string; error?: string };
+export async function importPhotoAction(form: FormData): Promise<PhotoImportResult> {
+  const actor = await requireActor();
+  const file = form.get("photo");
+  if (!(file instanceof File) || file.size === 0) return { error: "No photo was sent." };
+  try {
+    const name = await setPupilPhotoByFileName(actor, text(form, "fileName"), Buffer.from(await file.arrayBuffer()));
+    revalidatePath("/pupils", "layout");
+    return { name };
+  } catch (error) {
+    if (error instanceof InputError || error instanceof ForbiddenError) return { error: error.message };
     throw error;
   }
 }

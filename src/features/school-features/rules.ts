@@ -21,9 +21,9 @@ export const FEATURES: { key: FeatureKey; label: string; hint: string }[] = [
   { key: "parentPortal", label: "Parent portal", hint: "Parents see results, fees and attendance." },
 ];
 
-// Permissions that belong to a module. Payroll (S23) and ID cards (S21) have none yet; their
-// sprints add them here. Landscape cards and SMS are not permissions: reports/layouts.ts and
-// notices/channels.ts read those switches.
+// Permissions that belong to a module. Payroll (S23) has none yet; its sprint adds them here.
+// ID cards (S21), landscape cards and SMS are not permissions: id-cards/service.ts,
+// reports/layouts.ts and notices/channels.ts read those switches.
 const FEATURE_PERMISSIONS: Partial<Record<FeatureKey, string[]>> = {
   gate: ["attendance.gate"],
   fees: ["fees.view", "payments.confirm", "fees.items", "fees.override", "payments.record", "transport.fees", "transport.midterm"],

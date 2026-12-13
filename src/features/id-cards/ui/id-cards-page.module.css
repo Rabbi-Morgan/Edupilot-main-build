@@ -1,0 +1,152 @@
+/* /pupils/id-cards (Figma A05.6 2137:1017; phone A05.m6). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.sectionTitle {
+  margin: 0 0 12px;
+  padding: 0;
+  font: 600 16px/24px var(--font-heading);
+  color: var(--color-text-primary);
+}
+.designs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.design {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 12px 16px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 12px;
+  background: var(--color-bg-surface);
+  cursor: pointer;
+}
+.design:has(.radio:checked) {
+  border: 2px solid var(--brand-primary);
+  padding: 11px 11px 15px;
+}
+.design:has(.radio:focus-visible) {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+.radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+/* A small card: the printed size (54 mm) shown at about 0.65 on screen. */
+.preview {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0;
+  border-radius: 8px;
+  background: var(--color-bg-subtle);
+  zoom: 0.9;
+}
+.designName {
+  font: 600 15px/22px var(--font-heading);
+  color: var(--color-text-primary);
+}
+.designHint {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.inUse {
+  display: flex;
+}
+.classPicker {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  max-width: 420px;
+}
+.classPicker > :first-child {
+  flex: 1;
+}
+.rowActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.link {
+  font-weight: 600;
+  color: var(--brand-text);
+  text-decoration: none;
+}
+
+@media (max-width: 1023px) {
+  .designs {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The print sheet (/print/id-cards): A4, cards at real size. */
+.canvas {
+  min-height: 100vh;
+  background: var(--color-bg-canvas);
+}
+.toolbar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--color-border-default);
+  background: var(--color-bg-surface);
+}
+.toolbarTitle {
+  flex: 1;
+  font-weight: 600;
+}
+.sheet {
+  width: 210mm;
+  margin: 24px auto;
+  padding: 10mm;
+  background: var(--color-bg-surface);
+}
+.sheetTitle {
+  margin: 0 0 4mm;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4mm;
+  justify-content: center;
+}
+/* Duplex printing flips the sheet on its long edge, so each row of backs is in reverse order. */
+.backs {
+  flex-direction: row-reverse;
+  justify-content: center;
+}
+.pageBreak {
+  break-after: page;
+  margin-bottom: 10mm;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  .toolbar {
+    display: none;
+  }
+  .canvas {
+    background: none;
+  }
+  .sheet {
+    margin: 0;
+  }
+}

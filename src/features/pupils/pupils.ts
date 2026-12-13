@@ -12,6 +12,7 @@ import { parseDate, todayIso } from "@/lib/dates";
 import { InputError } from "@/lib/input-error";
 import { cleanGuardian, familyForGuardian, type GuardianInput } from "./families";
 import { admissionNumberIssuer } from "./school-id";
+import { schoolIdKey } from "@/features/id-cards/rules";
 
 export const PAGE_SIZE = 50;
 export const PHOTO_MAX_BYTES = 200 * 1024;
@@ -438,6 +439,27 @@ export async function setPupilPhoto(actor: Actor, pupilId: string, bytes: Buffer
     },
     db,
   );
+}
+
+// S21 bulk photos (Pupils → Import): the file is named by the pupil's School ID, with any
+// separators ("WIS-2022-0412.jpg" is WIS/2022/0412). Returns the pupil's name for the list.
+export async function setPupilPhotoByFileName(actor: Actor, fileName: string, bytes: Buffer, db: Db = getDb()): Promise<string> {
+  assertCan(actor, "pupils.edit");
+  const key = schoolIdKey(fileName);
+  if (!key) throw new InputError("Name the photo by the pupil's School ID, e.g. WIS-2022-0412.jpg.");
+  const matches = await withSchool(
+    actor.schoolId,
+    (tx) =>
+      tx
+        .select({ id: pupils.id, firstName: pupils.firstName, lastName: pupils.lastName })
+        .from(pupils)
+        .where(sql`upper(regexp_replace(${pupils.admissionNumber}, '[^A-Za-z0-9]', '', 'g')) = ${key}`),
+    db,
+  );
+  if (matches.length === 0) throw new InputError(`No pupil has the School ID in “${fileName}”.`);
+  if (matches.length > 1) throw new InputError(`“${fileName}” matches more than one pupil. Add this photo on the pupil's record.`);
+  await setPupilPhoto(actor, matches[0].id, bytes, db);
+  return `${matches[0].firstName} ${matches[0].lastName}`;
 }
 
 export async function getPupilPhoto(actor: Actor, pupilId: string, db: Db = getDb()) {

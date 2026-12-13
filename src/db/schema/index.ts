@@ -27,3 +27,4 @@ export * from "./operations";
 export * from "./history";
 export * from "./platform";
 export * from "./onboarding-files";
+export * from "./id-cards";

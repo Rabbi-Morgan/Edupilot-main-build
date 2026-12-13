@@ -25,7 +25,9 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - School theme on the sign-in and welcome pages (needs the school before sign-in, e.g. per-school URLs).
 - "General settings" and "Integrations" setup pages (DESIGN-GAPS #30).
 - Logo resizing/cropping, and a custom brand colour beyond the three Figma themes.
-- Pupil ID cards (A05.6) and Enrollments view from A05.1.
+- Enrollments view from A05.1. (Pupil ID cards: built in S21.)
+- S21: staff ID cards with a staff gate QR (plan: from S23 staff records); a card printer integration (plan: out of scope).
+- S21: a house (e.g. "Blue house") on pupils, printed on the ID card as Figma shows.
 - Import history (A18.6) and Excel (.xlsx) import (S3 is CSV only).
 - Staff list export; staff pay fields (payroll).
 - Pupil house, transport route, medical notes.

@@ -112,14 +112,14 @@ Each sprint updates this file with the node ids it actually used.
 | A05.5 Edit pupil with photo | 2136:721 | Screen, desktop layout | S3 | Built: `/pupils/[id]/edit` |
 | A05.m4 Add pupil with photo | 2136:971 | Screen, mobile layout | S3 | Built |
 | A05.m5 Edit pupil with photo | 2136:1103 | Screen, mobile layout | S3 | Built |
-| A05.6 ID option A front: Classic | 2137:770 | Screen, desktop layout | S3 | Not built (BACKLOG) |
-| A05.6 ID option A back: Classic | 2137:793 | Screen, desktop layout | S3 | Not built (BACKLOG) |
-| A05.6 ID option B front: Bold | 2137:804 | Screen, desktop layout | S3 | Not built (BACKLOG) |
-| A05.6 ID option B back: Bold | 2137:827 | Screen, desktop layout | S3 | Not built (BACKLOG) |
-| A05.6 ID option C front: Landscape | 2137:836 | Screen, desktop layout | S3 | Not built (BACKLOG) |
-| A05.6 ID option C back: Landscape | 2137:862 | Screen, desktop layout | S3 | Not built (BACKLOG) |
-| A05.6 Pupil ID cards | 2137:1017 | Screen, desktop layout | S3 |  |
-| A05.m6 Pupil ID cards | 2137:1508 | Screen, mobile layout | S3 |  |
+| A05.6 ID option A front: Classic | 2137:770 | Screen, desktop layout | S21 | Built: `IdCard` (features/id-cards/ui), scaled to 54 × 85.6 mm |
+| A05.6 ID option A back: Classic | 2137:793 | Screen, desktop layout | S21 | Built: `IdCard` (features/id-cards/ui), scaled to 54 × 85.6 mm |
+| A05.6 ID option B front: Bold | 2137:804 | Screen, desktop layout | S21 | Built: `IdCard` (features/id-cards/ui), scaled to 54 × 85.6 mm |
+| A05.6 ID option B back: Bold | 2137:827 | Screen, desktop layout | S21 | Built: `IdCard` (features/id-cards/ui), scaled to 54 × 85.6 mm |
+| A05.6 ID option C front: Landscape | 2137:836 | Screen, desktop layout | S21 | Built: `IdCard` (features/id-cards/ui), scaled to 54 × 85.6 mm |
+| A05.6 ID option C back: Landscape | 2137:862 | Screen, desktop layout | S21 | Built: `IdCard` (features/id-cards/ui), scaled to 54 × 85.6 mm |
+| A05.6 Pupil ID cards | 2137:1017 | Screen, desktop layout | S21 | Built: `/pupils/id-cards`, print sheet `/print/id-cards` |
+| A05.m6 Pupil ID cards | 2137:1508 | Screen, mobile layout | S21 | Built: designs stack, table scrolls sideways |
 
 ### 08 — A06 Attendance and Gate (page 2017:276)
 

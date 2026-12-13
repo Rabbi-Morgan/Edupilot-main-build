@@ -74,7 +74,7 @@ src/
       access/             /access/users, /users/[id], /groups, /permissions, /audit
       account/sessions/   /account/sessions — your signed-in devices
       setup/              /setup/profile, /terms, /classes, /assignments, /grading, /notifications, /admissions, /calendar, /attendance
-      pupils/             /pupils, /new, /[id], /[id]/edit, /[id]/photo, /guardians, /families, /import
+      pupils/             /pupils, /new, /[id], /[id]/edit, /[id]/photo, /guardians, /families, /import (+ bulk photos), /id-cards (S21)
       staff/              /staff, /staff/new, /staff/[id]
       admissions/         /admissions (pipeline), /new, /[id], /[id]/edit
       calendar/           /calendar (month), /events, /new, /[id], /approval, /import, /open-days
@@ -101,6 +101,7 @@ src/
     print/report-cards/   A4 report cards to print or save as PDF (outside the menu layout)
     print/receipts/       A4 receipt for a confirmed payment (outside the menu layout)
     print/child-card/     a parent's A4 report card
+    print/id-cards/       pupil ID cards on A4 at real size, fronts then mirrored backs (S21)
     r/[token]/            public result link page (last four digits, then the card)
     jobs/tick/            POST /jobs/tick — the message tick (and S16 mock auto-submit), called by a scheduler with CRON_SECRET
     apply/[slug]/         public online application form (no sign-in), done page, logo
@@ -128,11 +129,13 @@ src/
     email/                sendEmail() (dev inbox or Resend)
     setup/                school profile, theme, logo, sessions/terms, classes, subjects,
                           grading, notification switches (one file each)
-    pupils/               pupils, School IDs, families + QR, guardians, CSV import
+    pupils/               pupils, School IDs, families + QR, guardians, CSV import, bulk photos (setPupilPhotoByFileName)
+    id-cards/             S21 pupil ID cards: rules.ts (designs, PUPIL: QR, status, photo file names), service.ts (design,
+                          print log, report lost, gate lookup), actions.ts, ui/IdCard.tsx (three Figma designs)
     staff/                staff records, teacher assignments
     admissions/           applications, statuses, admit → pupil, public form (public.ts)
     calendar/             events + approval, CSV/ICS import, open days (open-days.ts, used by S6)
-    attendance/           gate.ts (scans), register.ts (class register), corrections.ts, overview.ts
+    attendance/           gate.ts (scans: family QR, S21 pupil card QR), register.ts (class register), corrections.ts, overview.ts
                           (monitor, absentees), settings.ts (late / end of day), totals.ts (for reports)
     results/              calc.ts (totals, grades, averages: reuse in S8), schemes.ts, access.ts (who edits which sheet),
                           sheets.ts (score entry), approval.ts (approve / reopen), comments.ts, state.ts (history)

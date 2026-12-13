@@ -1,0 +1,461 @@
+/* Pupil ID cards (Figma A05.6). Sizes in px are the Figma frame's; .fit scales the card to a
+   real CR80 card, 54 × 85.6 mm: 54 mm is 204 px, and 204 / 300 = 0.68. */
+.fit {
+  width: 54mm;
+  height: 85.6mm;
+  overflow: hidden;
+  flex: none;
+  break-inside: avoid;
+}
+.fitLandscape {
+  width: 85.6mm;
+  height: 54mm;
+}
+.card {
+  position: relative;
+  width: 300px;
+  height: 476px;
+  transform: scale(0.68);
+  transform-origin: top left;
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: 20px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-ui);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.card p {
+  margin: 0;
+}
+.landscape {
+  width: 476px;
+  height: 300px;
+}
+.inverse {
+  background: var(--color-bg-inverse);
+  color: var(--color-text-inverse);
+}
+
+/* Shared parts */
+.photo {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 3px solid var(--color-bg-surface);
+  background: var(--brand-subtle-border);
+  color: var(--brand-text);
+  font: 600 50px var(--font-heading);
+}
+.photoImg,
+.logoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.logoImg {
+  object-fit: contain;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-weight: 600;
+}
+.fieldLabel {
+  font-size: 9px;
+  color: var(--color-text-muted);
+}
+.fieldValue {
+  font-size: 13px;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+}
+.centred {
+  position: absolute;
+  left: 15px;
+  width: 268px;
+  text-align: center;
+}
+
+/* Option A: Classic */
+.aBand {
+  position: absolute;
+  inset: -1px -1px auto -1px;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+}
+.aLogo,
+.bLogo,
+.cLogo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  overflow: hidden;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+}
+.aLogo {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  padding: 4px;
+}
+.aBrand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-weight: 600;
+}
+.aSchool {
+  font: 600 12px var(--font-heading);
+}
+.aKind {
+  font-size: 9px;
+}
+.aPhoto {
+  left: 74px;
+  top: 111px;
+  width: 150px;
+  height: 150px;
+  border-radius: 20px;
+}
+.aName,
+.aClass,
+.aGate,
+.aHold,
+.aId,
+.aReturn,
+.aHead {
+  composes: centred;
+}
+.aName {
+  top: 279px;
+  font: 600 22px var(--font-heading);
+}
+.aClass {
+  top: 313px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.aDetails {
+  position: absolute;
+  left: 15px;
+  top: 355px;
+  width: 268px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.aFoot {
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: 439px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-subtle);
+  font-size: 10px;
+  color: var(--color-text-secondary);
+}
+.aGate {
+  top: 27px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand-text);
+}
+.aQr {
+  position: absolute;
+  left: 49px;
+  top: 59px;
+  width: 200px;
+  height: 200px;
+}
+.aQr svg,
+.bQr svg,
+.bQrSmall svg,
+.cQr svg,
+.cQrBack svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.aHold {
+  top: 279px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.aId {
+  top: 303px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.aRule {
+  position: absolute;
+  left: 15px;
+  top: 343px;
+  width: 268px;
+  height: 1px;
+  background: var(--color-border-default);
+}
+.aReturn {
+  top: 357px;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+.aHead {
+  top: 429px;
+  font-size: 11px;
+}
+
+/* Option B: Bold */
+.bBand {
+  position: absolute;
+  inset: -1px -1px auto -1px;
+  height: 290px;
+  background: var(--brand-primary);
+}
+.bBrand {
+  position: absolute;
+  left: 17px;
+  top: 19px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--brand-on-primary);
+  font: 600 13px var(--font-heading);
+}
+.bLogo {
+  width: 30px;
+  height: 30px;
+  border-radius: 7.5px;
+  padding: 3px;
+}
+.bKind {
+  position: absolute;
+  right: 20px;
+  top: 25px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--brand-on-primary);
+}
+.bPhoto {
+  left: 69px;
+  top: 63px;
+  width: 160px;
+  height: 160px;
+  border-radius: 80px;
+  font-size: 53px;
+}
+.bName,
+.bClass,
+.bScan,
+.bWho,
+.bAddress,
+.bProperty {
+  composes: centred;
+}
+.bName {
+  top: 311px;
+  font: 600 24px var(--font-heading);
+}
+.bClass {
+  top: 345px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.bDetails {
+  position: absolute;
+  left: 23px;
+  top: 387px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bQrSmall {
+  position: absolute;
+  left: 199px;
+  top: 383px;
+  width: 76px;
+  height: 76px;
+}
+.bScan {
+  top: 35px;
+  font-size: 12px;
+  font-weight: 600;
+}
+/* The QR sits on a white tile so it scans on the dark back. */
+.bQr {
+  position: absolute;
+  left: 44px;
+  top: 69px;
+  width: 210px;
+  height: 210px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--color-bg-surface);
+}
+.bWho {
+  top: 299px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.bAddress {
+  top: 339px;
+  font-size: 11px;
+}
+.bProperty {
+  top: 425px;
+  font-size: 10px;
+}
+
+/* Option C: Landscape */
+.cBand {
+  position: absolute;
+  left: -1px;
+  top: -1px;
+  width: 150px;
+  height: 300px;
+  background: var(--brand-primary);
+}
+.cLogo {
+  position: absolute;
+  left: 54px;
+  top: 21px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  padding: 4px;
+}
+.cPhoto {
+  left: 22px;
+  top: 83px;
+  width: 104px;
+  height: 104px;
+  border-radius: 16px;
+  font-size: 35px;
+}
+.cWord {
+  position: absolute;
+  left: 0;
+  top: 203px;
+  width: 150px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--brand-on-primary);
+}
+.cKind {
+  position: absolute;
+  left: 171px;
+  top: 23px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--brand-text);
+}
+.cName {
+  position: absolute;
+  left: 171px;
+  top: 43px;
+  right: 16px;
+  font: 600 24px var(--font-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cClass {
+  position: absolute;
+  left: 171px;
+  top: 79px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.cDetails {
+  position: absolute;
+  left: 171px;
+  top: 127px;
+  display: grid;
+  grid-template-columns: 100px 100px;
+  gap: 24px;
+}
+.cQr,
+.cQrBack {
+  position: absolute;
+  left: 351px;
+  width: 104px;
+  height: 104px;
+}
+.cQr {
+  top: 175px;
+}
+.cQrBack {
+  top: 23px;
+}
+.cGate {
+  position: absolute;
+  left: 171px;
+  top: 221px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.cSchool {
+  position: absolute;
+  left: 23px;
+  top: 23px;
+  font: 600 14px var(--font-heading);
+}
+.cContact {
+  position: absolute;
+  left: 23px;
+  top: 45px;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+.cText {
+  position: absolute;
+  left: 23px;
+  top: 87px;
+  width: 300px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.cHead {
+  position: absolute;
+  left: 23px;
+  top: 203px;
+  font-size: 16px;
+}
+.cRule {
+  position: absolute;
+  left: 23px;
+  top: 231px;
+  width: 180px;
+  height: 1px;
+  background: var(--color-border-strong);
+}
+.cHeadRole {
+  position: absolute;
+  left: 23px;
+  top: 239px;
+  font-size: 10px;
+  color: var(--color-text-secondary);
+}
+.cBackup {
+  position: absolute;
+  left: 351px;
+  top: 133px;
+  width: 104px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--color-text-secondary);
+}
