@@ -70,7 +70,8 @@ export async function releaseAction(_prev: FormState, form: FormData): Promise<F
   return run(() => markReleased(owner, text(form, "releaseId")), "Marked live.", ["/console/operations/releases", "/console/operations"]);
 }
 
-export async function rollBackAction(_prev: FormState, _form: FormData): Promise<FormState> {
+// Takes no fields: there is only one live release to roll back.
+export async function rollBackAction(): Promise<FormState> {
   const owner = await requireOwner();
   return run(() => rollBack(owner), "Rolled back. Deploy that version at the host if you have not yet.", ["/console/operations/releases", "/console/operations"]);
 }

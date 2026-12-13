@@ -101,9 +101,9 @@ describe("console operations", { timeout: 240_000 }, () => {
     expect(to).toContain("alerts@edupilot.test");
     expect(to).not.toContain("head@renew-later.test");
     expect(devOutbox().find((m) => m.to === "head@renew-due.test")!.text).toContain("₦120,000");
-    // Once only.
+    // Once only (later the same day; on 2 March the other school is 60 days out in its turn).
     devOutbox().length = 0;
-    expect(await sendRenewalReminders(new Date("2027-03-02T09:00:00Z"), t.db)).toBe(0);
+    expect(await sendRenewalReminders(new Date("2027-03-01T18:00:00Z"), t.db)).toBe(0);
     expect(devOutbox()).toHaveLength(0);
     const [licence] = await t.db.select().from(platformLicences).where(eq(platformLicences.schoolId, due.school.id));
     expect(licence.renewalReminderFor).toBe("2027-04-30");
@@ -227,7 +227,10 @@ describe("console operations", { timeout: 240_000 }, () => {
     const now = new Date("2027-03-02T09:00:00Z");
     expect(await sendHostingReminders(now, t.db)).toBe(2); // Vercel in 6 days, card ends 31 Mar
     expect(await sendHostingReminders(now, t.db)).toBe(0);
-    expect(devOutbox().map((m) => m.subject).join(" | ")).toMatch(/Vercel bill due.*\|.*expires/);
+    const subjects = devOutbox().map((m) => m.subject);
+    expect(subjects.some((x) => x.includes("Vercel bill due"))).toBe(true);
+    expect(subjects.some((x) => x.includes("Visa ending 4421") && x.includes("expires"))).toBe(true);
+    expect(subjects.some((x) => x.includes("Supabase"))).toBe(false);
 
     await expect(addRelease(support, { version: "v2.4.1", notes: "" }, t.db)).rejects.toThrow(InputError);
     const first = await addRelease(owner, { version: "2.4.1", notes: "Fixes" }, t.db);
