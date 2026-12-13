@@ -399,18 +399,18 @@ No frames on this page.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| A19.1 Staff directory | 2138:274 | Screen, desktop layout | S3 (partial) | Built: `/staff` (no Export, no pay) |
-| A19.2 Add staff | 2138:857 | Screen, desktop layout | S3 (partial) | Built without pay fields (gap #41) |
-| A19.3 Staff profile | 2138:1183 | Screen, desktop layout | Later | Staff and payroll is outside S0–S17 |
-| A19.4 Pay structure | 2139:634 | Screen, desktop layout | Later | Staff and payroll is outside S0–S17 |
-| A19.5 Payroll runs | 2139:1106 | Screen, desktop layout | Later | Staff and payroll is outside S0–S17 |
-| A19.6 Payroll run detail | 2139:1560 | Screen, desktop layout | Later | Staff and payroll is outside S0–S17 |
-| A19.7 Payslip | 2139:2093 | Screen, desktop layout | Later | Staff and payroll is outside S0–S17 |
-| A19.8 Payroll runs: Director view | 2139:2339 | Screen, desktop layout | Later | Staff and payroll is outside S0–S17 |
-| A19.9 Payroll run detail: Director view | 2139:2839 | Screen, desktop layout | Later | Staff and payroll is outside S0–S17 |
-| A19.10 Edit pay record | 2139:3371 | Screen, desktop layout | Later | Staff and payroll is outside S0–S17 |
-| A19.m1 Staff directory | 2139:3653 | Screen, mobile layout | Later | Staff and payroll is outside S0–S17 |
-| A19.m2 Add staff | 2139:3781 | Screen, mobile layout | Later | Staff and payroll is outside S0–S17 |
-| A19.m3 Payroll run | 2139:3906 | Screen, mobile layout | Later | Staff and payroll is outside S0–S17 |
-| A19.m4 Payslip | 2139:4026 | Screen, mobile layout | Later | Staff and payroll is outside S0–S17 |
-| A19.m5 Payroll runs: Director view | 2139:4124 | Screen, mobile layout | Later | Staff and payroll is outside S0–S17 |
+| A19.1 Staff directory | 2138:274 | Screen, desktop layout | S3, S23 | Built: `/staff` (no Export); S23 adds Staff ID cards to the Staff menu |
+| A19.2 Add staff | 2138:857 | Screen, desktop layout | S23 | Built: `/staff/new` with photo, start date, employment type, Sign-in role (invitation), Staff ID (gap #180) |
+| A19.3 Staff profile | 2138:1183 | Screen, desktop layout | Later | Not built: `/staff/[id]` is the edit form (gap #181) |
+| A19.4 Pay structure | 2139:634 | Screen, desktop layout | S23 | Built: `/payroll` (allowances column, gap #182) |
+| A19.5 Payroll runs | 2139:1106 | Screen, desktop layout | S23 | Built: `/payroll/runs` |
+| A19.6 Payroll run detail | 2139:1560 | Screen, desktop layout | S23 | Built: `/payroll/runs/[id]`; Bank schedule `/print/bank-schedule/[runId]` |
+| A19.7 Payslip | 2139:2093 | Screen, desktop layout | S23 | Built: `/payroll/payslips/[lineId]`; PDF `/print/payslips/[lineId]`; Send to staff by email |
+| A19.8 Payroll runs: Director view | 2139:2339 | Screen, desktop layout | S23 | Built: `/payroll/runs`, view only; Staff → Payroll runs |
+| A19.9 Payroll run detail: Director view | 2139:2839 | Screen, desktop layout | S23 | Built: `/payroll/runs/[id]`, view only, Export CSV |
+| A19.10 Edit pay record | 2139:3371 | Screen, desktop layout | S23 | Built: `/payroll/staff/[staffId]` (allowances field) |
+| A19.m1 Staff directory | 2139:3653 | Screen, mobile layout | S3 | Built: `/staff` at phone width |
+| A19.m2 Add staff | 2139:3781 | Screen, mobile layout | S23 | Built: same form at phone width |
+| A19.m3 Payroll run | 2139:3906 | Screen, mobile layout | S23 | Built: same page at phone width |
+| A19.m4 Payslip | 2139:4026 | Screen, mobile layout | S23 | Built: same page at phone width |
+| A19.m5 Payroll runs: Director view | 2139:4124 | Screen, mobile layout | S23 | Built: same page at phone width |

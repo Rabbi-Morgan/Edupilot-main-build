@@ -125,7 +125,7 @@ describe("mock exams (database)", () => {
         const [maths] = await tx.insert(subjects).values({ schoolId: school, name: "Mathematics", level: "junior_secondary" }).returning();
         const [english] = await tx.insert(subjects).values({ schoolId: school, name: "English Language", level: "junior_secondary" }).returning();
         const person = async (actor: Actor) =>
-          (await tx.insert(staff).values({ schoolId: school, fullName: actor.fullName, category: "teaching", userId: actor.userId }).returning())[0].id;
+          (await tx.insert(staff).values({ schoolId: school, staffNumber: `T-S-${actor.userId}`, fullName: actor.fullName, category: "teaching", userId: actor.userId }).returning())[0].id;
         await tx.insert(armClassTeachers).values({ schoolId: school, classArmId: armA, staffId: await person(classTeacherA) });
         await tx.insert(armClassTeachers).values({ schoolId: school, classArmId: armB, staffId: await person(classTeacherB) });
         await tx.insert(subjectTeachers).values({ schoolId: school, classArmId: armA, subjectId: maths.id, staffId: await person(mathsTeacher) });

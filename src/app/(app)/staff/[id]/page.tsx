@@ -1,5 +1,5 @@
-// /staff/<id> — edit one staff record (Figma A19.3 Staff profile is payroll-side; S3 shows
-// the same form as Add staff).
+// /staff/<id> — edit one staff record: the Add staff form (Figma A19.2) with the Staff ID and
+// photo. A19.3 Staff profile is not built (docs/DESIGN-GAPS.md).
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/features/auth/current-user";

@@ -13,8 +13,9 @@ import { isParentOnly, mayUsePortal } from "@/features/portal/children";
 import { mayOpenReports } from "@/features/reports/access";
 import { mayOpenResultLinks } from "@/features/result-links/links";
 import { transportMenu } from "@/features/transport/access";
-import { mayUseIdCards } from "@/features/id-cards/rules";
+import { mayUseIdCards, mayUseStaffCards } from "@/features/id-cards/rules";
 import { signatureRole } from "@/features/signatures/service";
+import { mayManagePayroll, mayViewPayroll } from "@/features/payroll/rules";
 
 type Rule = (actor: Actor) => boolean;
 
@@ -144,7 +145,7 @@ export const STAFF_MENU: MenuModule[] = [
       { href: "/calendar/open-days", label: "Open days", show: managesCalendar },
     ],
   },
-  // Figma A19.1.
+  // Figma A19.1; the Director's sidebar (A19.8) adds Payroll runs here, view only.
   {
     key: "staff",
     label: "Staff",
@@ -153,6 +154,19 @@ export const STAFF_MENU: MenuModule[] = [
     pages: [
       { href: "/staff", label: "Staff list" },
       { href: "/staff/new", label: "Add staff" },
+      { href: "/staff/id-cards", label: "Staff ID cards", show: (a) => mayUseStaffCards(a) },
+      { href: "/payroll/runs", label: "Payroll runs", show: (a) => mayViewPayroll(a) && !mayManagePayroll(a) },
+    ],
+  },
+  // Figma A19.4–A19.7: the Accountant's Payroll module (S23). Off with the school's payroll switch.
+  {
+    key: "payroll",
+    label: "Payroll",
+    icon: "wallet",
+    show: mayManagePayroll,
+    pages: [
+      { href: "/payroll", label: "Pay structure" },
+      { href: "/payroll/runs", label: "Payroll runs" },
     ],
   },
   // Figma A18 (S17: past results only).

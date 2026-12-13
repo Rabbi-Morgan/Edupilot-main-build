@@ -12,8 +12,9 @@ import { InputError } from "@/lib/input-error";
 import { timeAt } from "./clock";
 import { activePupils, assertOpenDay, marksFor, writeMark } from "./shared";
 import { dayHasEnded, isLate, schoolNow, type AttendanceSettings } from "./settings";
-import { PUPIL_PREFIX } from "@/features/id-cards/rules";
+import { PUPIL_PREFIX, STAFF_PREFIX } from "@/features/id-cards/rules";
 import { pupilForCardToken } from "@/features/id-cards/service";
+import { staffForCardToken } from "@/features/id-cards/staff-cards";
 
 export type GateChild = { id: string; name: string; className: string; arrived: string; left: string; late: boolean };
 export type GateFamily = { title: string; children: GateChild[] };
@@ -80,6 +81,11 @@ export async function lookupGateCode(actor: Actor, rawCode: string, now = new Da
   return withSchool(
     actor.schoolId,
     async (tx) => {
+      // S23 staff card: say whose it is, whatever the day; staff arrivals are not recorded here.
+      if (code.toUpperCase().startsWith(STAFF_PREFIX)) {
+        const person = await staffForCardToken(tx, code.slice(STAFF_PREFIX.length).trim());
+        throw new InputError(`Staff card: ${[person.name, person.position].filter(Boolean).join(", ")}. Staff arrivals are not recorded here.`);
+      }
       const { settings, clock } = await schoolNow(tx, now);
       await assertOpenDay(tx, clock.day, "Today");
       const family = await findFamilyPupilIds(tx, code);

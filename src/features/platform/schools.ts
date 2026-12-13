@@ -42,6 +42,7 @@ import { isValidPhone, normalizePhone } from "@/lib/phone";
 import { assertOwnerRole, type Owner } from "./accounts";
 import { recordPlatformAudit } from "./audit";
 import type { PupilFileCheck } from "./onboarding-file";
+import { nextStaffNumber } from "@/features/staff/staff-number";
 
 // ---------------------------------------------------------------- list (P01)
 
@@ -407,6 +408,7 @@ export async function addSchool(owner: Owner, input: NewSchool, db: Db = getDb()
         // The Administrator is staff too: their phone is kept on the staff record.
         await stx.insert(staff).values({
           schoolId: school.id,
+          staffNumber: await nextStaffNumber(stx),
           fullName: adminName,
           category: "administration",
           position: "Administrator",

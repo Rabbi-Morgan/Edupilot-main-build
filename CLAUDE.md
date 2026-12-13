@@ -75,7 +75,8 @@ src/
       account/sessions/   /account/sessions — your signed-in devices; account/signature/ — My signature (S22)
       setup/              /setup/profile, /terms, /classes, /assignments, /grading, /notifications, /admissions, /calendar, /attendance
       pupils/             /pupils, /new, /[id], /[id]/edit, /[id]/photo, /guardians, /families, /import (+ bulk photos), /id-cards (S21)
-      staff/              /staff, /staff/new, /staff/[id]
+      staff/              /staff, /staff/new, /staff/[id] (+ /photo), /staff/id-cards (S23)
+      payroll/            S23: /payroll (pay structure), /staff/[staffId] (pay record), /runs, /runs/[id] (+ /export CSV), /payslips/[lineId]
       admissions/         /admissions (pipeline), /new, /[id], /[id]/edit
       calendar/           /calendar (month), /events, /new, /[id], /approval, /import, /open-days
       attendance/         /attendance (monitor), /absentees (+ /export CSV), /register, /corrections, /new
@@ -101,7 +102,8 @@ src/
     print/report-cards/   A4 report cards to print or save as PDF (outside the menu layout)
     print/receipts/       A4 receipt for a confirmed payment (outside the menu layout)
     print/child-card/     a parent's A4 report card
-    print/id-cards/       pupil ID cards on A4 at real size, fronts then mirrored backs (S21)
+    print/id-cards/       pupil ID cards on A4 at real size, fronts then mirrored backs (S21); print/staff-cards/ the same for staff (S23)
+    print/payslips/, print/bank-schedule/   S23 payslip and bank schedule on A4
     r/[token]/            public result link page (last four digits, then the card)
     jobs/tick/            POST /jobs/tick — the message tick (and S16 mock auto-submit), called by a scheduler with CRON_SECRET
     apply/[slug]/         public online application form (no sign-in), done page, logo
@@ -131,9 +133,11 @@ src/
                           grading, notification switches (one file each)
     pupils/               pupils, School IDs, families + QR, guardians, CSV import, bulk photos (setPupilPhotoByFileName)
     signatures/           S22 My signature: service.ts (save, frozen at approval, images for cards), ui/SignaturePad.tsx
-    id-cards/             S21 pupil ID cards: rules.ts (designs, PUPIL: QR, status, photo file names), service.ts (design,
+    id-cards/             S23 staff cards: staff-cards.ts, staff-actions.ts. S21 pupil ID cards: rules.ts (designs, PUPIL: QR, status, photo file names), service.ts (design,
                           print log, report lost, gate lookup), actions.ts, ui/IdCard.tsx (three Figma designs)
-    staff/                staff records, teacher assignments
+    staff/                staff records (staff-number.ts: Staff ID), teacher assignments, Add staff with a sign-in (S23)
+    payroll/              S23 basic payroll: rules.ts (net pay, months, masked accounts), service.ts (pay records, runs, pay,
+                          payslips, bank schedule, CSV), actions.ts, ui/
     admissions/           applications, statuses, admit → pupil, public form (public.ts)
     calendar/             events + approval, CSV/ICS import, open days (open-days.ts, used by S6)
     attendance/           gate.ts (scans: family QR, S21 pupil card QR), register.ts (class register), corrections.ts, overview.ts

@@ -59,7 +59,10 @@ describe("migrations", () => {
       "notification_settings",
       "onboarding_files",
       "open_days",
+      "pay_records",
       "payments",
+      "payroll_lines",
+      "payroll_runs",
       "platform_audit",
       "platform_licences",
       "platform_owners",
@@ -139,8 +142,8 @@ describe("migrations", () => {
         'messaging_channels', 'result_links', 'result_link_events', 'vehicles', 'bus_crew', 'transport_zones', 'routes',
         'route_stops', 'transport_assignments', 'transport_changes', 'mock_results', 'promotion_rules',
         'promotion_steps', 'promotion_runs', 'promotion_pupils', 'promotion_arm_reviews', 'import_batches',
-        'history_results', 'id_cards', 'signatures') order by relname`;
-    expect(rows).toHaveLength(67);
+        'history_results', 'id_cards', 'signatures', 'pay_records', 'payroll_runs', 'payroll_lines') order by relname`;
+    expect(rows).toHaveLength(70);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 

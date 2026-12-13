@@ -26,7 +26,7 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - "General settings" and "Integrations" setup pages (DESIGN-GAPS #30).
 - Logo resizing/cropping, and a custom brand colour beyond the three Figma themes.
 - Enrollments view from A05.1. (Pupil ID cards: built in S21.)
-- S21: staff ID cards with a staff gate QR (plan: from S23 staff records); a card printer integration (plan: out of scope).
+- S21: a card printer integration (plan: out of scope). Staff ID cards: built in S23.
 - S21: a house (e.g. "Blue house") on pupils, printed on the ID card as Figma shows.
 - Import history (A18.6) and Excel (.xlsx) import (S3 is CSV only).
 - Staff list export; staff pay fields (payroll).
@@ -131,3 +131,7 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Sessions: an Administrator view of every signed-in device in the school ("All sessions"); today only a count per person.
 - Gate: a device sign-in for the gate phone (today it uses a staff member's normal session).
 - S20: keep sidebar collapse / open modules on the server so they follow a person to another device (today: per person, per browser).
+- S23 payroll: tax (PAYE) and pension calculation, a bank upload file, staff loans (plan: out of scope).
+- S23: staff see their own payslips in the app (today the Accountant emails them).
+- S23: staff arrivals at the gate with the staff card (today the gate names the card and records nothing).
+- S23: A19.3 Staff profile and a separate Payslips list (DESIGN-GAPS #181, #183).

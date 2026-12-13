@@ -20,6 +20,9 @@ async function assertIdCards(actor: Actor, tx: TenantTx) {
   if (!(await readFeatures(tx)).idCards) throw new ForbiddenError("ID cards, turned off for this school");
 }
 
+// Shared with staff-cards.ts (S23).
+export { schoolInfo, readDesign };
+
 export type CardSchoolInfo = {
   name: string;
   shortName: string;
@@ -246,7 +249,7 @@ export async function pupilForCardToken(tx: TenantTx, token: string): Promise<st
     .from(idCards)
     .where(eq(idCards.qrToken, token))
     .orderBy(desc(idCards.createdAt));
-  if (!card) throw new InputError("This QR code is not an ID card of this school.");
+  if (!card || !card.pupilId) throw new InputError("This QR code is not a pupil ID card of this school.");
   if (card.cancelledAt) throw new InputError("This card was reported lost and no longer opens the gate.");
   return card.pupilId;
 }

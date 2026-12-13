@@ -1,14 +1,18 @@
 // Staff records (Figma A19.1 Staff list, A19.2 Add staff): everyone who works at the
-// school, with or without a sign-in. Pay details are for payroll, a later sprint.
-import { and, asc, eq, ilike, isNull, ne, or, sql } from "drizzle-orm";
+// school, with or without a sign-in. Pay details live in payroll (S23, src/features/payroll/).
+import { and, asc, eq, getTableColumns, ilike, isNull, ne, or, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
-import { groups, staff, userGroups, users, type StaffCategory, type StaffStatus } from "@/db/schema";
+import { groups, staff, userGroups, users, type EmploymentType, type StaffCategory, type StaffStatus } from "@/db/schema";
 import { withSchool } from "@/db/tenant";
 import { auditAs } from "@/features/audit/record";
-import { assertCan, type Actor } from "@/features/permissions/actor";
+import { assertCan, can, type Actor } from "@/features/permissions/actor";
+import { inviteUser, UserInputError } from "@/features/users/service";
 import { InputError } from "@/lib/input-error";
 import { isValidPhone, normalizePhone } from "@/lib/phone";
-import { STAFF_CATEGORIES, STAFF_STATUSES } from "./categories";
+import { detectPhotoType, PHOTO_MAX_BYTES } from "@/features/pupils/pupils";
+import { parseDate } from "@/lib/dates";
+import { EMPLOYMENT_TYPES, STAFF_CATEGORIES, STAFF_STATUSES } from "./categories";
+import { nextStaffNumber } from "./staff-number";
 
 export type StaffInput = {
   fullName: string;
@@ -18,7 +22,15 @@ export type StaffInput = {
   email: string;
   status: string;
   userId: string;
+  // S23 (Figma A19.2). Left out: no start date, full time.
+  startDate?: string;
+  employmentType?: string;
 };
+
+// Every staff column except the photo itself (lists stay small); hasPhoto says if there is one.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- the photo is left out on purpose
+const { photo, ...staffColumns } = getTableColumns(staff);
+const staffRow = { ...staffColumns, hasPhoto: sql<boolean>`${staff.photo} is not null` };
 
 // One page of the staff list (50 people), with search by name, position or phone, so a school
 // with thousands of staff opens quickly. `total` and `counts` are current staff (not "left").
@@ -47,7 +59,7 @@ export async function listStaff(actor: Actor, filter: { category?: string; searc
       const page = Math.max(1, Math.min(filter.page ?? 1, pageCount));
 
       const rows = await tx
-        .select({ staff, userStatus: users.status })
+        .select({ staff: staffRow, userStatus: users.status })
         .from(staff)
         .leftJoin(users, eq(users.id, staff.userId))
         .where(where)
@@ -72,7 +84,7 @@ export async function getStaff(actor: Actor, staffId: string, db: Db = getDb()) 
   return withSchool(
     actor.schoolId,
     async (tx) => {
-      const [row] = await tx.select().from(staff).where(eq(staff.id, staffId));
+      const [row] = await tx.select(staffRow).from(staff).where(eq(staff.id, staffId));
       return row ?? null;
     },
     db,
@@ -124,6 +136,10 @@ function clean(input: StaffInput) {
   if (phone && !isValidPhone(phone)) throw new InputError("Enter a valid phone number, or leave it empty.");
   const email = input.email.trim();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new InputError("Enter a valid email, or leave it empty.");
+  const startDate = input.startDate?.trim() ? parseDate(input.startDate) : null;
+  if (input.startDate?.trim() && !startDate) throw new InputError("Enter the start date as DD/MM/YYYY, or leave it empty.");
+  const employmentType = input.employmentType || "full_time";
+  if (!EMPLOYMENT_TYPES.some((t) => t.key === employmentType)) throw new InputError("Choose an employment type.");
   return {
     fullName,
     category: input.category as StaffCategory,
@@ -132,6 +148,8 @@ function clean(input: StaffInput) {
     email,
     status: input.status as StaffStatus,
     userId: input.userId || null,
+    startDate,
+    employmentType: employmentType as EmploymentType,
   };
 }
 
@@ -154,14 +172,15 @@ export async function createStaff(actor: Actor, input: StaffInput, db: Db = getD
     actor.schoolId,
     async (tx) => {
       await checkUser(tx, values.userId, null);
-      const [created] = await tx.insert(staff).values({ schoolId: actor.schoolId, ...values }).returning({ id: staff.id });
+      const staffNumber = await nextStaffNumber(tx);
+      const [created] = await tx.insert(staff).values({ schoolId: actor.schoolId, staffNumber, ...values }).returning({ id: staff.id });
       await auditAs(tx, actor, {
         action: "staff.created",
         summary: `Added staff member ${values.fullName}`,
         recordType: "staff",
         recordId: created.id,
         recordLabel: values.fullName,
-        newValue: values,
+        newValue: { staffNumber, ...values },
       });
       return created;
     },
@@ -201,4 +220,80 @@ export async function updateStaff(actor: Actor, staffId: string, input: StaffInp
     },
     db,
   );
+}
+
+// S23 Add staff (Figma A19.2 "Sign-in role"): the groups a new staff member can be invited into.
+// Only people who manage users (the Administrator) see the field; parents and pupils are not staff.
+export async function signInRoles(actor: Actor, db: Db = getDb()): Promise<{ id: string; name: string }[]> {
+  if (!can(actor, "users.manage")) return [];
+  return withSchool(
+    actor.schoolId,
+    async (tx) => {
+      const rows = await tx.select({ id: groups.id, key: groups.key, name: groups.name }).from(groups).orderBy(asc(groups.name));
+      return rows.filter((g) => g.key !== "parent" && g.key !== "pupil").map(({ id, name }) => ({ id, name }));
+    },
+    db,
+  );
+}
+
+// Add staff with a sign-in: the staff record and the S18 invitation (Users and access) together.
+// The staff fields are checked first, so a typing mistake never leaves an invited account behind.
+export async function createStaffWithSignIn(actor: Actor, input: StaffInput, groupId: string, db: Db = getDb()): Promise<{ id: string }> {
+  assertCan(actor, "staff.manage");
+  assertCan(actor, "users.manage");
+  const values = clean(input);
+  if (!values.email) throw new InputError("Enter the person's email: the invitation to sign in goes there.");
+  let invited: { id: string };
+  try {
+    invited = await inviteUser(actor, { fullName: values.fullName, email: values.email, groupIds: [groupId] }, db);
+  } catch (error) {
+    if (error instanceof UserInputError) throw new InputError(error.message);
+    throw error;
+  }
+  return createStaff(actor, { ...input, userId: invited.id }, db);
+}
+
+// S23 staff photo (Figma A19.2 "Staff photo"), for the staff ID card. Same rules as pupils'.
+export async function setStaffPhoto(actor: Actor, staffId: string, bytes: Buffer | null, db: Db = getDb()): Promise<void> {
+  assertCan(actor, "staff.manage");
+  if (bytes) {
+    if (bytes.length > PHOTO_MAX_BYTES) throw new InputError("The photo is too large. Choose another or crop it smaller.");
+    if (!detectPhotoType(bytes)) throw new InputError("The photo must be a JPG or PNG.");
+  }
+  await withSchool(
+    actor.schoolId,
+    async (tx) => {
+      const [current] = await tx.select({ fullName: staff.fullName }).from(staff).where(eq(staff.id, staffId));
+      if (!current) throw new InputError("That staff record no longer exists.");
+      await tx.update(staff).set({ photo: bytes, photoUpdatedAt: new Date() }).where(eq(staff.id, staffId));
+      await auditAs(tx, actor, {
+        action: bytes ? "staff.photo_changed" : "staff.photo_removed",
+        summary: `${bytes ? "Changed" : "Removed"} the photo of ${current.fullName}`,
+        recordType: "staff",
+        recordId: staffId,
+        recordLabel: current.fullName,
+      });
+    },
+    db,
+  );
+}
+
+export async function getStaffPhoto(actor: Actor, staffId: string, db: Db = getDb()): Promise<{ bytes: Buffer; type: string } | null> {
+  assertCan(actor, "staff.manage");
+  return withSchool(
+    actor.schoolId,
+    async (tx) => {
+      const [row] = await tx.select({ photo: staff.photo }).from(staff).where(eq(staff.id, staffId));
+      if (!row?.photo) return null;
+      return { bytes: row.photo, type: detectPhotoType(row.photo) ?? "application/octet-stream" };
+    },
+    db,
+  );
+}
+
+// The Staff ID the next staff member would get (greyed out on Add staff). Only a preview: the
+// real one is handed out under a lock when the record is saved.
+export async function previewStaffNumber(actor: Actor, db: Db = getDb()): Promise<string> {
+  assertCan(actor, "staff.manage");
+  return withSchool(actor.schoolId, (tx) => nextStaffNumber(tx), db);
 }
