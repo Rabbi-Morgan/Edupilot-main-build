@@ -47,6 +47,8 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
       contextChip={getEnv().IS_PRODUCTION ? "Production" : "Development"}
       signOutAction={consoleSignOutAction}
       sidebarTone="dark"
+      accordion
+      rememberAs={`console-${owner.id}`}
     >
       {children}
     </AppShell>

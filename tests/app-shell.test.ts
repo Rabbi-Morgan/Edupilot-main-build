@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Sidebar, type SidebarLink } from "@/components/AppShell/Sidebar";
 import {
+  accordionOpen,
   COLLAPSED_KEY,
   currentModule,
   initialOpen,
@@ -14,6 +15,7 @@ import {
   OPEN_KEY,
   readCollapsed,
   readOpen,
+  toggleOne,
   toggleOpen,
   writeCollapsed,
   writeOpen,
@@ -178,6 +180,30 @@ describe("module toggles", () => {
     expect(readOpen(store)).toEqual(["calendar"]);
     expect(readOpen(fakeStore({ [OPEN_KEY]: "not json" }))).toEqual([]);
     expect(readOpen(fakeStore({ [OPEN_KEY]: '{"a":1}' }))).toEqual([]);
+  });
+
+  it("remembers collapse and open modules per person (plan S20: persist per user)", () => {
+    const store = fakeStore();
+    writeCollapsed(store, true, "user-a");
+    writeOpen(store, ["fees"], "user-a");
+    expect(store.data[`${COLLAPSED_KEY}:user-a`]).toBe("true");
+    expect(readCollapsed(store, "user-a")).toBe(true);
+    expect(readOpen(store, "user-a")).toEqual(["fees"]);
+    // Someone else on the same computer starts from the default.
+    expect(readCollapsed(store, "user-b")).toBe(false);
+    expect(readOpen(store, "user-b")).toEqual([]);
+    expect(readCollapsed(store)).toBe(false);
+  });
+
+  it("the console accordion keeps one group open, opens the current page's group, and can close all", () => {
+    let open = toggleOne([], "console-schools");
+    expect(open).toEqual(["console-schools"]);
+    open = toggleOne(open, "console-operations");
+    expect(open).toEqual(["console-operations"]);
+    expect(toggleOne(open, "console-operations")).toEqual([]);
+    expect(accordionOpen(["console-operations", "x"], "console-schools")).toEqual(["console-schools"]);
+    expect(accordionOpen(["console-operations", "x"], undefined)).toEqual(["console-operations"]);
+    expect(accordionOpen([], undefined)).toEqual([]);
   });
 
   it("the current page's module opens on load, whatever was stored, with its page highlighted", () => {

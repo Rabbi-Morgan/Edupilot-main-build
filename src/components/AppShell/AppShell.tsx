@@ -10,8 +10,9 @@
 //     page content
 //   </AppShell>
 //
-// 1024 px and up: sidebar beside the page, collapsible to icons (72 px); the choice is
-//   remembered in this browser (edupilot.sidebar.collapsed).
+// 1024 px and up: sidebar beside the page, collapsible to icons (72 px); the choice and the open
+//   modules are remembered in this browser for the person in rememberAs (edupilot.sidebar.*:<id>).
+// accordion: one module open at a time, the current page's module opened on load (the console).
 // Below 1024 px: the sidebar is a drawer over the page, opened by the menu button in the top
 //   bar and closed by tapping outside it, Escape, or choosing a page.
 // Below 768 px: the top bar becomes the mobile header and a bottom nav appears (Figma A01
@@ -27,7 +28,19 @@ import { Icon } from "../Icon/Icon";
 import { BottomNav, type BottomNavTab } from "./BottomNav";
 import { Sidebar, type SidebarLink } from "./Sidebar";
 import { TopBar } from "./TopBar";
-import { currentModule, initialOpen, isCurrent, markActive, readCollapsed, readOpen, toggleOpen, writeCollapsed, writeOpen } from "./sidebar-state";
+import {
+  accordionOpen,
+  currentModule,
+  initialOpen,
+  isCurrent,
+  markActive,
+  readCollapsed,
+  readOpen,
+  toggleOne,
+  toggleOpen,
+  writeCollapsed,
+  writeOpen,
+} from "./sidebar-state";
 import styles from "./AppShell.module.css";
 
 export type { BottomNavTab, SidebarLink };
@@ -55,6 +68,10 @@ type AppShellProps = {
   signOutAction?: () => Promise<void>;
   // "dark": the navy Platform Console sidebar (Figma P01, 2173:1424). Default: the school app's white one.
   sidebarTone?: "light" | "dark";
+  // Who is signed in (a user or owner id): the sidebar state is remembered per person.
+  rememberAs?: string;
+  // One module open at a time (Figma console accordion 2173:1367).
+  accordion?: boolean;
   children: ReactNode;
 };
 
@@ -87,6 +104,8 @@ export function AppShell(props: AppShellProps) {
   const nav = markActive(props.nav, pathname);
   const current = currentModule(nav);
   const drawerLayout = useDrawerLayout();
+  const scope = props.rememberAs;
+  const accordion = props.accordion ?? false;
 
   const [collapsed, setCollapsed] = useState(false);
   // The current page's module starts open, so the first drawing already shows it.
@@ -102,12 +121,14 @@ export function AppShell(props: AppShellProps) {
   useLayoutEffect(() => {
     const store = browserStore();
     /* eslint-disable react-hooks/set-state-in-effect -- reading localStorage can only happen in the browser, after the server drawing */
-    setCollapsed(readCollapsed(store));
-    // What was stored, plus the current module that is already open.
-    setOpenKeys((open) => [...new Set([...readOpen(store), ...open])]);
+    setCollapsed(readCollapsed(store, scope));
+    // What was stored, plus the current module that is already open (accordion: just one).
+    setOpenKeys((open) => (accordion ? accordionOpen(readOpen(store, scope), open[0]) : [...new Set([...readOpen(store, scope), ...open])]));
     /* eslint-enable react-hooks/set-state-in-effect */
     const frame = requestAnimationFrame(() => setAnimate(true));
     return () => cancelAnimationFrame(frame);
+    // Read once, after the first drawing; scope and accordion do not change while the shell is shown.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Moving to a page in another module opens that module (whatever was stored), and a new
@@ -116,7 +137,7 @@ export function AppShell(props: AppShellProps) {
   if (shownPath !== pathname) {
     setShownPath(pathname);
     setDrawerOpen(false);
-    if (current && !openKeys.includes(current)) setOpenKeys(initialOpen(openKeys, current));
+    if (current && !openKeys.includes(current)) setOpenKeys(accordion ? [current] : initialOpen(openKeys, current));
   }
 
   // Closing by Escape or a tap outside puts focus back on the menu button that opened it.
@@ -141,12 +162,12 @@ export function AppShell(props: AppShellProps) {
 
   function setAndRememberCollapsed(next: boolean) {
     setCollapsed(next);
-    writeCollapsed(browserStore(), next);
+    writeCollapsed(browserStore(), next, scope);
   }
 
   function setAndRememberOpen(next: string[]) {
     setOpenKeys(next);
-    writeOpen(browserStore(), next);
+    writeOpen(browserStore(), next, scope);
   }
 
   function openMenu(button: HTMLButtonElement) {
@@ -176,10 +197,10 @@ export function AppShell(props: AppShellProps) {
           openKeys={openKeys}
           collapsed={showCollapsed}
           onToggleCollapse={drawerLayout ? undefined : () => setAndRememberCollapsed(!collapsed)}
-          onToggleModule={(key) => setAndRememberOpen(toggleOpen(openKeys, key))}
+          onToggleModule={(key) => setAndRememberOpen(accordion ? toggleOne(openKeys, key) : toggleOpen(openKeys, key))}
           onExpandTo={(key) => {
             setAndRememberCollapsed(false);
-            if (!openKeys.includes(key)) setAndRememberOpen([...openKeys, key]);
+            if (!openKeys.includes(key)) setAndRememberOpen(accordion ? [key] : [...openKeys, key]);
           }}
           onNavigate={() => setDrawerOpen(false)}
           signOutAction={props.signOutAction}

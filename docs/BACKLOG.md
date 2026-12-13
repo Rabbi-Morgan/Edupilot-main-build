@@ -128,3 +128,4 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Passwords: an Unlock button for the Administrator on a Locked account (today it unlocks itself after 15 minutes).
 - Sessions: an Administrator view of every signed-in device in the school ("All sessions"); today only a count per person.
 - Gate: a device sign-in for the gate phone (today it uses a staff member's normal session).
+- S20: keep sidebar collapse / open modules on the server so they follow a person to another device (today: per person, per browser).
