@@ -12,6 +12,8 @@ import { InputError } from "@/lib/input-error";
 import { timeAt } from "./clock";
 import { activePupils, assertOpenDay, marksFor, writeMark } from "./shared";
 import { dayHasEnded, isLate, schoolNow, type AttendanceSettings } from "./settings";
+import { PUPIL_PREFIX } from "@/features/id-cards/rules";
+import { pupilForCardToken } from "@/features/id-cards/service";
 
 export type GateChild = { id: string; name: string; className: string; arrived: string; left: string; late: boolean };
 export type GateFamily = { title: string; children: GateChild[] };
@@ -20,9 +22,15 @@ export type GateResult = { direction: "in" | "out"; names: string[]; time: strin
 
 const FAMILY_PREFIX = "FAMILY:";
 
-// Which family the scanned or typed code belongs to: a family QR, or a pupil's School ID typed
-// by hand ("Enter pupil manually"), which brings up that pupil's whole family.
+// Which pupils the scanned or typed code brings up: a family QR (every child), a pupil's own ID
+// card QR (S21: just that child), or a pupil's School ID typed by hand ("Enter pupil manually"),
+// which brings up that pupil's whole family.
 async function findFamilyPupilIds(tx: TenantTx, code: string): Promise<{ title: string; ids: string[] }> {
+  if (code.toUpperCase().startsWith(PUPIL_PREFIX)) {
+    const pupilId = await pupilForCardToken(tx, code.slice(PUPIL_PREFIX.length).trim());
+    const [pupil] = await tx.select({ firstName: pupils.firstName, lastName: pupils.lastName }).from(pupils).where(eq(pupils.id, pupilId));
+    return { title: pupil ? `${pupil.firstName} ${pupil.lastName}` : "", ids: [pupilId] };
+  }
   if (code.toUpperCase().startsWith(FAMILY_PREFIX)) {
     const token = code.slice(FAMILY_PREFIX.length).trim();
     const [family] = await tx.select({ id: families.id, name: families.name }).from(families).where(eq(families.qrToken, token));
@@ -68,7 +76,7 @@ export async function gateStats(actor: Actor, now = new Date(), db: Db = getDb()
 export async function lookupGateCode(actor: Actor, rawCode: string, now = new Date(), db: Db = getDb()): Promise<GateFamily> {
   assertCan(actor, "attendance.gate");
   const code = rawCode.trim();
-  if (!code) throw new InputError("Scan a family card or type a School ID.");
+  if (!code) throw new InputError("Scan a family or ID card, or type a School ID.");
   return withSchool(
     actor.schoolId,
     async (tx) => {

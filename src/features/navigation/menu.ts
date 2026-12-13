@@ -13,6 +13,7 @@ import { isParentOnly, mayUsePortal } from "@/features/portal/children";
 import { mayOpenReports } from "@/features/reports/access";
 import { mayOpenResultLinks } from "@/features/result-links/links";
 import { transportMenu } from "@/features/transport/access";
+import { mayUseIdCards } from "@/features/id-cards/rules";
 
 type Rule = (actor: Actor) => boolean;
 
@@ -46,6 +47,8 @@ export const STAFF_MENU: MenuModule[] = [
       { href: "/pupils", label: "Pupils" },
       { href: "/pupils/guardians", label: "Guardians" },
       { href: "/pupils/families", label: "Families and QR" },
+      // S21 (Figma A05.6). Not in the A05.1 sidebar (docs/DESIGN-GAPS.md).
+      { href: "/pupils/id-cards", label: "ID cards", show: (a) => mayUseIdCards(a) },
     ],
   },
   // Figma A06. The gate scanner opens full screen at /gate.

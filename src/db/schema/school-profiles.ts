@@ -29,6 +29,8 @@ export const schoolProfiles = pgTable("school_profiles", {
   logo: bytea("logo"),
   logoType: text("logo_type"),
   logoUpdatedAt: timestamp("logo_updated_at", { withTimezone: true }),
+  // S21: the ID card design the school picked (Figma A05.6): classic | bold | landscape.
+  idCardDesign: text("id_card_design").notNull().default("classic"),
   // The public application form at /apply/<slug> (S4). Off until the school turns it on.
   applicationsOpen: boolean("applications_open").notNull().default(false),
   // A line shown at the top of the public form, e.g. "Applications for September 2027 entry".
