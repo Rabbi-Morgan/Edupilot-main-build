@@ -27,11 +27,6 @@ const FAMILY_PREFIX = "FAMILY:";
 // card QR (S21: just that child), or a pupil's School ID typed by hand ("Enter pupil manually"),
 // which brings up that pupil's whole family.
 async function findFamilyPupilIds(tx: TenantTx, code: string): Promise<{ title: string; ids: string[] }> {
-  // S23 staff card: say whose it is; staff arrivals are not recorded at the gate.
-  if (code.toUpperCase().startsWith(STAFF_PREFIX)) {
-    const person = await staffForCardToken(tx, code.slice(STAFF_PREFIX.length).trim());
-    throw new InputError(`Staff card: ${[person.name, person.position].filter(Boolean).join(", ")}. Staff arrivals are not recorded here.`);
-  }
   if (code.toUpperCase().startsWith(PUPIL_PREFIX)) {
     const pupilId = await pupilForCardToken(tx, code.slice(PUPIL_PREFIX.length).trim());
     const [pupil] = await tx.select({ firstName: pupils.firstName, lastName: pupils.lastName }).from(pupils).where(eq(pupils.id, pupilId));
@@ -86,6 +81,11 @@ export async function lookupGateCode(actor: Actor, rawCode: string, now = new Da
   return withSchool(
     actor.schoolId,
     async (tx) => {
+      // S23 staff card: say whose it is, whatever the day; staff arrivals are not recorded here.
+      if (code.toUpperCase().startsWith(STAFF_PREFIX)) {
+        const person = await staffForCardToken(tx, code.slice(STAFF_PREFIX.length).trim());
+        throw new InputError(`Staff card: ${[person.name, person.position].filter(Boolean).join(", ")}. Staff arrivals are not recorded here.`);
+      }
       const { settings, clock } = await schoolNow(tx, now);
       await assertOpenDay(tx, clock.day, "Today");
       const family = await findFamilyPupilIds(tx, code);
