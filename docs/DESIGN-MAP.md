@@ -358,7 +358,7 @@ Each sprint updates this file with the node ids it actually used.
 | P01.7 Change status | 2175:2033 | Screen, desktop layout | S19 | Built: `/console/schools/[id]/status` |
 | P01.8 Feature switches | 2175:2214 | Screen, desktop layout | S19 | Built: `/console/schools/[id]/features` |
 | P01.9 Import schools | 2175:2426 | Screen, desktop layout | S19 | Built: `/console/schools/import` (gap #174) |
-| Console Sidebar / Accordion | 2173:1367 | Component | S20 | Navy sidebar built; one-group-at-a-time accordion is S20 |
+| Console Sidebar / Accordion | 2173:1367 | Component | S20 | Built (S20): navy sidebar, one group open at a time, current group opens on load |
 
 ### 22 — Q Practice (page 2017:280)
 

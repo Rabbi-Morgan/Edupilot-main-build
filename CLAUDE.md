@@ -113,7 +113,7 @@ src/
     dev/mail/             /dev/mail — emails the app would have sent (dev only)
     layout.tsx, fonts.ts  root layout, font loading, theme attribute
   components/<Name>/      one folder per base component (Name.tsx + Name.module.css);
-                          AppShell (sidebar, top bar; sidebar-state.ts: collapse, open modules), SchoolLogo (logo or initials),
+                          AppShell (sidebar, top bar; sidebar-state.ts: collapse, open modules per person, console accordion), SchoolLogo (logo or initials),
                           ActionForm (small server-action form with error / saved message),
                           PageHeader (page title bar), Button/ButtonLink (link styled as a button)
   features/<feature>/     service.ts (rules + queries), actions.ts (server actions), ui/

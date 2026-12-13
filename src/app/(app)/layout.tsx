@@ -37,6 +37,8 @@ export default async function SignedInLayout({ children }: LayoutProps<"/">) {
         // The logo from School profile; ?v= changes when a new one is uploaded.
         logoUrl={branding.hasLogo ? `/school/logo?v=${branding.logoVersion}` : null}
         contextChip={term?.label}
+        // Sidebar collapse and open modules are remembered for this person on this browser.
+        rememberAs={actor.userId}
       >
         {showGraceBanner && (
           <AlertBanner tone="warning" title="Your Edupilot licence has lapsed">
