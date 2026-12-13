@@ -1,8 +1,6 @@
 // Every signed-in Platform Console page (Figma P01–P04). requireOwner() checks the console's own
 // cookie on the server; a school account has no such cookie, so it is sent to the console
 // sign-in, whatever its permissions in its school. Every service checks the owner again.
-// Platform audit and Data and erasure are not built yet
-// (docs/PLATFORM-CONSOLE.md, docs/DESIGN-GAPS.md), so they are not in the menu.
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AppShell, type BottomNavTab, type SidebarLink } from "@/components/AppShell/AppShell";
@@ -47,6 +45,26 @@ const NAV: SidebarLink[] = [
       { href: "/console/operations/backups", label: "Backups and drills" },
       { href: "/console/operations/releases", label: "Releases" },
       { href: "/console/operations/hosting", label: "Hosting and alerts" },
+    ],
+  },
+  {
+    key: "console-audit",
+    href: "/console/audit",
+    icon: "book",
+    label: "Platform audit",
+    children: [
+      { href: "/console/audit", label: "Console actions" },
+      { href: "/console/audit/security", label: "Owner security" },
+    ],
+  },
+  {
+    key: "console-data",
+    href: "/console/data",
+    icon: "download",
+    label: "Data and erasure",
+    children: [
+      { href: "/console/data", label: "Exports" },
+      { href: "/console/data/erasure", label: "Erasure requests" },
     ],
   },
 ];

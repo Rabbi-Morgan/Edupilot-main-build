@@ -33,7 +33,16 @@ export type PlatformAction =
   | "hosting.bill_added"
   | "hosting.bill_paid"
   | "hosting.card_changed"
-  | "platform.settings_changed";
+  | "platform.settings_changed"
+  // S25
+  | "owner.sign_in_failed"
+  | "audit.exported"
+  | "export.requested"
+  | "export.downloaded"
+  | "export.failed"
+  | "erasure.requested"
+  | "erasure.cancelled"
+  | "erasure.completed";
 
 export type PlatformAuditInput = {
   owner: { id: string | null; fullName: string };

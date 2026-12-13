@@ -4,7 +4,7 @@
 // these tables have no school_id. Row-level security is on with no policy and no grant, so the
 // school app's restricted role (withSchool) can never read them. Only src/features/platform/
 // uses them, on the owner connection (docs/PLATFORM-CONSOLE.md).
-import { boolean, date, index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { boolean, customType, date, index, integer, jsonb, pgTable, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 import { schools } from "./schools";
 
 // owner: does everything · support: views and acknowledges only (checked on the server).
@@ -72,7 +72,7 @@ export const platformAudit = pgTable(
     // Machine name, e.g. "school.added". Listed in src/features/platform/audit.ts.
     action: text("action").notNull(),
     summary: text("summary").notNull(),
-    schoolId: uuid("school_id").references(() => schools.id, { onDelete: "set null" }),
+    schoolId: uuid("school_id").references(() => schools.id, { onDelete: "no action" }),
     // The school's name at the time.
     schoolName: text("school_name"),
     oldValue: jsonb("old_value"),
@@ -192,7 +192,73 @@ export const platformAlerts = pgTable(
   (table) => [unique("platform_alerts_kind_key_unique").on(table.kind, table.key), index("platform_alerts_sent_idx").on(table.sentAt)],
 );
 
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
+
+// S25 school data exports (Figma P06 "Export requests"). The workbook is made by the tick (status
+// preparing → ready) and kept 7 days; a final export for an erasure is kept until the erasure.
+// Deleted with the school (cascade).
+export type ExportScope = "full" | "pupils" | "results";
+export type ExportStatus = "preparing" | "ready" | "failed";
+export const platformExports = pgTable(
+  "platform_exports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    schoolId: uuid("school_id")
+      .notNull()
+      .references(() => schools.id, { onDelete: "cascade" }),
+    scope: text("scope").$type<ExportScope>().notNull(),
+    status: text("status").$type<ExportStatus>().notNull().default("preparing"),
+    // The erasure's step 2: kept until the erasure, whatever its age.
+    isFinal: boolean("is_final").notNull().default(false),
+    requestedBy: uuid("requested_by").references(() => platformOwners.id, { onDelete: "set null" }),
+    requestedByName: text("requested_by_name").notNull(),
+    requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+    readyAt: timestamp("ready_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    fileName: text("file_name"),
+    file: bytea("file"),
+    sizeBytes: integer("size_bytes"),
+    rowCount: integer("row_count"),
+    error: text("error"),
+    downloadedAt: timestamp("downloaded_at", { withTimezone: true }),
+  },
+  (table) => [index("platform_exports_school_idx").on(table.schoolId), index("platform_exports_status_idx").on(table.status)],
+);
+
+// S25 erasure requests (Figma P06 "Erasure requests", P06.m): 1 written request (the Director's
+// letter, uploaded by the owner) · 2 final export · 3 hold period (14 days) · 4 erase and certify.
+// After the erasure only the fact stays: school name, dates, certificate; the letter is removed.
+export type ErasureStatus = "hold" | "cancelled" | "erased";
+export const platformErasures = pgTable("platform_erasures", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  // Null once the school is erased.
+  schoolId: uuid("school_id").references(() => schools.id, { onDelete: "set null" }),
+  schoolName: text("school_name").notNull(),
+  signedBy: text("signed_by").notNull(),
+  signedOn: date("signed_on", { mode: "string" }).notNull(),
+  letter: bytea("letter"),
+  letterType: text("letter_type"),
+  letterName: text("letter_name"),
+  recordedBy: text("recorded_by").notNull(),
+  recordedAt: timestamp("recorded_at", { withTimezone: true }).notNull().defaultNow(),
+  holdEndsOn: date("hold_ends_on", { mode: "string" }).notNull(),
+  exportId: uuid("export_id").references(() => platformExports.id, { onDelete: "set null" }),
+  status: text("status").$type<ErasureStatus>().notNull().default("hold"),
+  cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+  cancelledBy: text("cancelled_by"),
+  cancelReason: text("cancel_reason"),
+  finalExportReadyAt: timestamp("final_export_ready_at", { withTimezone: true }),
+  finalExportDownloadedAt: timestamp("final_export_downloaded_at", { withTimezone: true }),
+  erasedAt: timestamp("erased_at", { withTimezone: true }),
+  erasedBy: text("erased_by"),
+  certificateNumber: text("certificate_number").unique(),
+  backupsClearOn: date("backups_clear_on", { mode: "string" }),
+  rowsDeleted: integer("rows_deleted"),
+});
+
 export type PlatformOwner = typeof platformOwners.$inferSelect;
 export type PlatformAuditEntry = typeof platformAudit.$inferSelect;
 export type PlatformLicence = typeof platformLicences.$inferSelect;
 export type PlatformRelease = typeof platformReleases.$inferSelect;
+export type PlatformExport = typeof platformExports.$inferSelect;
+export type PlatformErasure = typeof platformErasures.$inferSelect;

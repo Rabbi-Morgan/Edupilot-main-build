@@ -38,7 +38,9 @@ read and edit. Clarity over cleverness.
   `src/features/admissions/public.ts`, and the list of schools in the message tick
   (`src/features/notices/tick.ts`), and the result link lookup by token
   (`src/features/result-links/viewer.ts`), and the Platform Console (`src/features/platform/`: school
-  list, counts and status only), all marked "CROSS-SCHOOL ACCESS".
+  list, counts and status only; S25 erasure deletes a school there), all marked "CROSS-SCHOOL ACCESS".
+- `platform_audit` is read-only (a database trigger). Never update or delete it; only
+  `src/features/platform/erasure.ts` may remove an erased school's entries.
 - S17 operations tables (`rate_limit_hits`, `app_errors`, `job_runs`, `src/features/operations/`) are
   central, read on the owner connection, marked "CENTRAL OPERATIONS DATA"; never put school data in them.
 - Edupilot Practice (`src/features/practice/`, S15) is central, not tenant, data: its `practice_*`
@@ -99,6 +101,8 @@ src/
                           /schools/[id] (P01.6, ?tab=), /[id]/status (P01.7), /[id]/features (P01.8), /operations (P04)
                           S24: /licences (P02, + /[schoolId], /invoices, /export), /invoice/[id] (print), /support (P03, + /[grantId]),
                           /operations/backups, /releases, /hosting
+                          S25: /audit (P05, + /security, /export), /data (P06 exports, + /exports/[id] download),
+                          /data/erasure (+ /[id], /[id]/letter), /certificate/[id] (print)
     school-suspended/     shown to a suspended school's people (Platform Console status)
     gate/                 /gate — phone gate scanner (full screen, outside the menu layout)
     print/report-cards/   A4 report cards to print or save as PDF (outside the menu layout)
@@ -178,7 +182,9 @@ src/
                           switches, resend; CROSS-SCHOOL), school-import.ts, onboarding-file.ts, spreadsheet.ts (XLSX/CSV),
                           operations.ts (P04 health from app_errors, job_runs), actions.ts, ui/;
                           S24: licences.ts + licence-rules.ts (renewals, invoices), support.ts + support-rules.ts, alerts.ts,
-                          backups.ts, releases.ts, hosting.ts, tick.ts (reminders, backup check), ops-actions.ts
+                          backups.ts, releases.ts, hosting.ts, tick.ts (reminders, backup check, exports), ops-actions.ts;
+                          S25: audit-log.ts (P05 list, Owner security), exports.ts + export-rules.ts (workbooks),
+                          erasure.ts + erasure-rules.ts (the four steps; the only place a school is deleted)
     support-access/       S24 school side of support access: the Administrator grants, declines, ends, sees views
     school-features/      feature switches per school (S19): rules.ts (what each turns off), read.ts (inside withSchool)
     dashboard/            home dashboards: rules.ts (role, greeting), home.ts (getHome), school-day.ts, waiting.ts,

@@ -144,3 +144,32 @@ school's Administrators with a copy to the owner, and an emailed licence invoice
   the alert recipients (`ALERT_EMAIL` plus the addresses on Hosting and alerts), once.
   Releases: stage a version, tick the four steps, Release, Roll back: a log only, the deploy is at
   the host. Hosting: bills (reminder 7 days before) and the card's expiry month (30 days before).
+
+## 6. S25 Platform audit and data export and erasure (built)
+
+The owner's answers (2026-12-13): exports as an Excel workbook (exceljs, already in the app); the
+Owner uploads the Director's signed letter; a 14-day hold; the certificate states when older
+backups expire.
+
+- **Platform audit** (P05, `/console/audit`, `audit-log.ts`): every owner action, sign-in (failed
+  ones too) and support session, with the school Administrators' Grant / Decline from
+  `support_grants`. Chips All / Sign-ins / Licences / Support access / Exports / Erasure; last 30
+  days on screen; Export log (CSV, everything, recorded). A trigger
+  (`platform_audit_read_only`, drizzle/0055) refuses every UPDATE and DELETE on `platform_audit`
+  for every role, the owner connection included. **Owner security** (`/console/audit/security`):
+  each console account's two-step state, recovery codes left, signed-in devices, last sign-in.
+- **Exports** (P06, `/console/data`, `exports.ts`, `export-rules.ts`): Full school export, Pupils and
+  guardians, or Results. The tick makes one workbook a run: one sheet per school table, read inside
+  `withSchool` (the school's own role decides), in pages of 20,000 rows streamed into the file.
+  Left out: password hashes, sessions, sign-in links, provider keys, any column named like a
+  hash, token or secret, and files (bytea). Kept 7 days; each download recorded.
+- **Erasure** (P06, P06.m, `/console/data/erasure`, `erasure.ts`): 1 the Owner records the Director's
+  signed letter (PDF, JPG or PNG, up to 2 MB: the server-action limit is 3 MB) · 2 a full final
+  export is made at once and kept until the end · 3 a 14-day hold, Cancel request any time ·
+  4 Erase and certify: the Owner types the school's name; one transaction removes the school's
+  platform audit entries (the trigger's one exception: `SET LOCAL edupilot.audit_erasure = 'on'`),
+  deletes the rows that hold "restrict" links (transport assignments, route stops, invoices), then
+  the school, which cascades to every school table; it checks that no row with the school's id is
+  left anywhere, removes the letter, and writes `erasure.completed` (no school id) and the
+  certificate `ERA-YYYY-NNNN` (`/console/certificate/[id]`, printable). Backups made after it hold
+  none of the school; the certificate says older backups expire 30 days on.

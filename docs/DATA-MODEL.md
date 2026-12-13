@@ -454,6 +454,17 @@ attendance · fees, hours 1–72, status requested · granted · declined · can
 ends at, ended at and by; SELECT and UPDATE for `edupilot_app`: the Administrator decides) and
 `support_views` (grant, who, page, when; SELECT only). Both written by the console.
 
+S25 adds (central, RLS on, no grant): `platform_exports` (school, scope full · pupils · results,
+status preparing · ready · failed, is_final for an erasure's export, requested by, ready at,
+expires at (7 days), file name, the workbook (bytea), size, rows, error, downloaded at; deleted
+with the school) and `platform_erasures` (school (null once erased) and its name, who signed the
+letter and its date, the letter (removed at erasure), recorded by, hold ends on (14 days), the
+final export, status hold · cancelled · erased, cancelled by and why, final export ready and
+downloaded at, erased at and by, certificate `ERA-YYYY-NNNN`, backups clear on, rows deleted; one
+open request per school). `platform_audit` is read-only: a trigger refuses UPDATE and DELETE
+except an erasure's removal of the erased school's entries; its link to `schools` is now
+"no action", so a school can only be deleted by an erasure.
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A

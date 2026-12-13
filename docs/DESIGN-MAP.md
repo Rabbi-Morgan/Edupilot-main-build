@@ -345,11 +345,11 @@ Each sprint updates this file with the node ids it actually used.
 | P02.m Licences · Mobile 375 | 2071:824 | Screen, mobile layout | Console S24 | Built: `/console/licences` at phone width (table scrolls) |
 | P03.m Support access · Mobile 375 | 2071:889 | Screen, mobile layout | Console S24 | Built: `/console/support` at phone width |
 | P04 Operations and releases · Desktop 1440 | 2072:460 | Screen, desktop layout | Console slice 1 | Built: `/console/operations` + tabs `/backups`, `/releases`, `/hosting` (S24; gaps #166, #190) |
-| P05 Platform audit · Desktop 1440 | 2072:669 | Screen, desktop layout | Console, later | Not built (S24 / S25) |
-| P06 Data export and erasure · Desktop 1440 | 2072:867 | Screen, desktop layout | Console, later | Not built (S24 / S25) |
+| P05 Platform audit · Desktop 1440 | 2072:669 | Screen, desktop layout | Console S25 | Built: `/console/audit`, `/console/audit/security` (gap #191) |
+| P06 Data export and erasure · Desktop 1440 | 2072:867 | Screen, desktop layout | Console S25 | Built: `/console/data` (exports), `/console/data/erasure` (gaps #192, #193) |
 | P04.m Operations · Mobile 375 | 2072:1054 | Screen, mobile layout | Console slice 1 | Built: `/console/operations` at phone width |
-| P05.m Platform audit · Mobile 375 | 2072:1128 | Screen, mobile layout | Console, later | Not built (S24 / S25) |
-| P06.m Erasure request · Mobile 375 | 2072:1194 | Screen, mobile layout | Console, later | Not built (S25) |
+| P05.m Platform audit · Mobile 375 | 2072:1128 | Screen, mobile layout | Console S25 | Built: `/console/audit` at phone width |
+| P06.m Erasure request · Mobile 375 | 2072:1194 | Screen, mobile layout | Console S25 | Built: `/console/data/erasure/[id]` (steps, Cancel request, Erase), certificate `/console/certificate/[id]` (gap #194) |
 | P01.1 Add school: school | 2174:1569 | Screen, desktop layout | S19 | Built: step 1 of `/console/schools/new` |
 | P01.3 Add school: administrator | 2174:1769 | Screen, desktop layout | S19 | Built: step 3 (gap #170) |
 | P01.4 Add school: import data | 2174:1955 | Screen, desktop layout | S19 | Built: step 4, check now, import later (gap #171) |

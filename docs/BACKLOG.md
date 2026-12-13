@@ -139,3 +139,6 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - S24: uptime and incident records on Operations (today the host's own status page).
 - S24: deploy and roll back from the console through the host's API (today a release log kept by hand).
 - S24: licence invoices as numbered PDFs with VAT, and reminders before an unpaid invoice's due date.
+- S25: the school's Director asks for an erasure in the school app (today the Owner uploads the signed letter).
+- S25: exports with photos and files (a ZIP beside the workbook); email the school when its export is ready.
+- S25: Owner security actions (sign out a device, force a new two-step setup) from the console.
