@@ -11,6 +11,45 @@
   border-bottom: 1px solid var(--color-border-default);
 }
 
+.left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+/* Opens the sidebar drawer; only below 1024 px, where the sidebar is hidden. */
+.menuButton {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: -8px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  background: var(--color-bg-subtle);
+}
+
+.menuButton:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+@media (max-width: 1023px) {
+  .menuButton {
+    display: inline-flex;
+  }
+}
+
 .search {
   display: flex;
   align-items: center;

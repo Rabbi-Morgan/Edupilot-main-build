@@ -70,9 +70,13 @@ export async function getBranding(schoolId: string, db: Db = getDb()) {
     schoolId,
     async (tx) => {
       const [row] = await tx
-        .select({ theme: schoolProfiles.theme, logoType: schoolProfiles.logoType })
+        .select({ theme: schoolProfiles.theme, logoType: schoolProfiles.logoType, logoUpdatedAt: schoolProfiles.logoUpdatedAt })
         .from(schoolProfiles);
-      return { theme: (row?.theme ?? "indigo") as Theme, hasLogo: Boolean(row?.logoType) };
+      return {
+        theme: (row?.theme ?? "indigo") as Theme,
+        hasLogo: Boolean(row?.logoType),
+        logoVersion: row?.logoUpdatedAt?.getTime() ?? 0,
+      };
     },
     db,
   );

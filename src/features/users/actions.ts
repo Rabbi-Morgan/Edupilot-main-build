@@ -8,7 +8,7 @@ import { requireActor } from "@/features/auth/current-user";
 import { clientIp } from "@/features/operations/client-ip";
 import { hit, LIMITS } from "@/features/operations/rate-limit";
 import { ForbiddenError } from "@/features/permissions/actor";
-import { addGuardianAccounts, inviteAllWaiting, inviteUser, sendInvitation, setUserDisabled, setUserGroups, UserInputError } from "./service";
+import { addGuardianAccounts, INVITE_BATCH, inviteAllWaiting, inviteUser, sendInvitation, setUserDisabled, setUserGroups, UserInputError } from "./service";
 
 export type UserFormState = { error?: string; done?: boolean };
 
@@ -98,9 +98,13 @@ export async function sendInvitationAction(_prev: FormState, form: FormData): Pr
 export async function inviteAllWaitingAction(): Promise<FormState> {
   const actor = await requireActor();
   try {
-    const { sent } = await inviteAllWaiting(actor);
+    const { queued } = await inviteAllWaiting(actor);
     revalidatePath("/access", "layout");
-    return { message: sent ? `Sent ${sent} invitation${sent === 1 ? "" : "s"}.` : "Nobody is waiting for an invitation." };
+    return {
+      message: queued
+        ? `${queued} invitation${queued === 1 ? " is" : "s are"} on the way. They go out ${INVITE_BATCH} every 5 minutes.`
+        : "Nobody is waiting for an invitation.",
+    };
   } catch (error) {
     return { error: messageFor(error) };
   }

@@ -25,7 +25,7 @@ export function seesResultsQueue(actor: Actor): boolean {
 
 export async function waitingItems(actor: Actor, db: Db = getDb()): Promise<Waiting> {
   const [results, calendar, applications] = await Promise.all([
-    seesResultsQueue(actor) ? listApprovals(actor, db).catch(noOpenTerm) : null,
+    seesResultsQueue(actor) ? listApprovals(actor, db, { averages: false }).catch(noOpenTerm) : null,
     can(actor, "calendar.approve") || can(actor, "calendar.manage") ? listPending(actor, db) : null,
     can(actor, "admissions.view") ? listApplications(actor, {}, db) : null,
   ]);

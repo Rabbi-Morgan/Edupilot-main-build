@@ -54,17 +54,23 @@ export async function blockedPupils(tx: TenantTx, pupilIds: string[] | null, now
   if (pupilIds && pupilIds.length === 0) return new Map();
   const { today, weeks } = await feeToday(tx, now);
   const list = await loadInvoices(tx, pupilIds ? inArray(invoices.pupilId, pupilIds) : undefined, today);
+  return blockedFrom(tx, list, today, weeks);
+}
+
+// The same from invoices already loaded (the fees overview loads every invoice once and
+// reuses them here, instead of loading 12,000 invoices twice).
+export async function blockedFrom(tx: TenantTx, list: InvoiceRow[], today: string, weeks: number): Promise<Map<string, number>> {
   const owing = new Map<string, number>();
   for (const invoice of list) {
-    if (invoiceBlocks(toBlockInvoice(invoice), today, weeks)) {
-      owing.set(invoice.pupilId, (owing.get(invoice.pupilId) ?? 0) + blockingUnpaid(toBlockInvoice(invoice)));
+    const block = toBlockInvoice(invoice);
+    if (invoiceBlocks(block, today, weeks)) {
+      owing.set(invoice.pupilId, (owing.get(invoice.pupilId) ?? 0) + blockingUnpaid(block));
     }
   }
   if (owing.size === 0) return owing;
   const overrides = await overridesFor(tx, [...owing.keys()]);
-  for (const pupilId of [...owing.keys()]) {
-    if (overrides.some((o) => o.pupilId === pupilId && overrideInForce(o, today))) owing.delete(pupilId);
-  }
+  const overridden = new Set(overrides.filter((o) => overrideInForce(o, today)).map((o) => o.pupilId));
+  for (const pupilId of overridden) owing.delete(pupilId);
   return owing;
 }
 

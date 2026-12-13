@@ -29,7 +29,9 @@ export type Home = {
   tiles: Tile[];
   attention: AttentionItem[] | null;
   gate: { scanned: number; expected: number; late: number; lateAfter: string; notYet: number } | null;
+  // The first HOME_ABSENTEES only; absentTotal is everyone (the full list is /attendance/absentees).
   absentees: AbsenteeRow[] | null;
+  absentTotal: number;
   queue: QueueRow[] | null;
   claims: { rows: ClaimLine[]; canConfirm: boolean } | null;
   revenue: LevelRevenue[] | null;
@@ -38,6 +40,9 @@ export type Home = {
   // Shown for a school day with no term open, so empty numbers are explained.
   notes: string[];
 };
+
+// Rows of today's absentees on the home page; a large school can have hundreds.
+export const HOME_ABSENTEES = 10;
 
 export async function getHome(actor: Actor, now = new Date(), db: Db = getDb()): Promise<Home> {
   const kind = homeKind(actor);
@@ -62,6 +67,7 @@ export async function getHome(actor: Actor, now = new Date(), db: Db = getDb()):
     attention: null,
     gate: null,
     absentees: null,
+    absentTotal: 0,
     queue: null,
     claims: null,
     revenue: null,
@@ -126,7 +132,8 @@ export async function getHome(actor: Actor, now = new Date(), db: Db = getDb()):
       home.tiles.push({ label: "Payments to confirm", value: String(claimsWaiting), note: `${nairaShort(fees.claimsTotal)} in transfers` });
     }
     home.tiles = home.tiles.slice(0, 4);
-    home.absentees = day ? day.absentees : null;
+    home.absentees = day ? day.absentees.slice(0, HOME_ABSENTEES) : null;
+    home.absentTotal = day ? day.absentees.length : 0;
     home.queue = queueRows(waiting);
   }
 

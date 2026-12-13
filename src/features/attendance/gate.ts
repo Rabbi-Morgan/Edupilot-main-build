@@ -3,7 +3,7 @@
 // there, then press Arrived or Leaving.
 //   Arrived: morning and afternoon present (first scan time kept, for Late).
 //   Leaving before the school day ends: the afternoon is removed, so the day counts 0.5.
-import { and, eq, ilike, inArray, isNotNull } from "drizzle-orm";
+import { and, eq, ilike, inArray, isNotNull, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
 import { attendanceMarks, families, pupils } from "@/db/schema";
 import { withSchool, type TenantTx } from "@/db/tenant";
@@ -41,13 +41,16 @@ async function findFamilyPupilIds(tx: TenantTx, code: string): Promise<{ title: 
   return { title: family?.name ?? "", ids: kids.map((k) => k.id) };
 }
 
+// Counted by the database (one row back, not every arrival): each scan shows these numbers,
+// and a large school has thousands of arrivals by 8 o'clock. "Late" is the same rule as
+// isLate: the arrival time at the school ("HH:MM") is after lateAfter.
 async function statsFor(tx: TenantTx, day: string, settings: AttendanceSettings): Promise<GateStats> {
-  const rows = await tx
-    .select({ arrivedAt: attendanceMarks.arrivedAt })
+  const local = sql`to_char(${attendanceMarks.arrivedAt} at time zone ${settings.timeZone}, 'HH24:MI')`;
+  const [row] = await tx
+    .select({ scanned: sql<number>`count(*)::int`, late: sql<number>`(count(*) filter (where ${local} > ${settings.lateAfter}))::int` })
     .from(attendanceMarks)
     .where(and(eq(attendanceMarks.day, day), isNotNull(attendanceMarks.arrivedAt)));
-  const late = rows.filter((r) => isLate(timeAt(r.arrivedAt, settings.timeZone), settings)).length;
-  return { scanned: rows.length, late };
+  return { scanned: row?.scanned ?? 0, late: row?.late ?? 0 };
 }
 
 export async function gateStats(actor: Actor, now = new Date(), db: Db = getDb()): Promise<GateStats> {

@@ -274,6 +274,13 @@
       "when": 1796919145606,
       "tag": "0038_passwords_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797101896726,
+      "tag": "0039_invitation_queue",
+      "breakpoints": true
     }
   ]
 }

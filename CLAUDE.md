@@ -104,6 +104,7 @@ src/
     dev/mail/             /dev/mail — emails the app would have sent (dev only)
     layout.tsx, fonts.ts  root layout, font loading, theme attribute
   components/<Name>/      one folder per base component (Name.tsx + Name.module.css);
+                          AppShell (sidebar, top bar; sidebar-state.ts: collapse, open modules), SchoolLogo (logo or initials),
                           ActionForm (small server-action form with error / saved message),
                           PageHeader (page title bar), Button/ButtonLink (link styled as a button)
   features/<feature>/     service.ts (rules + queries), actions.ts (server actions), ui/
@@ -112,7 +113,8 @@ src/
                           cookies, getActor/requireActor/requirePermission. Hashes live in user_passwords
                           (no grant for the app role)
     permissions/          permission catalogue, Actor + assertCan, matrix
-    users/                users and groups; invitations (sendInvitation), account-status.ts, usernames.ts
+    users/                users and groups (lists 50 per page); invitations (sendInvitation, inviteAllWaiting queues them and
+                          the tick sends INVITE_BATCH per run), account-status.ts, usernames.ts
     audit/                recordAudit(), audit log list
     email/                sendEmail() (dev inbox or Resend)
     setup/                school profile, theme, logo, sessions/terms, classes, subjects,
@@ -150,6 +152,7 @@ src/
     history/              past results import (S17): rules.ts (template, reading rows), service.ts (check, import, undo,
                           pupil history), actions.ts, ui/ImportHistory.tsx
     operations/           central (S17): rate-limit.ts, client-ip.ts, errors.ts (app_errors + alert email), jobs.ts (job_runs)
+    navigation/           menu.ts: the one menu config (modules, icons, pages, who sees them, phone tabs)
     dashboard/            home dashboards: rules.ts (role, greeting), home.ts (getHome), school-day.ts, waiting.ts,
                           money.ts, teaching.ts (each reuses its feature's service), ui/
   lib/                    names.ts (greetingName), format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
@@ -166,7 +169,8 @@ drizzle/                  SQL migrations (generated + hand-written RLS, group se
 scripts/create-admin.mjs  npm run admin:create — first Administrator for a school
 scripts/create-practice-editor.mjs  npm run practice:editor — a Practice team editor
 scripts/backup/           lib.mjs (encrypt, pg tools), backup.mjs, restore.mjs, restore-drill.mjs (S17)
-tests/                    Vitest tests (env, migrations, tenant isolation); tests/load/ the opt-in 6× load test
+tests/                    Vitest tests (env, migrations, tenant isolation); tests/load/ the opt-in load tests (6× Wakefield,
+                          one school of 12,000 pupils and 5,000 staff, 100 schools at peak)
 docs/                     architecture, data model, API, decisions, design map/gaps, sprints;
                           operations/ (go-live, security review, training, restore drills, quality targets)
 .github/workflows/        ci.yml (lint, types, tests), backup.yml (hourly + nightly backups, restore drill),

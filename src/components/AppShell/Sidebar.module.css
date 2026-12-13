@@ -2,16 +2,26 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  width: var(--sidebar-width);
+  width: 100%;
   height: 100%;
   padding: 24px 12px 20px;
   background: var(--color-bg-surface);
   border-right: 1px solid var(--color-border-default);
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
+/* Wordmark and school name on the left, collapse button at the right end. */
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 20px 8px;
+}
+
 .brand {
-  padding: 0 8px 20px;
+  min-width: 0;
 }
 
 .wordmark {
@@ -24,19 +34,135 @@
   font: 400 12px/16px var(--font-ui);
   letter-spacing: 0.1px;
   color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.nav {
+.collapseButton {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 1px;
+  border: 1px solid var(--color-border-default);
+  border-radius: 8px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.collapseButton:hover {
+  background: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+}
+
+.collapseButton:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.list,
+.pages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.list {
   flex: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.group {
+.module {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Pages open and close with a height animation: the grid row goes from 0fr to 1fr.
+   Closed lists are also invisible, so their links leave the tab order. */
+.pagesWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 200ms ease-out, visibility 0s linear 200ms;
+}
+
+.pagesOpen {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 200ms ease-out, visibility 0s;
+}
+
+.pages {
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  /* Indented 20 px under the module row. */
+  margin-left: 20px;
+  padding: 0;
+}
+
+/* Collapsed: icons only, centred; labels stay for screen readers. */
+.collapsed {
+  padding: 20px 12px;
+}
+
+.collapsed .header {
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 0 16px;
+}
+
+.collapsed .list :global(a),
+.collapsed .list button {
+  justify-content: center;
+  padding: 0;
+}
+
+.collapsed .list :global(a) > span,
+.collapsed .list button > span,
+.collapsed .list button > svg:last-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Collapsed, the module of the current page keeps a highlight (its pages are hidden). */
+.collapsed .list button[data-current] {
+  background: var(--brand-subtle);
+}
+
+/* The module name beside an icon. position: fixed with no offsets keeps it next to its
+   icon but outside the sidebar's scroll box, so it is never cut off. */
+.tip {
+  display: none;
+  position: fixed;
+  z-index: 60;
+  /* Its natural place is the top-left of the row (a flex item): centre it on the 44 px row
+     and move it just past the 72 px sidebar. */
+  margin: 8px 0 0 68px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-text-primary);
+  color: var(--color-text-inverse);
+  font: 500 12px/20px var(--font-ui);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.module:hover > .tip,
+.module:focus-within > .tip {
+  display: block;
 }
 
 .roleCard {
@@ -46,6 +172,19 @@
   padding: 10px 12px;
   background: var(--color-bg-subtle);
   border-radius: var(--radius-md);
+}
+
+.collapsed .roleCard {
+  flex-direction: column;
+  padding: 8px 0;
+}
+
+.collapsed .who {
+  display: none;
+}
+
+.collapsed .signOut {
+  margin-left: 0;
 }
 
 .who {
@@ -90,4 +229,11 @@
 .signOutButton:focus-visible {
   box-shadow: var(--shadow-focus);
   outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagesWrap,
+  .pagesOpen {
+    transition: none;
+  }
 }

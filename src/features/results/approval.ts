@@ -38,10 +38,19 @@ async function armAverages(tx: TenantTx, termId: string, arms: Arm[]): Promise<M
     .select({ armId: subjectResults.classArmId, marks: subjectResults.marks })
     .from(subjectResults)
     .where(and(eq(subjectResults.termId, termId), inArray(subjectResults.classArmId, arms.map((a) => a.id))));
+  // Grouped once and one scheme per level: a large school has 240 arms and 120,000 results.
+  const byArm = new Map<string, typeof rows>();
+  for (const r of rows) {
+    if (!r.armId) continue;
+    const list = byArm.get(r.armId);
+    if (list) list.push(r);
+    else byArm.set(r.armId, [r]);
+  }
+  const schemes = new Map<string, Awaited<ReturnType<typeof termScheme>>>();
   for (const arm of arms) {
-    const scheme = await termScheme(tx, termId, arm.level);
-    const totals = rows.filter((r) => r.armId === arm.id).map((r) => totalOf(r.marks, scheme.components));
-    out.set(arm.id, averageOf(totals));
+    if (!schemes.has(arm.level)) schemes.set(arm.level, await termScheme(tx, termId, arm.level));
+    const components = schemes.get(arm.level)!.components;
+    out.set(arm.id, averageOf((byArm.get(arm.id) ?? []).map((r) => totalOf(r.marks, components))));
   }
   return out;
 }
@@ -61,15 +70,17 @@ export type ApprovalRow = {
   status: ClassStatus;
 };
 
-async function approvalRows(tx: TenantTx, termId: string): Promise<ApprovalRow[]> {
+// `averages` false skips each class's average (the home dashboard only needs the statuses, and
+// averaging a large school's 120,000 results is most of the work).
+async function approvalRows(tx: TenantTx, termId: string, averages = true): Promise<ApprovalRow[]> {
   const arms = await allArms(tx);
   const subjectsByArm = await armSubjects(tx, arms.map((a) => a.id));
   // Class arms with no pupils have nothing to approve.
   const withPupils = arms.filter((a) => (subjectsByArm.get(a.id) ?? []).length > 0);
-  const [submitted, approved, averages, teachers] = await Promise.all([
+  const [submitted, approved, averageByArm, teachers] = await Promise.all([
     submittedSheets(tx, termId, withPupils.map((a) => a.id)),
     approvedArms(tx, termId),
-    armAverages(tx, termId, withPupils),
+    averages ? armAverages(tx, termId, withPupils) : new Map<string, number | null>(),
     tx.select({ armId: armClassTeachers.classArmId, name: staff.fullName }).from(armClassTeachers).innerJoin(staff, eq(staff.id, armClassTeachers.staffId)),
   ]);
   const teacherOf = new Map(teachers.map((t) => [t.armId, t.name]));
@@ -81,19 +92,19 @@ async function approvalRows(tx: TenantTx, termId: string): Promise<ApprovalRow[]
       classTeacher: teacherOf.get(arm.id) ?? "",
       subjectsIn: inCount,
       subjects: list.length,
-      average: averages.get(arm.id) ?? null,
+      average: averageByArm.get(arm.id) ?? null,
       status: classStatus(approved.has(arm.id), inCount, list.length),
     };
   });
 }
 
-export async function listApprovals(actor: Actor, db: Db = getDb()) {
+export async function listApprovals(actor: Actor, db: Db = getDb(), options: { averages?: boolean } = {}) {
   assertCanSeeApproval(actor);
   return withSchool(
     actor.schoolId,
     async (tx) => {
       const term = await openTerm(tx);
-      return { term, rows: await approvalRows(tx, term.id), canApprove: can(actor, "results.approve") };
+      return { term, rows: await approvalRows(tx, term.id, options.averages ?? true), canApprove: can(actor, "results.approve") };
     },
     db,
   );

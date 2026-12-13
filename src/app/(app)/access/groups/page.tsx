@@ -1,6 +1,7 @@
 // /access/groups — every person in every group (plan S1: "Director can see every person
 // in every group"). Not in Figma (docs/DESIGN-GAPS.md); uses the card and person-row
-// patterns from the Users page.
+// patterns from the Users page. Each card lists the first few people; "See all" opens the Users
+// list filtered by that group (the Parent group can hold thousands).
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar/Avatar";
@@ -28,7 +29,7 @@ export default async function GroupsPage() {
                 {group.name}
               </h2>
               <StatusChip tone="neutral">
-                {group.members.length} {group.members.length === 1 ? "person" : "people"}
+                {group.memberCount} {group.memberCount === 1 ? "person" : "people"}
               </StatusChip>
             </div>
             {group.members.length === 0 ? (
@@ -50,6 +51,13 @@ export default async function GroupsPage() {
                     </div>
                   </li>
                 ))}
+                {group.memberCount > group.members.length && (
+                  <li>
+                    <Link href={`/access/users?group=${group.key}`} className={styles.textLink}>
+                      See all {group.memberCount} in Users
+                    </Link>
+                  </li>
+                )}
               </ul>
             )}
           </section>

@@ -72,7 +72,7 @@ describe("groups and permissions", () => {
   });
 
   it("the Director sees every person in every group, but only at their school", async () => {
-    const people = await listUsers(director, {}, t.db);
+    const people = (await listUsers(director, {}, t.db)).rows;
     expect(people.map((p) => p.email).sort()).toEqual(
       ["admin@t.ng", "dir@t.ng", "parent@t.ng", "teach@t.ng"].sort(),
     );
@@ -155,7 +155,7 @@ describe("groups and permissions", () => {
     const before = person!.activeSessions;
     await createSession(t.db, { id: teacherId, schoolId: school }, "test");
     await createSession(t.db, { id: teacherId, schoolId: school }, "test");
-    const rows = await listUsers(admin, { search: "teach@" }, t.db);
+    const rows = (await listUsers(admin, { search: "teach@" }, t.db)).rows;
     expect(rows[0].activeSessions).toBe(before + 2);
     expect((await getUser(admin, teacherId, t.db))!.activeSessions).toBe(before + 2);
   });

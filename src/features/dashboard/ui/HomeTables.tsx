@@ -24,7 +24,18 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-export function AbsenteesTable({ title, rows, showClass = true }: { title: string; rows: AbsenteeRow[]; showClass?: boolean }) {
+export function AbsenteesTable({
+  title,
+  rows,
+  showClass = true,
+  total = rows.length,
+}: {
+  title: string;
+  rows: AbsenteeRow[];
+  showClass?: boolean;
+  // Everyone absent, when rows is only the first few.
+  total?: number;
+}) {
   return (
     <Section id="absentees-title" title={title}>
       <Table
@@ -44,6 +55,11 @@ export function AbsenteesTable({ title, rows, showClass = true }: { title: strin
         }}
         empty="No one is absent today."
       />
+      {total > rows.length && (
+        <Link href="/attendance/absentees" className={styles.moreLink}>
+          See all {total} absentees
+        </Link>
+      )}
     </Section>
   );
 }
