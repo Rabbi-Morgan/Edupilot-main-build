@@ -53,5 +53,22 @@ everyone" queues invitations and the message tick sends 200 every 5 minutes; par
 are made in bulk; gate counts, results lists, invoice loading and the home fee totals are
 worked out in the database or grouped once instead of per row.
 
-Not yet measured: 100 schools at peak at the same time (score entry, comments, report cards
-and the message tick across all schools). That load test is next.
+## 100 schools at exam-week peak
+
+Measured by `tests/load/load-100.test.ts` in the "Load test" workflow (run #13, commit
+7661dcd). 100 schools of 300 pupils (30,000 pupils), 12 classes and 10 subjects each, in one
+database. The app runs as 8 servers (8 connection pools of 5), as the host would start several
+copies at peak.
+
+| What | Measured | Limit |
+|---|---|---|
+| Score sheet save and submit, 95th percentile (12,000 sheets of ~25 pupils, 200 at once) | 897 ms (median 703 ms; all 12,000 in 0.7 min) | 2,000 ms |
+| Opening a score sheet during those saves | 864 ms | 2,000 ms |
+| Comments save (2,400 class saves, class teacher and Head of School, 200 at once) | 964 ms | 2,000 ms |
+| Report cards, one class, with 100 Directors at once | 615 ms | 2,000 ms |
+| Approve and build all 30,000 report cards (100 schools at once) | 6.4 s | 600 s |
+| Message job, one run over 100 schools (3,000 absence emails, 1,000 invitations) | 2.3 s, every school reached, 0 errors | 4 min |
+
+Before going live with many schools, the hosting must match what was tested: the Supabase
+connection pooler in transaction mode and a database plan with enough connections for every
+copy of the app (8 copies × 5 here).
