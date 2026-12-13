@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getDb } from "@/db/client";
 import { findOpenLink, RESET_MINUTES } from "@/features/auth/account-links";
 import { AuthLayout } from "@/features/auth/ui/AuthLayout";
+import { sendToSchoolAddress } from "@/features/school-address/server";
 import { SetPasswordForm } from "@/features/auth/ui/PasswordForms";
 import styles from "@/features/auth/ui/auth-forms.module.css";
 
@@ -14,6 +15,8 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/re
   const raw = (await searchParams).token;
   const token = (Array.isArray(raw) ? raw[0] : raw) ?? "";
   const link = await findOpenLink(getDb(), token, "reset");
+  // S26: the page opens at the person's school's own address.
+  if (link) await sendToSchoolAddress(link.schoolSlug, `/reset-password?token=${encodeURIComponent(token)}`);
 
   return (
     <AuthLayout>

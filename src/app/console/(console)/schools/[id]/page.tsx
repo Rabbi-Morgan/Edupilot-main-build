@@ -3,7 +3,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ActionForm } from "@/components/ActionForm/ActionForm";
 import { ButtonLink } from "@/components/Button/ButtonLink";
+import { Input } from "@/components/Input/Input";
+import { changeAddressAction } from "@/features/platform/actions";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { StatCard } from "@/components/StatCard/StatCard";
 import { StatusChip } from "@/components/StatusChip/StatusChip";
@@ -13,6 +16,7 @@ import styles from "@/features/platform/ui/console.module.css";
 import { ResendButton } from "@/features/platform/ui/ResendForm";
 import { SCHOOL_STATUS } from "@/features/platform/ui/status";
 import { FEATURES } from "@/features/school-features/rules";
+import { schoolAddressLabel, schoolOrigin } from "@/features/school-address/server";
 import { formatDay, formatWhen } from "@/lib/format";
 
 export const metadata: Metadata = { title: "School · Platform Console" };
@@ -84,7 +88,7 @@ export default async function ConsoleSchoolPage({ params, searchParams }: PagePr
         title={school.name}
         subtitle={
           <>
-            <span className={styles.mono}>{school.slug}</span>
+            <span className={styles.mono}>{schoolAddressLabel(school.slug)}</span>
             {school.idPrefix && ` · ID prefix ${school.idPrefix}`}
           </>
         }
@@ -143,7 +147,11 @@ export default async function ConsoleSchoolPage({ params, searchParams }: PagePr
                 <dt>Name</dt>
                 <dd>{school.name}</dd>
                 <dt>Web address</dt>
-                <dd>{school.slug}</dd>
+                <dd>
+                  <a href={schoolOrigin(school.slug)} className={styles.mono} target="_blank" rel="noreferrer">
+                    {schoolAddressLabel(school.slug)}
+                  </a>
+                </dd>
                 <dt>Level</dt>
                 <dd>{school.level || "Not set"}</dd>
                 <dt>Created</dt>
@@ -157,6 +165,16 @@ export default async function ConsoleSchoolPage({ params, searchParams }: PagePr
               </dl>
             </div>
             <LicenceCard school={school} />
+            {owner.role === "owner" && (
+              <div className={`${styles.card} ${styles.cardBody}`}>
+                <h2 className={styles.cardTitle}>Change web address</h2>
+                <p className={styles.itemLine}>The old address keeps forwarding for 90 days, and no other school can take it meanwhile. The Administrators are emailed.</p>
+                <ActionForm action={changeAddressAction} submitLabel="Change address" pendingLabel="Changing…" variant="secondary">
+                  <input type="hidden" name="schoolId" value={school.id} />
+                  <Input label="New web address" name="slug" defaultValue={school.slug} required autoCapitalize="none" spellCheck={false} />
+                </ActionForm>
+              </div>
+            )}
           </div>
           <div className={styles.side}>
             <div className={`${styles.card} ${styles.cardBody}`}>

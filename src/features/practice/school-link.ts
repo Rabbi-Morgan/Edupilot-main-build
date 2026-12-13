@@ -7,6 +7,7 @@
 //
 // The school side runs inside withSchool (the parent may only open their own child). The
 // practice side is CENTRAL PRACTICE DATA on the owner connection.
+import { practiceOrigin } from "@/features/school-address/server";
 import { and, count, countDistinct, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
 import { practiceAccounts, practiceAnswers, practiceSchoolLinks, schools } from "@/db/schema";
@@ -44,7 +45,8 @@ export async function openPracticeForChild(actor: Actor, childId: string, now = 
     })
     .returning({ id: practiceAccounts.id });
   const token = await createToken(db, account.id, "school_link", LINK_MINUTES, now);
-  return `/practice/enter?token=${encodeURIComponent(token)}`;
+  // S26: Practice has its own address (practice.edu-pilot.net); the parent is at the school's.
+  return `${practiceOrigin()}/practice/enter?token=${encodeURIComponent(token)}`;
 }
 
 // /practice/enter: uses the link up and signs the browser in. Null = expired or used.

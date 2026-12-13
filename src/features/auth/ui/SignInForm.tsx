@@ -11,7 +11,8 @@ import { Input } from "@/components/Input/Input";
 import { signInAction, type FormState } from "../actions";
 import styles from "./auth-forms.module.css";
 
-export function SignInForm() {
+// `next`: where to go after signing in at the shared address (S26).
+export function SignInForm({ next }: { next?: string }) {
   const [state, run, pending] = useActionState<FormState, FormData>(signInAction, {});
   // Submitted by hand, not <form action>: React would empty the fields after each try.
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -21,6 +22,7 @@ export function SignInForm() {
   }
   return (
     <form onSubmit={submit} className={styles.form}>
+      {next && <input type="hidden" name="next" value={next} />}
       <Input
         label="Username, email or School ID"
         name="identifier"

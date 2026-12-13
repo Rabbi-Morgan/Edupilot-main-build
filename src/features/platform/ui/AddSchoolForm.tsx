@@ -43,9 +43,11 @@ type Props = {
   levels: string[];
   licenceKinds: { key: string; label: string }[];
   templateHref: string;
+  // S26: "edu-pilot.net", to show the school's full address. Absent with one address.
+  rootDomain?: string;
 };
 
-export function AddSchoolForm({ levels, licenceKinds, templateHref }: Props) {
+export function AddSchoolForm({ levels, licenceKinds, templateHref, rootDomain }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
   const [state, create, creating] = useActionState<AddSchoolState, FormData>(createSchoolAction, {});
   // 0 to 3 are the four steps, 4 is Review and create.
@@ -201,7 +203,7 @@ export function AddSchoolForm({ levels, licenceKinds, templateHref }: Props) {
                   setSlugTouched(true);
                   setValues((v) => ({ ...v, slug: e.target.value.toLowerCase() }));
                 }}
-                helper="Also the online application form: /apply/<address>."
+                helper={rootDomain ? `The school's own address: ${slug || "<address>"}.${rootDomain}` : "Also the online application form: /apply/<address>."}
                 required
               />
               <Select label="Level" name="level" placeholder="Choose the level" options={levels.map((l) => ({ value: l, label: l }))} required />
@@ -279,7 +281,7 @@ export function AddSchoolForm({ levels, licenceKinds, templateHref }: Props) {
                 {value("name")}, {value("idPrefix").toUpperCase()}
               </dd>
               <dt>Web address</dt>
-              <dd>{slug}</dd>
+              <dd>{rootDomain ? `${slug}.${rootDomain}` : slug}</dd>
               <dt>Level</dt>
               <dd>
                 {value("level")}

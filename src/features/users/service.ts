@@ -352,7 +352,7 @@ async function inviteOne(schoolId: string, sender: { userId: string | null; full
     schoolId,
     async (tx) => {
       const [person] = await tx
-        .select({ id: users.id, fullName: users.fullName, email: users.email, username: users.username, status: users.status, schoolName: schools.name })
+        .select({ id: users.id, fullName: users.fullName, email: users.email, username: users.username, status: users.status, schoolName: schools.name, schoolSlug: schools.slug })
         .from(users)
         .innerJoin(schools, eq(schools.id, users.schoolId))
         .where(eq(users.id, userId));

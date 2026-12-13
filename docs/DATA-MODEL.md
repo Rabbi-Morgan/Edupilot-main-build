@@ -516,3 +516,8 @@ The app role may update `schools.name` only (column grant), and only its own row
 | audit_log | SELECT, INSERT | **append-only**: the app can never change or delete history |
 
 Plus `USAGE` on schema `public` and `EXECUTE` on `edupilot_seed_school`.
+
+S26: `sessions.handover_hash` (unique; the hash of a one-time 2-minute code that moves a sign-in
+from the shared address to the school's own; null otherwise) and `platform_old_addresses`
+(central, RLS on, no grant: slug (primary key), school, changed at, forwards until (90 days);
+deleted with the school).

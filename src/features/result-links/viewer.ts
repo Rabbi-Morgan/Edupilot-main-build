@@ -29,6 +29,14 @@ async function findLink(token: string, db: Db): Promise<{ id: string; schoolId: 
   return row ?? null;
 }
 
+// S26: which school's address the link opens at (the page moves there before anything else).
+export async function resultLinkSchoolSlug(token: string, db: Db = getDb()): Promise<string | null> {
+  const found = await findLink(token, db);
+  if (!found) return null;
+  const [school] = await db.select({ slug: schools.slug }).from(schools).where(eq(schools.id, found.schoolId));
+  return school?.slug ?? null;
+}
+
 async function note(tx: TenantTx, schoolId: string, linkId: string, event: "opened" | "wrong_digits" | "locked" | "fee_blocked", by = VISITOR) {
   await tx.insert(resultLinkEvents).values({ schoolId, linkId, event, byUserId: by.userId, byName: by.name });
 }

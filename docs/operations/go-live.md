@@ -22,6 +22,7 @@ passwords and payments stay with the owner.
       `EMAIL_FROM`, `RESEND_API_KEY`, `CRON_SECRET`, `SECRETS_KEY`, `ALERT_EMAIL`.
       Make `CRON_SECRET` and `SECRETS_KEY` with the commands in `.env.example`; keep copies in a password manager.
 - [ ] Domain added; HTTPS works; Resend domain verified (invitation and reset emails arrive, not in spam).
+- [ ] S26 per-school addresses: `docs/operations/school-addresses.md` (wildcard `*.edu-pilot.net`, `ROOT_DOMAIN`).
 - [ ] Scheduler: every 5 minutes, `GET https://<domain>/jobs/tick` with header
       `Authorization: Bearer <CRON_SECRET>`. Vercel Cron on Hobby runs only once a day, so use
       Vercel Pro cron, or a free external cron service (e.g. cron-job.org) that can send the header.

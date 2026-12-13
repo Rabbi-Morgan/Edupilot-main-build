@@ -11,6 +11,7 @@ import { randomUUID } from "node:crypto";
 import { and, asc, count, desc, eq, ilike, inArray, max, ne, or, type SQL } from "drizzle-orm";
 import { getDb, type Db, type DbOrTx } from "@/db/client";
 import {
+  platformOldAddresses,
   attendanceMarks,
   groups,
   onboardingFiles,
@@ -27,6 +28,8 @@ import {
   type SchoolStatus,
 } from "@/db/schema";
 import { withSchool } from "@/db/tenant";
+import { OLD_ADDRESS_DAYS, RESERVED, SLUG } from "@/features/school-address/rules";
+import { schoolAddressLabel, schoolOrigin } from "@/features/school-address/server";
 import { recordAudit } from "@/features/audit/record";
 import { createAccountLink, INVITATION_DAYS, sendInvitationEmail } from "@/features/auth/account-links";
 import { isValidEmail, normaliseEmail, normaliseUsername, usernameProblem } from "@/features/auth/identifiers";
@@ -209,8 +212,6 @@ export async function getSchool(_owner: Owner, schoolId: string, db: Db = getDb(
 
 // The school's web address. Lower-case letters, numbers and hyphens; it is also the public
 // application form's address (/apply/<slug>).
-const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
-const RESERVED = new Set(["www", "app", "api", "console", "admin", "platform", "practice", "edupilot", "mail", "status"]);
 
 export function slugProblem(slug: string): string | null {
   if (!SLUG.test(slug)) return "Use 3 to 40 lower-case letters, numbers or hyphens, starting and ending with a letter or number.";
@@ -264,6 +265,9 @@ export async function assertSlugFree(slug: string, db: DbOrTx = getDb()): Promis
   // CROSS-SCHOOL ACCESS: platform console (is the web address free?).
   const [taken] = await db.select({ id: schools.id }).from(schools).where(eq(schools.slug, slug)).limit(1);
   if (taken) throw new InputError("Another school already uses this web address. Choose another.");
+  // S26: an address a school had until recently still forwards to it, so it is not free yet.
+  const [held] = await db.select({ until: platformOldAddresses.forwardsUntil }).from(platformOldAddresses).where(eq(platformOldAddresses.slug, slug));
+  if (held && held.until > new Date()) throw new InputError("This web address still forwards to another school until " + formatDay(held.until.toISOString().slice(0, 10)) + ". Choose another.");
 }
 
 // Step 2. Licence. Amounts are typed by the owner; none are fixed in the code (plan section 6).
@@ -450,7 +454,7 @@ export async function addSchool(owner: Owner, input: NewSchool, db: Db = getDb()
   });
 
   // After the commit, so a failed email never undoes the school. The link is shown on screen too.
-  await sendInvitationEmail({ email: admin.email, fullName: adminName, username: added.username, schoolName: s.name }, added.inviteToken);
+  await sendInvitationEmail({ email: admin.email, fullName: adminName, username: added.username, schoolName: s.name, schoolSlug: s.slug }, added.inviteToken);
   return added;
 }
 
@@ -458,12 +462,12 @@ export async function addSchool(owner: Owner, input: NewSchool, db: Db = getDb()
 
 // Sends a new invitation to the school's Administrator who has not set a password yet. The new
 // link replaces the old one (createAccountLink cancels it), as on the school's own Users page.
-export async function resendAdminInvitation(owner: Owner, schoolId: string, db: Db = getDb(), now = new Date()): Promise<{ email: string; token: string }> {
+export async function resendAdminInvitation(owner: Owner, schoolId: string, db: Db = getDb(), now = new Date()): Promise<{ email: string; token: string; slug: string }> {
   assertOwnerRole(owner);
   if (!UUID.test(schoolId)) throw new InputError("That school was not found.");
   const result = await db.transaction(async (tx) => {
     // CROSS-SCHOOL ACCESS: platform console (the school's name and status).
-    const [school] = await tx.select({ id: schools.id, name: schools.name, status: schools.status }).from(schools).where(eq(schools.id, schoolId));
+    const [school] = await tx.select({ id: schools.id, name: schools.name, slug: schools.slug, status: schools.status }).from(schools).where(eq(schools.id, schoolId));
     if (!school) throw new InputError("That school was not found.");
     if (school.status === "suspended") throw new InputError("The school is suspended. Change its status first.");
     // CROSS-SCHOOL ACCESS: platform console (an Administrator still waiting for the invitation).
@@ -501,10 +505,10 @@ export async function resendAdminInvitation(owner: Owner, schoolId: string, db: 
       },
       tx,
     );
-    return { admin, schoolName: school.name, token };
+    return { admin, schoolName: school.name, slug: school.slug, token };
   });
-  await sendInvitationEmail({ email: result.admin.email, fullName: result.admin.fullName, username: result.admin.username, schoolName: result.schoolName }, result.token);
-  return { email: result.admin.email, token: result.token };
+  await sendInvitationEmail({ email: result.admin.email, fullName: result.admin.fullName, username: result.admin.username, schoolName: result.schoolName, schoolSlug: result.slug }, result.token);
+  return { email: result.admin.email, token: result.token, slug: result.slug };
 }
 
 // ---------------------------------------------------------------- status (P01.7)
@@ -584,6 +588,60 @@ export async function setSchoolStatus(owner: Owner, schoolId: string, change: St
 
 function escapeHtml(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// ---------------------------------------------------------------- web address (S26)
+
+// The Owner changes a school's web address. The old one forwards to the new one for 90 days
+// (no other school can take it meanwhile); the school's Administrators are emailed.
+export async function changeSchoolAddress(owner: Owner, schoolId: string, rawSlug: string, db: Db = getDb(), now = new Date()): Promise<string> {
+  assertOwnerRole(owner);
+  if (!UUID.test(schoolId)) throw new InputError("That school was not found.");
+  const slug = rawSlug.trim().toLowerCase();
+  const problem = slugProblem(slug);
+  if (problem) throw new InputError(problem);
+  const forwardsUntil = new Date(now.getTime() + OLD_ADDRESS_DAYS * 24 * 60 * 60 * 1000);
+
+  const saved = await db.transaction(async (tx) => {
+    // CROSS-SCHOOL ACCESS: platform console (one school's address).
+    const [school] = await tx.select({ id: schools.id, name: schools.name, slug: schools.slug }).from(schools).where(eq(schools.id, schoolId)).for("update");
+    if (!school) throw new InputError("That school was not found.");
+    if (school.slug === slug) throw new InputError("The school already has this web address.");
+    // Taking back one of the school's own old addresses is allowed.
+    await tx.delete(platformOldAddresses).where(and(eq(platformOldAddresses.slug, slug), eq(platformOldAddresses.schoolId, school.id)));
+    await assertSlugFree(slug, tx);
+    await tx
+      .insert(platformOldAddresses)
+      .values({ slug: school.slug, schoolId: school.id, changedAt: now, forwardsUntil })
+      .onConflictDoUpdate({ target: platformOldAddresses.slug, set: { schoolId: school.id, changedAt: now, forwardsUntil } });
+    await tx.update(schools).set({ slug }).where(eq(schools.id, school.id));
+    await recordPlatformAudit(tx, {
+      owner,
+      action: "school.address_changed",
+      summary: `${school.name}: web address ${school.slug} → ${slug} (the old one forwards for ${OLD_ADDRESS_DAYS} days)`,
+      school: { id: school.id, name: school.name },
+      oldValue: { slug: school.slug },
+      newValue: { slug, forwardsUntil: forwardsUntil.toISOString() },
+    });
+    // CROSS-SCHOOL ACCESS: platform console (the school's Administrators' emails, to tell them).
+    const admins = await tx
+      .select({ email: users.email })
+      .from(users)
+      .innerJoin(userGroups, eq(userGroups.userId, users.id))
+      .innerJoin(groups, and(eq(groups.id, userGroups.groupId), eq(groups.key, "administrator")))
+      .where(and(eq(users.schoolId, school.id), ne(users.status, "disabled")));
+    return { name: school.name, oldSlug: school.slug, admins: [...new Set(admins.map((a) => a.email))] };
+  });
+
+  const lines = [
+    `${saved.name} has a new Edupilot address: ${schoolOrigin(slug)}`,
+    `The old address (${schoolAddressLabel(saved.oldSlug)}) forwards to it until ${formatDay(forwardsUntil.toISOString().slice(0, 10))}. Please update printed letters, your website and saved links.`,
+    "Edupilot",
+  ];
+  for (const to of saved.admins) {
+    await sendEmail({ to, subject: `${saved.name}: new Edupilot address`, text: lines.join("\n\n"), html: lines.map((l) => `<p>${escapeHtml(l)}</p>`).join("") });
+  }
+  return slug;
 }
 
 // ---------------------------------------------------------------- feature switches (P01.8)

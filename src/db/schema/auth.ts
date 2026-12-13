@@ -61,6 +61,9 @@ export const sessions = pgTable(
     // Moves forward each time the session is used (30 days without use ends it).
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    // S26. Signing in at the shared address makes the session here, then hands it to the school's
+    // own address with a one-time code (only its hash is stored; it works for 2 minutes).
+    handoverHash: text("handover_hash").unique(),
   },
   (table) => [index("sessions_user_idx").on(table.userId)],
 );

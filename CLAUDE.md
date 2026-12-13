@@ -37,7 +37,8 @@ read and edit. Clarity over cleverness.
   `account-links.ts` (invitation and reset pages), `my-password.ts` and `sessions.ts`, and the public application form's school lookup in
   `src/features/admissions/public.ts`, and the list of schools in the message tick
   (`src/features/notices/tick.ts`), and the result link lookup by token
-  (`src/features/result-links/viewer.ts`), and the Platform Console (`src/features/platform/`: school
+  (`src/features/result-links/viewer.ts`), and the school found from a request's address and "Find your school"
+  (`src/features/school-address/server.ts`, `find.ts`; S26), and the sign-in hand-over (`src/features/auth/handover.ts`), and the Platform Console (`src/features/platform/`: school
   list, counts and status only; S25 erasure deletes a school there), all marked "CROSS-SCHOOL ACCESS".
 - `platform_audit` is read-only (a database trigger). Never update or delete it; only
   `src/features/platform/erasure.ts` may remove an erased school's entries.
@@ -104,6 +105,8 @@ src/
                           S25: /audit (P05, + /security, /export), /data (P06 exports, + /exports/[id] download),
                           /data/erasure (+ /[id], /[id]/letter), /certificate/[id] (print)
     school-suspended/     shown to a suspended school's people (Platform Console status)
+    find-school/          S26 /find-school — the shared address (app.edu-pilot.net): find a school by name
+    handover/             S26 GET /handover — a sign-in from the shared address arrives at the school's address
     gate/                 /gate — phone gate scanner (full screen, outside the menu layout)
     print/report-cards/   A4 report cards to print or save as PDF (outside the menu layout)
     print/receipts/       A4 receipt for a confirmed payment (outside the menu layout)
@@ -176,6 +179,8 @@ src/
     history/              past results import (S17): rules.ts (template, reading rows), service.ts (check, import, undo,
                           pupil history), actions.ts, ui/ImportHistory.tsx
     operations/           central (S17): rate-limit.ts, client-ip.ts, errors.ts (app_errors + alert email), jobs.ts (job_runs)
+    school-address/       S26 per-school web addresses: rules.ts (which site, redirects, addresses; no database),
+                          server.ts (the school at this address, old addresses, schoolOrigin for links), find.ts, ui/
     navigation/           menu.ts: the one menu config (modules, icons, pages, who sees them, phone tabs)
     platform/             Platform Console, central: accounts.ts + session.ts (owner sign-in, roles), totp.ts + two-step.ts
                           (authenticator codes), audit.ts (platform_audit), schools.ts (list, Add school, status, feature
@@ -199,6 +204,7 @@ src/
     health.ts             database ping for /health
   styles/                 tokens.css (Figma variables, themes), typography.css
   instrumentation.ts      validates env when the server starts
+  proxy.ts                S26: sends each request to its address (school, app., console., practice.); off without ROOT_DOMAIN
 drizzle/                  SQL migrations (generated + hand-written RLS, group seeding)
 scripts/create-admin.mjs  npm run admin:create — first Administrator for a school
 scripts/create-practice-editor.mjs  npm run practice:editor — a Practice team editor

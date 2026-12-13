@@ -1,7 +1,7 @@
 // /setup/admissions — turn the public online application form on or off (S4, owner's choice:
 // off by default). No Figma frame (docs/DESIGN-GAPS.md).
 import type { Metadata } from "next";
-import { getEnv } from "@/config/env";
+import { schoolOrigin } from "@/features/school-address/server";
 import { getAdmissionSettings } from "@/features/admissions/settings";
 import { AdmissionSettingsForm } from "@/features/admissions/ui/AdmissionSettingsForm";
 import { requirePermission } from "@/features/auth/current-user";
@@ -18,7 +18,7 @@ export default async function AdmissionSettingsPage() {
   return (
     <div className={styles.page}>
       <SetupHeader current="admissions" />
-      <AdmissionSettingsForm open={settings.open} intro={settings.intro} link={`${getEnv().APP_URL}/apply/${settings.slug}`} />
+      <AdmissionSettingsForm open={settings.open} intro={settings.intro} link={`${schoolOrigin(settings.slug)}/apply/${settings.slug}`} />
       <LastChange change={change} />
     </div>
   );

@@ -7,6 +7,7 @@ import { cache } from "react";
 import { getDb } from "@/db/client";
 import type { Permission } from "@/features/permissions/catalogue";
 import { can, loadActor, type Actor } from "@/features/permissions/actor";
+import { hostSite } from "@/features/school-address/server";
 import { SESSION_COOKIE } from "./cookies";
 import { findSession } from "./sessions";
 
@@ -16,6 +17,10 @@ export const getActor = cache(async (): Promise<Actor | null> => {
   if (!token) return null;
   const session = await findSession(getDb(), token);
   if (!session) return null;
+  // S26: a session counts only at its own school's address (never at the shared address, the
+  // console's or Practice's). Cookies already stay on one address; this makes sure of it.
+  const site = await hostSite();
+  if (site.kind !== "single" && !(site.kind === "school" && site.slug === session.schoolSlug)) return null;
   return loadActor(session);
 });
 

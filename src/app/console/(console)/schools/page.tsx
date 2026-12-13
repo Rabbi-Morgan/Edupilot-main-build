@@ -1,6 +1,7 @@
 // /console/schools — Figma P01 Schools and onboarding (2032:2), phone P01.m1 (2071:686).
 // ?status= filters the list (sidebar sub-items); ?q= searches name and web address.
 // Licence, Renews and the support / renewal stat cards wait for P02 and P03 (DESIGN-GAPS).
+import { schoolAddressLabel } from "@/features/school-address/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertBanner } from "@/components/AlertBanner/AlertBanner";
@@ -95,7 +96,7 @@ export default async function ConsoleSchoolsPage({ searchParams }: PageProps<"/c
             {rows.map((s) => (
               <tr key={s.id}>
                 <td className={styles.strong}>{s.name}</td>
-                <td className={styles.mono}>{s.slug}</td>
+                <td className={styles.mono}>{schoolAddressLabel(s.slug)}</td>
                 <td><StatusChip tone={SCHOOL_STATUS[s.status].tone}>{SCHOOL_STATUS[s.status].label}</StatusChip></td>
                 <td>{formatDay(s.createdAt.toISOString().slice(0, 10))}</td>
                 <td className={styles.number}>{nf.format(s.pupils)}</td>
@@ -120,7 +121,7 @@ export default async function ConsoleSchoolsPage({ searchParams }: PageProps<"/c
               <span className={styles.itemTitle}>{s.name}</span>
               <StatusChip tone={SCHOOL_STATUS[s.status].tone}>{SCHOOL_STATUS[s.status].label}</StatusChip>
             </div>
-            <span className={styles.itemLine}>{nf.format(s.pupils)} pupils · {s.slug}</span>
+            <span className={styles.itemLine}>{nf.format(s.pupils)} pupils · {schoolAddressLabel(s.slug)}</span>
             <span className={styles.muted}>Added {formatDay(s.createdAt.toISOString().slice(0, 10))}</span>
           </Link>
         ))}

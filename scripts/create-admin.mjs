@@ -71,13 +71,20 @@ try {
       insert into audit_log (school_id, actor_name, action, summary, record_type, record_id, record_label, source)
       values (${school.id}, 'Setup command', 'auth.invitation_sent', 'Printed an invitation link on the command line',
               'user', ${user.id}, ${fullName.trim()}, 'Command line')`;
-    const appUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
     console.log("Open this link (once, within 30 days) to choose a password. Do not share it:");
-    console.log(`${appUrl}/invite?token=${token}`);
+    console.log(`${siteOrigin(schoolSlug)}/invite?token=${token}`);
   });
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
 } finally {
   await sql.end();
+}
+
+// S26: with ROOT_DOMAIN set, each school has its own address (same rule as src/features/school-address/rules.ts).
+function siteOrigin(sub) {
+  const url = new URL((process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, ""));
+  const root = process.env.ROOT_DOMAIN?.trim().toLowerCase();
+  if (root) url.hostname = `${sub}.${root}`;
+  return url.origin;
 }

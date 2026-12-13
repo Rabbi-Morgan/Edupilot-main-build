@@ -5,7 +5,7 @@ import { SESSION_DAYS } from "./sessions";
 
 export const SESSION_COOKIE = "edupilot_session";
 
-function baseOptions() {
+export function sessionCookieOptions() {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
@@ -16,7 +16,7 @@ function baseOptions() {
 
 export async function setSessionCookie(token: string) {
   (await cookies()).set(SESSION_COOKIE, token, {
-    ...baseOptions(),
+    ...sessionCookieOptions(),
     maxAge: SESSION_DAYS * 24 * 60 * 60,
   });
 }

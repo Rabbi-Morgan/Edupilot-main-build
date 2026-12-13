@@ -16,6 +16,7 @@ import { checkSchoolFile, importSchools } from "./school-import";
 import {
   addSchool,
   assertSlugFree,
+  changeSchoolAddress,
   checkAdminStep,
   checkLicenceStep,
   checkLogo,
@@ -182,7 +183,7 @@ export async function createSchoolAction(_prev: AddSchoolState, form: FormData):
   const { added, school, admin } = result.value;
   return {
     message: "School created. The invitation email is on its way.",
-    added: { schoolId: added.schoolId, name: school.name, adminEmail: admin.email, username: added.username, link: linkUrl("invitation", added.inviteToken) },
+    added: { schoolId: added.schoolId, name: school.name, adminEmail: admin.email, username: added.username, link: linkUrl("invitation", added.inviteToken, school.slug) },
   };
 }
 
@@ -204,6 +205,17 @@ export async function setSchoolStatusAction(_prev: ConsoleFormState, form: FormD
   return { message: `Status saved: ${STATUS_LABEL[result.value]}. The Administrator has been emailed.` };
 }
 
+// S26: the Owner changes a school's web address.
+export async function changeAddressAction(_prev: ConsoleFormState, form: FormData): Promise<ConsoleFormState> {
+  const owner = await requireOwner();
+  const schoolId = text(form, "schoolId");
+  const result = await refusedOr(() => changeSchoolAddress(owner, schoolId, text(form, "slug")));
+  if (!result.ok) return { error: result.error };
+  revalidateSchool(schoolId);
+  revalidatePath("/console/schools");
+  return { message: `Saved: ${result.value}. The old address forwards for 90 days; the Administrators have been emailed.` };
+}
+
 export async function saveFeaturesAction(_prev: ConsoleFormState, form: FormData): Promise<ConsoleFormState> {
   const owner = await requireOwner();
   const schoolId = text(form, "schoolId");
@@ -222,7 +234,7 @@ export async function resendInvitationAction(_prev: ResendState, form: FormData)
   const result = await refusedOr(() => resendAdminInvitation(owner, schoolId));
   if (!result.ok) return { error: result.error };
   revalidateSchool(schoolId);
-  return { message: `A new invitation is on its way to ${result.value.email}. The old link no longer works.`, link: linkUrl("invitation", result.value.token) };
+  return { message: `A new invitation is on its way to ${result.value.email}. The old link no longer works.`, link: linkUrl("invitation", result.value.token, result.value.slug) };
 }
 
 // ---------------------------------------------------------------- Import schools (P01.9)

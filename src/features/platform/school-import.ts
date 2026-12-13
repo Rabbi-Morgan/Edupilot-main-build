@@ -24,14 +24,14 @@ export type SchoolImportRow = {
   ready?: { school: SchoolStep; admin: AdminStep };
 };
 
-// "lakeview.edupilot.app" or "https://lakeview.edupilot.app/" → "lakeview".
+// "lakeview.edu-pilot.net" or "https://lakeview.edu-pilot.net/" → "lakeview" (any domain).
 function slugFrom(webAddress: string): string {
   return webAddress
     .trim()
     .toLowerCase()
     .replace(/^https?:\/\//, "")
     .replace(/\/.*$/, "")
-    .replace(/\.edupilot\.app$/, "");
+    .replace(/\..*$/, "");
 }
 
 // Checks every row; nothing is saved. Run again just before importing, so the check is current.
@@ -107,6 +107,6 @@ export async function importSchools(owner: Owner, rows: SchoolImportRow[], db: D
 export async function schoolTemplate(): Promise<Buffer> {
   return xlsxFile("Schools", [
     ["School name", "ID prefix", "Web address", "Level", "Administrator email", "Administrator name"],
-    ["Lakeview Primary", "LVP", "lakeview.edupilot.app", "Primary", "head@lakeview.sch.ng", "Funmi Adeyemi"],
+    ["Lakeview Primary", "LVP", "lakeview.edu-pilot.net", "Primary", "head@lakeview.sch.ng", "Funmi Adeyemi"],
   ]);
 }

@@ -17,6 +17,8 @@ export const LIMITS = {
   // Password sign-in (staff and parents). The account itself locks after 10 wrong passwords.
   signInPerIdentifier: { action: "sign-in-id", max: 20, windowSeconds: 900 },
   signInPerIp: { action: "sign-in-ip", max: 100, windowSeconds: 900 },
+  // S26 "Find your school" searches per network.
+  findSchoolPerIp: { action: "find-school-ip", max: 60, windowSeconds: 900 },
   // Forgot password: reset emails per identifier and per network.
   resetPerIdentifier: { action: "reset-id", max: 3, windowSeconds: 3600 },
   resetPerIp: { action: "reset-ip", max: 20, windowSeconds: 3600 },

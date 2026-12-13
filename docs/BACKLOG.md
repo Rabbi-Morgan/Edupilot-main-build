@@ -142,3 +142,5 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - S25: the school's Director asks for an erasure in the school app (today the Owner uploads the signed letter).
 - S25: exports with photos and files (a ZIP beside the workbook); email the school when its export is ready.
 - S25: Owner security actions (sign out a device, force a new two-step setup) from the console.
+- S26: a school's own domain (e.g. portal.wakefieldschool.ng) as well as <slug>.edu-pilot.net: needs a certificate per domain at the host (owner's choice: later).
+- S26: the school's logo on the sign-in page at its own address (the name and colour are shown; no Figma frame places a logo there).

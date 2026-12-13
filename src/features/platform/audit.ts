@@ -18,6 +18,7 @@ export type PlatformAction =
   | "school.admin_invited"
   | "school.status_changed"
   | "school.features_changed"
+  | "school.address_changed"
   | "school.imported"
   // S24
   | "licence.invoice_sent"

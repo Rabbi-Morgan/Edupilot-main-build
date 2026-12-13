@@ -22,7 +22,6 @@ if (!process.env.DATABASE_URL) {
   process.exit(1);
 }
 
-const appUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const token = randomBytes(32).toString("base64url");
 const sql = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
 try {
@@ -37,10 +36,18 @@ try {
       values ('reset', ${account.id}, ${createHash("sha256").update(token).digest("hex")}, now() + interval '24 hours')`;
   });
   console.log(`${fullName.trim()} is a Practice editor.`);
-  console.log(`Choose a password here (works once, 24 hours):\n${appUrl}/practice/reset?token=${token}`);
+  console.log(`Choose a password here (works once, 24 hours):\n${siteOrigin("practice")}/practice/reset?token=${token}`);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
 } finally {
   await sql.end();
+}
+
+// S26: with ROOT_DOMAIN set, Practice has its own address (same rule as src/features/school-address/rules.ts).
+function siteOrigin(sub) {
+  const url = new URL((process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, ""));
+  const root = process.env.ROOT_DOMAIN?.trim().toLowerCase();
+  if (root) url.hostname = `${sub}.${root}`;
+  return url.origin;
 }

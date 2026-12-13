@@ -1,10 +1,10 @@
 "use server";
 // Server actions for Edupilot Practice. Each finds who is signed in (practice cookie, or the
 // school app's parent for "Open Practice") and hands over to a service that checks the rest.
+import { practiceOrigin } from "@/features/school-address/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/ActionForm/ActionForm";
-import { getEnv } from "@/config/env";
 import { requireActor } from "@/features/auth/current-user";
 import { sendEmail } from "@/features/email/send";
 import { ForbiddenError } from "@/features/permissions/actor";
@@ -67,7 +67,7 @@ export async function forgotAction(_prev: FormState, form: FormData): Promise<Fo
   if (!(await hit(LIMITS.practiceResetPerIp, await clientIp()))) return { error: "Too many tries. Please wait an hour and try again." };
   const reset = await requestReset(text(form, "email"));
   if (reset) {
-    const link = `${getEnv().APP_URL}/practice/reset?token=${reset.token}`;
+    const link = `${practiceOrigin()}/practice/reset?token=${reset.token}`;
     await sendEmail({
       to: reset.to,
       subject: "Reset your Edupilot Practice password",
