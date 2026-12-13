@@ -7,6 +7,9 @@ import type { SchoolStatus } from "@/db/schema";
 export type FeatureKey = "gate" | "fees" | "payroll" | "idCards" | "landscapeCards" | "sms" | "parentPortal";
 export type Features = Record<FeatureKey, boolean>;
 
+// What the school app needs to know about its own school on every page (status and switches).
+export type SchoolState = { status: SchoolStatus; graceEndsOn: string | null; features: Features };
+
 // The Figma P01.8 list, in its order, with its words.
 export const FEATURES: { key: FeatureKey; label: string; hint: string }[] = [
   { key: "gate", label: "Gate QR attendance", hint: "Scan pupils in and out at the gate." },
