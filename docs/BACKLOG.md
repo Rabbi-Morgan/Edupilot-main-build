@@ -135,3 +135,7 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - S23: staff see their own payslips in the app (today the Accountant emails them).
 - S23: staff arrivals at the gate with the staff card (today the gate names the card and records nothing).
 - S23: A19.3 Staff profile and a separate Payslips list (DESIGN-GAPS #181, #183).
+- S24: more support access scopes (report cards, results, a pupil's record) and "view as" the school's own pages.
+- S24: uptime and incident records on Operations (today the host's own status page).
+- S24: deploy and roll back from the console through the host's API (today a release log kept by hand).
+- S24: licence invoices as numbered PDFs with VAT, and reminders before an unpaid invoice's due date.

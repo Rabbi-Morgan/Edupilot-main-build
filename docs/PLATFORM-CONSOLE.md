@@ -115,3 +115,32 @@ stays signed in.
 2. `npm run console:owner -- you@example.com "Your Name"` and open the printed link (24 hours).
 3. Choose a password, then scan the QR code with an authenticator app and keep the recovery
    codes. You land on `/console/schools`. Sign in again later at `/console/sign-in`.
+
+## 5. S24 Console operations (built)
+
+The owner's answers (2026-12-13): support access as read-only pages in the console; a release log
+kept by hand; hosting bills entered by hand with emailed reminders; renewal reminders to the
+school's Administrators with a copy to the owner, and an emailed licence invoice.
+
+- **Licences** (P02, `/console/licences`, `licences.ts`, `licence-rules.ts`): tiles, overdue
+  banner, chips All / Due in 60 days / Overdue / Onboarding, Export list (CSV). Each school's page
+  (`/console/licences/[schoolId]`) has **Send invoice** (the owner types the amount; numbered
+  `LIC-2026-0001`; emailed to the Administrators with the bank details from Hosting and alerts;
+  printable at `/console/invoice/[id]`) and **Record payment** (paid date; the first payment covers
+  start → end of year one, each later one moves `renews_on` on a year). Owner only, platform audit.
+- **Renewal reminder**: the regular tick (`/jobs/tick` → `platform/tick.ts`) emails the school's
+  Administrators 60 days before `renews_on`, once per date (`renewal_reminder_for`), and sends the
+  owner a copy through the alerts.
+- **Support access** (P03, `/console/support`, `support.ts`): Owner or Support asks (school, reason,
+  scope: pupils list, attendance today or fees list; 1–48 hours); the Administrators are emailed.
+  The school's Administrator (`users.manage`) grants, declines or ends it in **Access → Support
+  access** (`features/support-access/`, school audit log). While open, `/console/support/[grantId]`
+  shows that one read-only list, read inside `withSchool`; every opening is a row in
+  `support_views`, which the school sees. It ends by itself at `ends_at`; either side can end it
+  early.
+- **Operations** (P04): tabs System health, Backups and drills, Releases, Hosting and alerts.
+  The Backup workflow posts each run to `POST /jobs/backup-report` (`CRON_SECRET`; repository
+  secrets `EDUPILOT_URL` and `CRON_SECRET`). A failed run, or no good backup for 26 hours, emails
+  the alert recipients (`ALERT_EMAIL` plus the addresses on Hosting and alerts), once.
+  Releases: stage a version, tick the four steps, Release, Roll back: a log only, the deploy is at
+  the host. Hosting: bills (reminder 7 days before) and the card's expiry month (30 days before).

@@ -18,7 +18,22 @@ export type PlatformAction =
   | "school.admin_invited"
   | "school.status_changed"
   | "school.features_changed"
-  | "school.imported";
+  | "school.imported"
+  // S24
+  | "licence.invoice_sent"
+  | "licence.payment_recorded"
+  | "licence.reminder_sent"
+  | "support.requested"
+  | "support.cancelled"
+  | "support.ended"
+  | "release.added"
+  | "release.steps_changed"
+  | "release.released"
+  | "release.rolled_back"
+  | "hosting.bill_added"
+  | "hosting.bill_paid"
+  | "hosting.card_changed"
+  | "platform.settings_changed";
 
 export type PlatformAuditInput = {
   owner: { id: string | null; fullName: string };

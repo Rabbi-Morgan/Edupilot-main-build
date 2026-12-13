@@ -1,7 +1,7 @@
 // Every signed-in Platform Console page (Figma P01–P04). requireOwner() checks the console's own
 // cookie on the server; a school account has no such cookie, so it is sent to the console
 // sign-in, whatever its permissions in its school. Every service checks the owner again.
-// Licences, Support access, Platform audit and Data and erasure are not built yet
+// Platform audit and Data and erasure are not built yet
 // (docs/PLATFORM-CONSOLE.md, docs/DESIGN-GAPS.md), so they are not in the menu.
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -26,12 +26,35 @@ const NAV: SidebarLink[] = [
       { href: "/console/schools?status=suspended", label: "Suspended" },
     ],
   },
-  { key: "console-operations", href: "/console/operations", icon: "sliders", label: "Operations", children: [{ href: "/console/operations", label: "System health" }] },
+  {
+    key: "console-licences",
+    href: "/console/licences",
+    icon: "wallet",
+    label: "Licences",
+    children: [
+      { href: "/console/licences", label: "Renewals" },
+      { href: "/console/licences/invoices", label: "Invoices" },
+    ],
+  },
+  { key: "console-support", href: "/console/support", icon: "lock", label: "Support access" },
+  {
+    key: "console-operations",
+    href: "/console/operations",
+    icon: "sliders",
+    label: "Operations",
+    children: [
+      { href: "/console/operations", label: "System health" },
+      { href: "/console/operations/backups", label: "Backups and drills" },
+      { href: "/console/operations/releases", label: "Releases" },
+      { href: "/console/operations/hosting", label: "Hosting and alerts" },
+    ],
+  },
 ];
 
 const TABS: BottomNavTab[] = [
   { href: "/console/schools", icon: "school", label: "Schools" },
-  { href: "/console/schools/new", icon: "plus", label: "Add school" },
+  { href: "/console/licences", icon: "wallet", label: "Licences" },
+  { href: "/console/support", icon: "lock", label: "Support" },
   { href: "/console/operations", icon: "sliders", label: "Operations" },
 ];
 

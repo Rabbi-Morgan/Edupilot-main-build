@@ -211,6 +211,8 @@ export const STAFF_MENU: MenuModule[] = [
       { href: "/access/groups", label: "Groups" },
       { href: "/access/permissions", label: "Permissions matrix" },
       { href: "/access/audit", label: "Audit log", show: (a) => can(a, "audit.view") },
+      // S24: grant or decline Edupilot support's requests (Figma P03, school side).
+      { href: "/access/support", label: "Support access", show: (a) => can(a, "users.manage") },
       { href: "/account/sessions", label: "Sessions" },
       { href: "/account/password", label: "Password" },
     ],

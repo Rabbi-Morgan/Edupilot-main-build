@@ -63,10 +63,16 @@ describe("migrations", () => {
       "payments",
       "payroll_lines",
       "payroll_runs",
+      "platform_alerts",
       "platform_audit",
+      "platform_backup_runs",
+      "platform_hosting_bills",
+      "platform_licence_invoices",
       "platform_licences",
       "platform_owners",
+      "platform_releases",
       "platform_sessions",
+      "platform_settings",
       "platform_tokens",
       "practice_accounts",
       "practice_answers",
@@ -110,6 +116,8 @@ describe("migrations", () => {
       "subject_results",
       "subject_teachers",
       "subjects",
+      "support_grants",
+      "support_views",
       "term_schemes",
       "terms",
       "transport_assignments",
@@ -142,8 +150,8 @@ describe("migrations", () => {
         'messaging_channels', 'result_links', 'result_link_events', 'vehicles', 'bus_crew', 'transport_zones', 'routes',
         'route_stops', 'transport_assignments', 'transport_changes', 'mock_results', 'promotion_rules',
         'promotion_steps', 'promotion_runs', 'promotion_pupils', 'promotion_arm_reviews', 'import_batches',
-        'history_results', 'id_cards', 'signatures', 'pay_records', 'payroll_runs', 'payroll_lines') order by relname`;
-    expect(rows).toHaveLength(70);
+        'history_results', 'id_cards', 'signatures', 'pay_records', 'payroll_runs', 'payroll_lines', 'support_grants', 'support_views') order by relname`;
+    expect(rows).toHaveLength(72);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 
@@ -181,7 +189,7 @@ describe("migrations", () => {
   it("turn on row-level security, with no grant, for the Platform Console tables", async () => {
     const rows = await testDb.sql<{ relname: string; relrowsecurity: boolean }[]>`
       select relname, relrowsecurity from pg_class where relname like 'platform_%' and relkind = 'r'`;
-    expect(rows).toHaveLength(5);
+    expect(rows).toHaveLength(11);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
     const grants = await testDb.sql`
       select table_name from information_schema.role_table_grants

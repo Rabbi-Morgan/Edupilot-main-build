@@ -349,6 +349,7 @@ export async function addSchool(owner: Owner, input: NewSchool, db: Db = getDb()
         kind: licence.kind,
         startsOn: now.toISOString().slice(0, 10),
         yearOneEndsOn: licence.yearOneEndsOn,
+        renewsOn: licence.yearOneEndsOn,
         licenceFee: licence.licenceFee,
         maintenanceFee: licence.maintenanceFee,
         pupilsExpected: s.pupilsExpected,

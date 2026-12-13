@@ -1,14 +1,17 @@
 // /console/operations — Figma P04 Operations and releases (2072:460), phone P04.m (2072:1054).
 // Built from what the app records itself: a database check, the message tick (job_runs) and
-// server errors (app_errors). Uptime, backups and releases live outside the app (the host and
-// GitHub Actions), so those cards and the Releases table are not built (DESIGN-GAPS).
+// server errors (app_errors). S24: the last backup the workflow reported and the live release
+// from the release log; backups, releases and hosting have their own tabs. Uptime is the host's.
 import type { Metadata } from "next";
 import { AlertBanner } from "@/components/AlertBanner/AlertBanner";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { StatCard } from "@/components/StatCard/StatCard";
 import { StatusChip, type ChipTone } from "@/components/StatusChip/StatusChip";
 import { formatWhen } from "@/lib/format";
+import { BACKUP_STALE_HOURS, lastGoodBackup } from "@/features/platform/backups";
 import { getOperations, type ServiceState } from "@/features/platform/operations";
+import { listReleases } from "@/features/platform/releases";
+import { OpsTabs } from "./OpsTabs";
 import { requireOwner } from "@/features/platform/session";
 import styles from "@/features/platform/ui/console.module.css";
 
@@ -25,7 +28,10 @@ const STATE: Record<ServiceState, { label: string; tone: ChipTone }> = {
 export default async function ConsoleOperationsPage() {
   const owner = await requireOwner();
   const now = new Date();
-  const ops = await getOperations(owner, now);
+  const [ops, lastBackup, releases] = await Promise.all([getOperations(owner, now), lastGoodBackup(), listReleases()]);
+  const live = releases.find((r) => r.status === "live");
+  const staged = releases.find((r) => r.status === "staged");
+  const backupLate = lastBackup && now.getTime() - lastBackup.getTime() > BACKUP_STALE_HOURS * 3_600_000;
   const database = ops.services[0];
   const problems = ops.services.filter((s) => s.state === "down" || s.state === "delayed");
   const working = ops.services.filter((s) => s.state === "ok").length;
@@ -33,10 +39,14 @@ export default async function ConsoleOperationsPage() {
 
   return (
     <div className={styles.page}>
-      <PageHeader title="Operations" subtitle="Service health for every school." />
+      <PageHeader title="Operations" subtitle="Service health for every school.">
+        <OpsTabs active="/console/operations" />
+      </PageHeader>
       <div className={styles.stats}>
         <StatCard label="Database" value={database.state === "ok" ? "OK" : "Down"} delta={database.detail} deltaTone={database.state === "ok" ? "success" : "danger"} />
         <StatCard label="Errors, 24 hours" value={String(ops.errorsDay)} delta={ops.errorsDay ? "See the list below" : "None today"} deltaTone={ops.errorsDay ? "danger" : "success"} />
+        <StatCard label="Last backup" value={lastBackup ? formatWhen(lastBackup, now) : "None yet"} delta={lastBackup ? (backupLate ? `Over ${BACKUP_STALE_HOURS} hours ago` : "On time") : "No report yet"} deltaTone={backupLate ? "danger" : lastBackup ? "success" : "neutral"} />
+        <StatCard label="Live release" value={live?.version ?? "—"} delta={staged ? `${staged.version} staged` : "Nothing staged"} deltaTone="neutral" />
         <StatCard label="Errors, 7 days" value={String(ops.errorsWeek)} delta={`${ops.recentErrors.length} kinds`} deltaTone={ops.errorsWeek ? "neutral" : "success"} />
         <StatCard label="Services working" value={`${working} of ${ops.services.length}`} delta={problems.length ? "Need a look" : notSetUp ? `${notSetUp} not set up` : "All working"} deltaTone={problems.length ? "danger" : notSetUp ? "neutral" : "success"} />
       </div>

@@ -71,7 +71,7 @@ Reasons for each are in `docs/DECISIONS.md`.
 src/
   app/                    Next.js routes
     (app)/                signed-in pages; layout.tsx checks sign-in and builds the menu; page.tsx is "/", the home dashboard
-      access/             /access/users, /users/[id], /groups, /permissions, /audit
+      access/             /access/users, /users/[id], /groups, /permissions, /audit, /support (S24: grant Edupilot support)
       account/sessions/   /account/sessions — your signed-in devices; account/signature/ — My signature (S22)
       setup/              /setup/profile, /terms, /classes, /assignments, /grading, /notifications, /admissions, /calendar, /attendance
       pupils/             /pupils, /new, /[id], /[id]/edit, /[id]/photo, /guardians, /families, /import (+ bulk photos), /id-cards (S21)
@@ -97,6 +97,8 @@ src/
     console/              Platform Console (own sign-in and cookie): /console/sign-in, /password (one-time link), /two-step;
                           /schools (P01, search), /schools/new (P01.1–P01.5 wizard, + /template), /schools/import (P01.9),
                           /schools/[id] (P01.6, ?tab=), /[id]/status (P01.7), /[id]/features (P01.8), /operations (P04)
+                          S24: /licences (P02, + /[schoolId], /invoices, /export), /invoice/[id] (print), /support (P03, + /[grantId]),
+                          /operations/backups, /releases, /hosting
     school-suspended/     shown to a suspended school's people (Platform Console status)
     gate/                 /gate — phone gate scanner (full screen, outside the menu layout)
     print/report-cards/   A4 report cards to print or save as PDF (outside the menu layout)
@@ -105,7 +107,8 @@ src/
     print/id-cards/       pupil ID cards on A4 at real size, fronts then mirrored backs (S21); print/staff-cards/ the same for staff (S23)
     print/payslips/, print/bank-schedule/   S23 payslip and bank schedule on A4
     r/[token]/            public result link page (last four digits, then the card)
-    jobs/tick/            POST /jobs/tick — the message tick (and S16 mock auto-submit), called by a scheduler with CRON_SECRET
+    jobs/tick/            POST /jobs/tick — the message tick (and S16 mock auto-submit, S24 platform reminders), called by a scheduler with CRON_SECRET
+    jobs/backup-report/   POST — the Backup workflow reports each run (S24), with CRON_SECRET
     apply/[slug]/         public online application form (no sign-in), done page, logo
     sign-in/, welcome/    password sign-in (Figma A02 layout); invite/ (set your password), forgot-password/,
                           reset-password/; signed-in Account → Password is (app)/account/password
@@ -173,7 +176,10 @@ src/
     platform/             Platform Console, central: accounts.ts + session.ts (owner sign-in, roles), totp.ts + two-step.ts
                           (authenticator codes), audit.ts (platform_audit), schools.ts (list, Add school, status, feature
                           switches, resend; CROSS-SCHOOL), school-import.ts, onboarding-file.ts, spreadsheet.ts (XLSX/CSV),
-                          operations.ts (P04 health from app_errors, job_runs), actions.ts, ui/
+                          operations.ts (P04 health from app_errors, job_runs), actions.ts, ui/;
+                          S24: licences.ts + licence-rules.ts (renewals, invoices), support.ts + support-rules.ts, alerts.ts,
+                          backups.ts, releases.ts, hosting.ts, tick.ts (reminders, backup check), ops-actions.ts
+    support-access/       S24 school side of support access: the Administrator grants, declines, ends, sees views
     school-features/      feature switches per school (S19): rules.ts (what each turns off), read.ts (inside withSchool)
     dashboard/            home dashboards: rules.ts (role, greeting), home.ts (getHome), school-day.ts, waiting.ts,
                           money.ts, teaching.ts (each reuses its feature's service), ui/
