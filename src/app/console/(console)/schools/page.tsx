@@ -1,5 +1,5 @@
 // /console/schools — Figma P01 Schools and onboarding (2032:2), phone P01.m1 (2071:686).
-// ?status=onboarding or ?status=suspended filters the list (sidebar sub-items).
+// ?status= filters the list (sidebar sub-items); ?q= searches name and web address.
 // Licence, Renews and the support / renewal stat cards wait for P02 and P03 (DESIGN-GAPS).
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -7,6 +7,7 @@ import { AlertBanner } from "@/components/AlertBanner/AlertBanner";
 import { ButtonLink } from "@/components/Button/ButtonLink";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { StatCard } from "@/components/StatCard/StatCard";
+import { Input } from "@/components/Input/Input";
 import { StatusChip } from "@/components/StatusChip/StatusChip";
 import type { SchoolStatus } from "@/db/schema";
 import { formatDay } from "@/lib/format";
@@ -17,15 +18,16 @@ import { SCHOOL_STATUS } from "@/features/platform/ui/status";
 
 export const metadata: Metadata = { title: "Schools · Platform Console" };
 
-const FILTERS: SchoolStatus[] = ["onboarding", "suspended", "active"];
+const FILTERS: SchoolStatus[] = ["onboarding", "active", "grace", "suspended"];
 
 export default async function ConsoleSchoolsPage({ searchParams }: PageProps<"/console/schools">) {
   const owner = await requireOwner();
-  const { status } = await searchParams;
+  const { status, q: rawQ } = await searchParams;
   const filter = FILTERS.find((f) => f === status);
+  const q = typeof rawQ === "string" ? rawQ.slice(0, 80) : "";
   const all = await listSchools(owner);
   const totals = schoolTotals(all);
-  const rows = filter ? all.filter((s) => s.status === filter) : all;
+  const rows = filter || q ? await listSchools(owner, { status: filter, q }) : all;
   const nf = new Intl.NumberFormat("en-GB");
 
   return (
@@ -33,8 +35,36 @@ export default async function ConsoleSchoolsPage({ searchParams }: PageProps<"/c
       <PageHeader
         title={filter ? `${SCHOOL_STATUS[filter].label} schools` : "Schools"}
         subtitle="Every school on the platform. School records stay hidden here."
-        actions={<ButtonLink href="/console/schools/new" className={styles.hideOnPhone}>Add school</ButtonLink>}
-      />
+        actions={
+          owner.role === "owner" && (
+            <div className={`${styles.row} ${styles.hideOnPhone}`}>
+              <ButtonLink href="/console/schools/import" variant="secondary">
+                Import schools
+              </ButtonLink>
+              <ButtonLink href="/console/schools/new">Add school</ButtonLink>
+            </div>
+          )
+        }
+      >
+        <div className={styles.row}>
+          <nav className={styles.steps} aria-label="Filter by status">
+            {[undefined, ...FILTERS].map((f) => (
+              <Link
+                key={f ?? "all"}
+                href={`/console/schools${f ? `?status=${f}` : ""}`}
+                className={`${styles.step} ${filter === f ? styles.stepOn : ""}`}
+                aria-current={filter === f ? "page" : undefined}
+              >
+                {f ? SCHOOL_STATUS[f].label : "All"}
+              </Link>
+            ))}
+          </nav>
+          <form role="search" className={styles.search}>
+            {filter && <input type="hidden" name="status" value={filter} />}
+            <Input label="Search schools" name="q" defaultValue={q} placeholder="Name or web address" />
+          </form>
+        </div>
+      </PageHeader>
       <div className={styles.hideOnPhone}>
         <AlertBanner title="Support access is off for every school">
           The console shows each school&apos;s name, status and counts, never its pupils, results or fees.
@@ -95,7 +125,7 @@ export default async function ConsoleSchoolsPage({ searchParams }: PageProps<"/c
           </Link>
         ))}
         {rows.length === 0 && <p className={styles.empty}>No schools here.</p>}
-        <ButtonLink href="/console/schools/new">Add school</ButtonLink>
+        {owner.role === "owner" && <ButtonLink href="/console/schools/new">Add school</ButtonLink>}
       </div>
     </div>
   );

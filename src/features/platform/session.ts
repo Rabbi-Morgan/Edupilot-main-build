@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { getEnv } from "@/config/env";
-import { findOwner, OWNER_SESSION_HOURS, type Owner } from "./accounts";
+import { findOwner, findPendingOwner, OWNER_SESSION_HOURS, type Owner, type PendingOwner } from "./accounts";
 
 export const CONSOLE_COOKIE = "edupilot_console";
 
@@ -30,9 +30,18 @@ export async function clearConsoleCookie() {
 
 export const getOwner = cache(async (): Promise<Owner | null> => findOwner(await readConsoleCookie()));
 
-// Every console page and action starts with this (checked on the server).
+// Every console page and action starts with this (checked on the server). It lets in owners and
+// Support; services that change anything also call assertOwnerRole (accounts.ts).
 export async function requireOwner(): Promise<Owner> {
   const owner = await getOwner();
   if (!owner) redirect("/console/sign-in");
   return owner;
+}
+
+// Only the two-step page: the password is done, the authenticator code is not.
+export async function requirePendingOwner(): Promise<PendingOwner> {
+  if (await getOwner()) redirect("/console/schools");
+  const pending = await findPendingOwner(await readConsoleCookie());
+  if (!pending) redirect("/console/sign-in");
+  return pending;
 }

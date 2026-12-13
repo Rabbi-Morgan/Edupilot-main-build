@@ -2,7 +2,9 @@
 
 **Status:** confirmed by the owner on 2026-12-13 ("Yes, build it", with the recommended answers:
 separate owner accounts, P01 + Add school + P04 first, `schools.status` with suspend, 2-step
-sign-in in the next slice). Slice 1 is built; what is left is in docs/BACKLOG.md.
+sign-in in the next slice). Slice 1 is built. The sprint plan then made the console sprints
+S19, S24 and S25; **S19 (Console core) is built** on top of slice 1, see section 4. What is left is
+in docs/BACKLOG.md.
 
 The Platform Console is where the platform owner (you) manages every school: add a school,
 invite its first Administrator, and watch the service. Figma page 21 "P Platform Console"
@@ -73,8 +75,43 @@ app does not control), platform audit screen (P05), data export and erasure (P06
 Import schools, the school's web address as a sub-domain (today schools sign in at the one
 address; the "web address" column shows `/apply/<slug>` until per-school addresses exist).
 
+## 4. S19 Console core (built)
+
+The owner's answers (2026-12-13): pupil file in Add school is checked now and imported later;
+XLSX through exceljs; two-step sign-in with an authenticator app; a suspended school's gate phone
+stays signed in.
+
+- **Two-step sign-in** (`two-step.ts`, `totp.ts`): the password opens a half-open session
+  (`platform_sessions.verified_at` null, 10 minutes) that reaches only `/console/two-step`. The
+  first time, the person scans a QR code (secret encrypted with SECRETS_KEY) and gets ten one-time
+  recovery codes; after that, a 6-digit code from the app or a recovery code. A code is never
+  accepted twice; wrong codes count towards the 5-try lock. Lost phone and codes:
+  `npm run console:owner -- email "Name" --reset-two-step`.
+- **Owner and Support** (`platform_owners.role`): Support sees every console page; every service
+  that changes something starts with `assertOwnerRole(owner)`. Make Support with `--support`.
+- **Add school** (P01.1–P01.5, `/console/schools/new`): four steps and Review. Continue checks the
+  step on the server; nothing is saved until Create school, which saves in one transaction: the
+  school, its licence (`platform_licences`, central), the checked pupil file
+  (`onboarding_files`, tenant, read-only for the school), the platform audit, then inside
+  `withSchool` the profile (ID prefix, level, town, phone, logo), the Administrator (account,
+  group, staff record) and the invitation. The email goes after the commit.
+- **School page** (P01.6): counts only (pupils, staff and parent accounts with open invitations,
+  last sign-in or gate scan), licence, status, tabs Overview, Licence, Usage, Administrator,
+  Activity (this school's platform audit). Resend invitation replaces the old link.
+- **Status** (P01.7): Active, Grace period (end date, banner for the Administrator), Suspended.
+  Reason required; Administrators emailed. Suspended: nobody can sign in, links stop; a session
+  already signed in keeps only "Scan at the gate" (`school-features/rules.ts`), others land on
+  `/school-suspended`.
+- **Feature switches** (P01.8): columns on `schools` (the school may read its own row). At each
+  page `loadActor` removes the permissions of a module that is off (gate, fees, parent portal);
+  the fee block, landscape cards and SMS read their switch where they are used. Payroll and ID
+  cards are stored for S23 and S21.
+- **Import schools** (P01.9): XLSX or CSV, checked row by row, valid rows made exactly like Add
+  school (without a licence).
+
 ## How to start
 
 1. `npm run db:migrate`
 2. `npm run console:owner -- you@example.com "Your Name"` and open the printed link (24 hours).
-3. Choose a password; you land on `/console/schools`. Sign in again later at `/console/sign-in`.
+3. Choose a password, then scan the QR code with an authenticator app and keep the recovery
+   codes. You land on `/console/schools`. Sign in again later at `/console/sign-in`.

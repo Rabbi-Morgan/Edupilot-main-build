@@ -56,9 +56,11 @@ describe("migrations", () => {
       "messaging_channels",
       "mock_results",
       "notification_settings",
+      "onboarding_files",
       "open_days",
       "payments",
       "platform_audit",
+      "platform_licences",
       "platform_owners",
       "platform_sessions",
       "platform_tokens",
@@ -174,7 +176,7 @@ describe("migrations", () => {
   it("turn on row-level security, with no grant, for the Platform Console tables", async () => {
     const rows = await testDb.sql<{ relname: string; relrowsecurity: boolean }[]>`
       select relname, relrowsecurity from pg_class where relname like 'platform_%' and relkind = 'r'`;
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(5);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
     const grants = await testDb.sql`
       select table_name from information_schema.role_table_grants

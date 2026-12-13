@@ -1,0 +1,1 @@
+ALTER TABLE "platform_licences" ADD COLUMN "pupils_expected" integer DEFAULT 0 NOT NULL;

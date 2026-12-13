@@ -2,8 +2,9 @@
 // works from an Actor; permissions are checked here on the server, never only in the UI.
 import { eq } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
-import { groupPermissions, groups, userGroups } from "@/db/schema";
+import { groupPermissions, groups, schools, userGroups, type SchoolStatus } from "@/db/schema";
 import { withSchool } from "@/db/tenant";
+import { allowedPermissions, featuresOf, type Features } from "@/features/school-features/rules";
 import type { Permission } from "./catalogue";
 
 export type Actor = {
@@ -15,8 +16,11 @@ export type Actor = {
   email: string;
   schoolName: string;
   groups: { key: string; name: string }[];
-  // The union of the permissions of every group the person is in.
+  // The union of the permissions of every group the person is in, less the modules the school's
+  // feature switches turn off (and, while the school is suspended, all but the gate).
   permissions: ReadonlySet<string>;
+  // Set by the platform owner (Platform Console). Grace: the Administrator sees a banner.
+  school: { status: SchoolStatus; graceEndsOn: string | null; features: Features };
 };
 
 export class ForbiddenError extends Error {
@@ -62,10 +66,18 @@ export async function loadActor(person: Person, db: Db = getDb()): Promise<Actor
         .innerJoin(userGroups, eq(userGroups.groupId, groupPermissions.groupId))
         .where(eq(userGroups.userId, person.userId));
 
+      const [row] = await tx.select().from(schools);
+      if (!row) throw new Error("The school's own row is not readable.");
+      const school = { status: row.status, graceEndsOn: row.graceEndsOn, features: featuresOf(row) };
+
       return {
         ...person,
         groups: memberOf.map(({ key, name }) => ({ key, name })),
-        permissions: new Set(rows.map((r) => r.permission)),
+        permissions: allowedPermissions(
+          rows.map((r) => r.permission),
+          school,
+        ),
+        school,
       };
     },
     db,

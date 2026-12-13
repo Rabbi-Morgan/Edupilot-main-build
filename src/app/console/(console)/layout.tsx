@@ -21,6 +21,7 @@ const NAV: SidebarLink[] = [
     children: [
       { href: "/console/schools", label: "All schools" },
       { href: "/console/schools/new", label: "Add school" },
+      { href: "/console/schools/import", label: "Import schools" },
       { href: "/console/schools?status=onboarding", label: "Onboarding" },
       { href: "/console/schools?status=suspended", label: "Suspended" },
     ],
@@ -39,7 +40,8 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
   return (
     <AppShell
       schoolName="Platform Console"
-      user={{ name: owner.fullName, role: "Owner" }}
+      // Figma: "Owner · 2-step sign-in on". Every console session has passed the second step.
+      user={{ name: owner.fullName, role: `${owner.role === "owner" ? "Owner" : "Support"} · 2-step sign-in on` }}
       nav={NAV}
       bottomNav={TABS}
       contextChip={getEnv().IS_PRODUCTION ? "Production" : "Development"}

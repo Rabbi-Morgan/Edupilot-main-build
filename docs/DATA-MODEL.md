@@ -403,8 +403,16 @@ signed-in devices (token hash, 12 hours). `platform_tokens`: one-time "choose yo
 links (hash, 24 hours, used at). `platform_audit`: every owner action (owner, action, summary,
 school and its name at the time, old and new value), append-only.
 `schools.status`: `onboarding` (added in the console, until the first invitation is accepted),
-`active` (default, every older school), `suspended` (no sign-in, sessions or links). Checked by
-a constraint. Design: `docs/PLATFORM-CONSOLE.md`.
+`active` (default, every older school), `grace` (S19: needs `grace_ends_on`; sign-in works, banner),
+`suspended` (no sign-in or links; an open session keeps only the gate). Checked by constraints.
+`schools.status_reason`: the reason for the last change. Design: `docs/PLATFORM-CONSOLE.md`.
+
+S19 adds: `platform_owners.role` (`owner` · `support`), `totp_secret` (encrypted), `totp_enabled_at`,
+`totp_last_step`, `recovery_code_hashes`; `platform_sessions.verified_at` (null until the second
+step); `platform_licences` (central, one per school: kind, start, year one end, licence and
+maintenance fee in naira, paid on, pupils expected); `schools.feature_*` (seven booleans, Figma
+P01.8; payroll off by default); and the tenant table `onboarding_files` (the pupil file checked
+in Add school, as CSV; RLS policy, SELECT only for `edupilot_app`, written by the console).
 
 ## Seeding groups and permissions
 

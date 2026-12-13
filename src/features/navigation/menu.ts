@@ -205,7 +205,8 @@ export const PARENT_MENU: MenuModule[] = [
   { key: "home", label: "Home", icon: "home", href: "/parent" },
   { key: "attendance", label: "Attendance", icon: "attendance", href: "/parent/attendance" },
   { key: "results", label: "Results", icon: "results", href: "/parent/results" },
-  { key: "fees", label: "Fees", icon: "wallet", href: "/parent/fees" },
+  // Hidden when the platform owner switches the school's fees off (Figma P01.8).
+  { key: "fees", label: "Fees", icon: "wallet", href: "/parent/fees", show: (a) => a.school.features.fees },
   { key: "calendar", label: "Calendar", icon: "calendar", href: "/calendar" },
   { key: "notices", label: "Notices", icon: "bell", href: "/parent/notices" },
   { key: "more", label: "More", icon: "users", href: "/parent/more" },
@@ -218,7 +219,7 @@ const PARENT_TABS: Tab[] = [
   { href: "/parent", icon: "home", label: "Home" },
   { href: "/parent/attendance", icon: "attendance", label: "Attendance" },
   { href: "/parent/results", icon: "results", label: "Results" },
-  { href: "/parent/fees", icon: "wallet", label: "Fees" },
+  { href: "/parent/fees", icon: "wallet", label: "Fees", show: (a) => a.school.features.fees },
   { href: "/parent/more", icon: "sliders", label: "More" },
 ];
 

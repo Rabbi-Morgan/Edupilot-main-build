@@ -7,6 +7,7 @@ import type { TenantTx } from "@/db/tenant";
 import { schoolClock } from "@/features/attendance/clock";
 import { blockStartsOn, blockingUnpaid, invoiceBlocks, overrideInForce, planOnSchedule } from "./block-rule";
 import { confirmedPayments, feeSettings, loadInvoices, type InvoiceRow } from "./ledger";
+import { readFeatures } from "@/features/school-features/read";
 
 export type OverrideRow = { id: string; pupilId: string; reason: string; expiresOn: string | null; createdByName: string; createdAt: Date };
 
@@ -52,6 +53,8 @@ export async function feeToday(tx: TenantTx, now: Date): Promise<{ today: string
 // fees. Pass null for every pupil at the school.
 export async function blockedPupils(tx: TenantTx, pupilIds: string[] | null, now = new Date()): Promise<Map<string, number>> {
   if (pupilIds && pupilIds.length === 0) return new Map();
+  // A school whose fees module is switched off (Platform Console, Figma P01.8) has no fee block.
+  if (!(await readFeatures(tx)).fees) return new Map();
   const { today, weeks } = await feeToday(tx, now);
   const list = await loadInvoices(tx, pupilIds ? inArray(invoices.pupilId, pupilIds) : undefined, today);
   return blockedFrom(tx, list, today, weeks);

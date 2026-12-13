@@ -93,8 +93,10 @@ src/
                           /forgot, /reset, /enter (parent's one-time link), /image/[id]; /practice/team/* for editors
                           (questions, formats, import, passages, schools, mocks, codes);
                           S16: /practice/mocks, /exam/[id] (timed mock), /results (+ /[id]), /redeem
-    console/              Platform Console (own sign-in and cookie): /console/sign-in, /password (one-time link),
-                          /schools (P01), /schools/new (P01.2), /schools/[id] (suspend), /operations (P04)
+    console/              Platform Console (own sign-in and cookie): /console/sign-in, /password (one-time link), /two-step;
+                          /schools (P01, search), /schools/new (P01.1–P01.5 wizard, + /template), /schools/import (P01.9),
+                          /schools/[id] (P01.6, ?tab=), /[id]/status (P01.7), /[id]/features (P01.8), /operations (P04)
+    school-suspended/     shown to a suspended school's people (Platform Console status)
     gate/                 /gate — phone gate scanner (full screen, outside the menu layout)
     print/report-cards/   A4 report cards to print or save as PDF (outside the menu layout)
     print/receipts/       A4 receipt for a confirmed payment (outside the menu layout)
@@ -160,9 +162,11 @@ src/
                           pupil history), actions.ts, ui/ImportHistory.tsx
     operations/           central (S17): rate-limit.ts, client-ip.ts, errors.ts (app_errors + alert email), jobs.ts (job_runs)
     navigation/           menu.ts: the one menu config (modules, icons, pages, who sees them, phone tabs)
-    platform/             Platform Console, central: accounts.ts + session.ts (owner sign-in), audit.ts
-                          (platform_audit), schools.ts (list, add school + first Administrator, suspend; CROSS-SCHOOL),
+    platform/             Platform Console, central: accounts.ts + session.ts (owner sign-in, roles), totp.ts + two-step.ts
+                          (authenticator codes), audit.ts (platform_audit), schools.ts (list, Add school, status, feature
+                          switches, resend; CROSS-SCHOOL), school-import.ts, onboarding-file.ts, spreadsheet.ts (XLSX/CSV),
                           operations.ts (P04 health from app_errors, job_runs), actions.ts, ui/
+    school-features/      feature switches per school (S19): rules.ts (what each turns off), read.ts (inside withSchool)
     dashboard/            home dashboards: rules.ts (role, greeting), home.ts (getHome), school-day.ts, waiting.ts,
                           money.ts, teaching.ts (each reuses its feature's service), ui/
   lib/                    names.ts (greetingName), format.ts (formatWhen, formatDay), dates.ts (parseDate), phone.ts,
@@ -204,7 +208,7 @@ docs/                     architecture, data model, API, decisions, design map/g
 | Apply migrations | `npm run db:migrate` |
 | Browse the database | `npm run db:studio` |
 | Make a school's first Administrator | `npm run admin:create -- you@example.com "Your Name"` (add a school slug to target another school); prints an invitation link to set a password |
-| Make a Platform Console owner | `npm run console:owner -- you@example.com "Your Name"` (prints a link to choose a password; then /console/sign-in) |
+| Make a Platform Console owner | `npm run console:owner -- you@example.com "Your Name"` (prints a link to choose a password; then /console/sign-in and an authenticator app). Add `--support` for a view-only Support account, `--reset-two-step` for a lost phone |
 | Make a Practice team editor | `npm run practice:editor -- you@example.com "Your Name"` (prints a link to choose a password) |
 | See emails in development | http://localhost:3000/dev/mail (or the terminal); SMS / WhatsApp show there too |
 | Stop the dev message tick | `EDUPILOT_DEV_TICK=off` in `.env.local` |

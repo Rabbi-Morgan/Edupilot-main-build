@@ -108,8 +108,11 @@ Design and the owner's OK: `docs/PLATFORM-CONSOLE.md`.
 npm run console:owner → platform_owners row + one-time link (platform_tokens, 24 hours)
 GET /console/password?token → shows the form; button → setOwnerPassword (argon2id) → session
 /console/sign-in → consoleSignInAction → rate limit → signInOwner (5 wrong → 15-minute lock)
-            → platform_sessions row (12 hours) → cookie edupilot_console (path /console, strict)
-every /console page → requireOwner(): console cookie → findOwner(); no school cookie is read
+            → half-open platform_sessions row (10 minutes) → cookie edupilot_console (path /console, strict)
+/console/two-step → authenticator code or recovery code (two-step.ts; QR set-up the first time)
+            → session verified, 12 hours
+every /console page → requireOwner(): console cookie → findOwner() (verified sessions only);
+            changes also assertOwnerRole (Support views only); no school cookie is read
 Add school → addSchool: one owner transaction: schools row (status onboarding; the trigger adds
             groups and defaults) → platform_audit → withSchool(new school, that transaction):
             first Administrator, invitation link, school audit_log → commit → invitation email
@@ -121,6 +124,11 @@ Add school → addSchool: one owner transaction: schools row (status onboarding;
   status and counts (pupils, Administrators) on the owner connection. It never reads a school's
   records; that will be Support access (P03), with the school's consent.
 - Every owner action writes `platform_audit` in the same transaction (`recordPlatformAudit`).
+- S19 **feature switches and status reach the school app through `loadActor`**
+  (`permissions/actor.ts`): it reads the school's own row and removes the permissions of a
+  switched-off module (`school-features/rules.ts`), or all but `attendance.gate` while the school
+  is suspended. The (app) layout sends a suspended school's people to `/gate` or
+  `/school-suspended` and shows the Grace period banner to Administrators.
 - `schools.status` `suspended` is checked in `sign-in.ts` (no sign-in or reset), `sessions.ts`
   (signed out at the next page) and `account-links.ts` (no links). The first accepted invitation
   turns `onboarding` into `active`.

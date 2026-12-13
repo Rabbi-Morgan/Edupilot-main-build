@@ -11,9 +11,14 @@ export type PlatformAction =
   | "owner.signed_in"
   | "owner.locked"
   | "owner.password_set"
+  | "owner.two_step_on"
+  // Written by scripts/create-console-owner.mjs --reset-two-step.
+  | "owner.two_step_reset"
   | "school.added"
   | "school.admin_invited"
-  | "school.status_changed";
+  | "school.status_changed"
+  | "school.features_changed"
+  | "school.imported";
 
 export type PlatformAuditInput = {
   owner: { id: string | null; fullName: string };

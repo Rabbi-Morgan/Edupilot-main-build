@@ -40,6 +40,11 @@ function person(permissions: string[], groups: string[] = ["class_teacher"]): Ac
     schoolName: "Wakefield International School",
     groups: groups.map((key) => ({ key, name: key })),
     permissions: new Set(permissions),
+    school: {
+      status: "active",
+      graceEndsOn: null,
+      features: { gate: true, fees: true, payroll: false, idCards: true, landscapeCards: true, sms: true, parentPortal: true },
+    },
   } as Actor;
 }
 
