@@ -393,6 +393,13 @@ promotion. `edupilot_app` may SELECT, INSERT, UPDATE batches and SELECT, INSERT,
 whether an alert email went out). `job_runs`: when each scheduled job last finished
 (`/health/check` reads the tick's). Details: `docs/sprints/S17/data-and-api.md`.
 
+### signatures, class_approvals signature columns (S22)
+
+`signatures` (tenant): "My signature" images (PNG, at most 60 KB). Every save inserts a row; the
+app's role has SELECT and INSERT only, so a signature frozen onto approved cards never changes.
+`class_approvals.class_teacher_signature_id` and `director_signature_id`: the rows frozen when
+the class was approved; reopening deletes the approval and with it the signatures.
+
 ### id_cards, school_profiles.id_card_design (S21)
 
 `id_cards` (tenant): one row per pupil ID card ever issued: pupil, `qr_token` (random, unique;

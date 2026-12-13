@@ -4,6 +4,7 @@ import { classArms, subjects } from "./classes";
 import { pupils } from "./people";
 import { schools } from "./schools";
 import { users } from "./users";
+import { signatures } from "./signatures";
 
 // One part of a subject's score, e.g. CA1 out of 20. The key never changes once made, so
 // stored marks still find their component after it is renamed.
@@ -140,6 +141,10 @@ export const classApprovals = pgTable(
       .references(() => classArms.id, { onDelete: "cascade" }),
     approvedBy: uuid("approved_by").references(() => users.id, { onDelete: "set null" }),
     approvedAt: timestamp("approved_at", { withTimezone: true }).notNull().defaultNow(),
+    // S22: the signatures frozen onto the class's cards when it was approved (null: none saved).
+    // Reopening deletes the approval, and with it the signatures.
+    classTeacherSignatureId: uuid("class_teacher_signature_id").references(() => signatures.id, { onDelete: "set null" }),
+    directorSignatureId: uuid("director_signature_id").references(() => signatures.id, { onDelete: "set null" }),
   },
   (table) => [primaryKey({ columns: [table.termId, table.classArmId] })],
 );

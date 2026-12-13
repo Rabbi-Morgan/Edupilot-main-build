@@ -32,6 +32,7 @@ import { InputError } from "@/lib/input-error";
 import { assertArmReports, nextTermOpens, reportTerm, type ReportTerm } from "./access";
 import { ageOn, classNumbers, type CardSubjectInfo, type PupilNumbers } from "./card-calc";
 import { layoutOf, type CardLayout } from "./layouts";
+import { signatureImages } from "@/features/signatures/service";
 
 export type CardSchool = { name: string; address: string; email: string; motto: string; shortName: string; hasLogo: boolean; logoVersion: number; theme: string };
 
@@ -59,7 +60,8 @@ export type ClassCards = {
   classTeacher: string;
   headName: string;
   // Null until the class's results are approved: the cards are then a preview.
-  approval: { by: string; on: string } | null;
+  // S22: the class teacher's and the Director's signatures (PNG data URLs) frozen at approval.
+  approval: { by: string; on: string; signatures: { classTeacher: string | null; director: string | null } } | null;
   cards: PupilCard[];
 };
 
@@ -92,11 +94,22 @@ export async function schoolOf(tx: TenantTx): Promise<CardSchool & { headName: s
 
 async function approvalFor(tx: TenantTx, termId: string, armId: string) {
   const [row] = await tx
-    .select({ at: classApprovals.approvedAt, by: users.fullName })
+    .select({
+      at: classApprovals.approvedAt,
+      by: users.fullName,
+      teacherSig: classApprovals.classTeacherSignatureId,
+      directorSig: classApprovals.directorSignatureId,
+    })
     .from(classApprovals)
     .leftJoin(users, eq(users.id, classApprovals.approvedBy))
     .where(and(eq(classApprovals.termId, termId), eq(classApprovals.classArmId, armId)));
-  return row ? { by: row.by ?? "a former user", on: formatDay(row.at.toISOString().slice(0, 10)) } : null;
+  if (!row) return null;
+  const images = await signatureImages(tx, [row.teacherSig, row.directorSig]);
+  return {
+    by: row.by ?? "a former user",
+    on: formatDay(row.at.toISOString().slice(0, 10)),
+    signatures: { classTeacher: row.teacherSig ? (images.get(row.teacherSig) ?? null) : null, director: row.directorSig ? (images.get(row.directorSig) ?? null) : null },
+  };
 }
 
 async function classTeacherOf(tx: TenantTx, armId: string): Promise<string> {

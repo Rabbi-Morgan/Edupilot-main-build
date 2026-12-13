@@ -330,6 +330,20 @@
       "when": 1797158585047,
       "tag": "0046_s21_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797178201855,
+      "tag": "0047_s22_signatures",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1797178211373,
+      "tag": "0048_s22_rls",
+      "breakpoints": true
     }
   ]
 }

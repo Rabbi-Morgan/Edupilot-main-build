@@ -192,10 +192,10 @@ Each sprint updates this file with the node ids it actually used.
 | A07.m19 Early years report card | 2124:3668 | Screen, mobile layout | S8 | Not built: the A4 card scrolls on a phone (BACKLOG, S11) |
 | A07.m20 Head of School comment | 2124:3799 | Screen, mobile layout | S7 |  |
 | A07.m21 Early years scheme | 2124:3917 | Screen, mobile layout | S7 or S8 (confirm with owner) |  |
-| A07.22 Signature: class teacher | 2129:2175 | Screen, desktop layout | S7 or S8 (confirm with owner) |  |
-| A07.23 Signature: Head of School | 2129:2439 | Screen, desktop layout | S7 or S8 (confirm with owner) |  |
-| A07.m22 Signature: class teacher | 2129:2763 | Screen, mobile layout | S7 or S8 (confirm with owner) |  |
-| A07.m23 Signature: Head of School | 2129:2927 | Screen, mobile layout | S7 or S8 (confirm with owner) |  |
+| A07.22 Signature: class teacher | 2129:2175 | Screen, desktop layout | S22 | Built: `/account/signature` |
+| A07.23 Signature: Head of School | 2129:2439 | Screen, desktop layout | S22 | Built: `/account/signature` (Director) |
+| A07.m22 Signature: class teacher | 2129:2763 | Screen, mobile layout | S22 | Built: same page at phone width |
+| A07.m23 Signature: Head of School | 2129:2927 | Screen, mobile layout | S22 | Built: same page at phone width |
 | A07.3b Report card A4: with subject teacher comments | 2140:2365 | Screen, desktop layout | S8 | Built: With subject teacher comments layout |
 | A07.3c Report card A4 landscape (page 1) | 2142:2380 | Screen, desktop layout | S8 | Built: Landscape layout page 1 |
 | A07.3c Report card A4 landscape (page 2) | 2142:2634 | Screen, desktop layout | S8 | Built: Landscape layout page 2 (no traits or homework, #72) |
