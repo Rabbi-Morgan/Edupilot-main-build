@@ -42,9 +42,7 @@ const AT_ONCE = 200;
 const CLASSES = ["Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6"];
 const ARMS = ["A", "B"];
 const SUBJECTS = ["Mathematics", "English", "Basic Science", "Social Studies", "Civic Education", "Computer Studies", "CRS", "Yoruba", "French", "Creative Arts"];
-// A Tuesday in the first term: 08:00 for the score entry, 10:45 for the message tick (after the
-// 10:30 absence send time).
-const NOW = new Date("2026-11-10T08:00:00+01:00");
+// A Tuesday in the first term, 10:45: the message tick runs after the 10:30 absence send time.
 const TICK_AT = new Date("2026-11-10T10:45:00+01:00");
 // One guardian in ten has an email (the others only a phone, and no SMS provider is set up),
 // so a morning with nobody scanned in queues about 3,000 absence emails across the schools.
