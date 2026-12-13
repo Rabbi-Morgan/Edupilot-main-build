@@ -32,6 +32,7 @@ describe("signatures", () => {
   let office: Actor;
   let parent: Actor;
   let armA: string;
+  let submitEnglish: () => Promise<unknown>;
 
   const lastAudit = async () => (await withSchool(school, (tx) => tx.select().from(auditLog).orderBy(desc(auditLog.createdAt)).limit(1), t.db))[0];
   const approval = async () => (await getClassCards(director, { armId: armA }, t.db)).approval;
@@ -61,7 +62,9 @@ describe("signatures", () => {
     );
     const tunde = await createStaff(admin, { fullName: "Tunde Balogun", category: "teaching", position: "", phone: "", email: "", status: "active", userId: teacher.userId }, t.db);
     await setClassTeacherArms(admin, tunde.id, [armA], t.db);
-    await saveSheet(teacher, { armId: armA, subjectId: english, rows: [{ pupilId: pupil.id, marks: { ca1: "15", ca2: "15", exam: "40" }, rubricLevel: "", comment: "" }], submit: true }, t.db);
+    submitEnglish = () =>
+      saveSheet(teacher, { armId: armA, subjectId: english, rows: [{ pupilId: pupil.id, marks: { ca1: "15", ca2: "15", exam: "40" }, rubricLevel: "", comment: "" }], submit: true }, t.db);
+    await submitEnglish();
   }, 900_000);
 
   afterAll(async () => {
@@ -100,10 +103,12 @@ describe("signatures", () => {
     expect((await approval())?.signatures.classTeacher).toBe(toDataUrl(png(1)));
     await reopenClass(director, armA, "Check a mark", t.db);
     expect(await approval()).toBeNull();
-    // Approved again: today's signatures.
+    // Submitted and approved again: today's signatures.
+    await submitEnglish();
     await approveClass(director, armA, t.db);
     expect((await approval())?.signatures.classTeacher).toBe(toDataUrl(png(3)));
-  });
+    // Reopen, resubmit and approve again: many round trips on a remote test database.
+  }, 240_000);
 
   it("keeps signatures inside their school (RLS)", async () => {
     expect(await withSchool(otherSchool, (tx) => tx.select().from(signatures), t.db)).toHaveLength(0);
