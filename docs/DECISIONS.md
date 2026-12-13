@@ -281,3 +281,33 @@ not justify it; revisit when forms arrive in S1), Tailwind, any UI kit, any icon
 |---|---|
 | The message tick runs 4 schools at a time and starts no new school after 4 minutes (`TICK_SCHOOLS_AT_ONCE`, `TICK_BUDGET_MS`); schools not reached wait for the next run, and the first school moves round each run | One after another, 100 schools on a busy morning could outlast the 5 minutes between runs. 4 leaves one of the pool's 5 connections for pages; every step is safe to repeat, so a late school loses 5 minutes, not messages. A run that leaves schools is logged for the owner |
 | `tests/load/load-100.test.ts` runs the app as 8 servers (8 pools of 5 connections) on one database | At peak the host starts several copies of the app; one pool of 5 would measure the test's own queue, not the database |
+
+## Platform Console (first slice)
+
+| Decision | Why |
+|---|---|
+| Owner accounts live in their own tables (`platform_owners`, `platform_sessions`, `platform_tokens`) with their own cookie (`edupilot_console`, path `/console`, sameSite strict, 12 hours), like Practice | A school account, whatever its permissions, has no console cookie, so it cannot reach the console. Owner's OK on docs/PLATFORM-CONSOLE.md (2026-12-13). |
+| Owners are made only with `npm run console:owner`, which prints a one-time 24-hour link; no sign-up page and no "Forgot password" email | Fewer ways in. Running the command again gives a fresh link. |
+| Owner passwords use the school app's argon2id code and rules; 5 wrong passwords lock the owner for 15 minutes, plus a per-network limit | No new library; the console can change every school, so it locks sooner than a school account (10). |
+| **Replaced by S19.** 2-step sign-in for owners is the next slice, not this one | Owner's choice. Built in S19 (below). |
+| Cross-school reads live only in `src/features/platform/`, on the owner connection, each marked "CROSS-SCHOOL ACCESS: platform console", and read only name, address, status and counts | "School records stay hidden here" (Figma P01). Support access (P03) will be the deliberate way into a school's records. |
+| Every owner action writes `platform_audit` in the same transaction; adding a school also writes the school's own `audit_log` | Owner's rule: every change is audited. The school can see who made its first Administrator. |
+| Add school is one transaction: the school row (trigger adds groups and defaults), platform audit, then the first Administrator through `withSchool` passed that transaction (a savepoint) | All or nothing: never a school without its Administrator. `withSchool` takes a transaction for this one case. |
+| `schools.status`: onboarding → active when the first invitation is accepted; suspended blocks sign-in and links in `sign-in.ts`, `account-links.ts` (S19: open sessions keep only the gate, see below) | One column, checked in the three places that let someone in. Nothing is deleted while suspended. |
+| The console reuses AppShell with `sidebarTone="dark"`, which re-sets the colour variables on the sidebar only | Figma's console sidebar is the school sidebar on navy (P01 2173:1424); one shell to maintain. |
+
+## S19 Platform Console core
+
+| Decision | Why |
+|---|---|
+| **exceljs** (library) reads XLSX uploads (Add school step 4, Import schools) and writes the two XLSX templates | Owner's choice (S19); Figma asks for XLSX and no existing library reads Excel. One import in `src/features/platform/spreadsheet.ts`. |
+| Owner two-step sign-in with an authenticator app (TOTP, RFC 6238, SHA-1, 6 digits, 30 s, one step either side), built on `node:crypto`; the QR code with the existing `qrcode` library; ten one-time recovery codes | Owner's choice. No new library. A code is refused if its step was already used. |
+| The password opens a half-open console session (`verified_at` null, 10 minutes) that only reaches `/console/two-step` | One session table and cookie; `findOwner` accepts verified sessions only. |
+| Support role: a `role` column on `platform_owners`; services that change anything start with `assertOwnerRole` | Plan S19: Support views and acknowledges only, enforced on the server. Acknowledging comes with P04 alerts (S24). |
+| Add school checks each step on the server at Continue but saves nothing until Create school | Plan S19: "Nothing is written to the school until Create school". Figma's step 3 button "Send invitation" says Continue (DESIGN-GAPS). |
+| The pupil file of Add school step 4 is checked against the template's columns and kept in `onboarding_files` (tenant table, SELECT only for the school's role); the Administrator downloads it on Pupils → Import | Owner's choice "check now, import later": a new school has no classes for pupils to go into. |
+| Licence kept in a central table `platform_licences` (amounts typed by the owner, whole naira) | The school never sees its licence; amounts are not set (plan section 6). Paid dates and reminders: S24. |
+| Feature switches are columns on `schools`; `loadActor` removes the permissions of a module that is off; fee block, landscape cards and SMS read their switch where used | One place that every page and action already goes through, so a switched-off module is refused like a missing permission. |
+| Suspended: sign-in, invitations and resets stop; a session already open keeps only `attendance.gate`; others are sent to `/school-suspended` | Plan S19 "gate keeps recording"; owner's choice: the gate phone stays signed in. |
+| Grace period has an end date and a banner for the Administrator; nothing happens by itself on that date | The owner decides the next status (BACKLOG: automatic suspension after grace). |
+| A school's Administrator is also given a staff record (administration, "Administrator") holding the phone from step 3 | User accounts have no phone; the staff record is where staff phones live. |

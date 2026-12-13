@@ -17,6 +17,7 @@
     "db:studio": "drizzle-kit studio",
     "admin:create": "node scripts/create-admin.mjs",
     "practice:editor": "node scripts/create-practice-editor.mjs",
+    "console:owner": "node scripts/create-console-owner.mjs",
     "backup": "node scripts/backup/backup.mjs",
     "restore": "node scripts/backup/restore.mjs",
     "backup:drill": "node scripts/backup/restore-drill.mjs",
@@ -24,6 +25,7 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
+    "exceljs": "^4.4.0",
     "jsqr": "^1.4.0",
     "katex": "^0.19.1",
     "next": "16.5.1",

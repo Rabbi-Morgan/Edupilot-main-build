@@ -237,3 +237,20 @@
     transition: none;
   }
 }
+
+/* Platform Console (Figma P01 sidebar 2173:1424): the same sidebar on navy. The colour
+   variables are set again for this element only, so every rule above follows. */
+.dark {
+  --color-bg-surface: var(--console-sidebar-bg);
+  --color-bg-subtle: var(--console-sidebar-active);
+  --color-border-default: var(--console-sidebar-border);
+  --color-text-primary: var(--console-sidebar-text);
+  --color-text-secondary: var(--console-sidebar-text);
+  --color-text-muted: var(--console-sidebar-muted);
+  --color-text-inverse: var(--console-sidebar-bg);
+  --brand-subtle: var(--console-sidebar-active);
+  --brand-text: var(--console-sidebar-text);
+  /* Text that sets no colour of its own (the name in the role card) inherits this. */
+  color: var(--color-text-primary);
+  border-right-color: transparent;
+}

@@ -336,20 +336,29 @@ Each sprint updates this file with the node ids it actually used.
 
 | Frame | Node id | Becomes | Sprint | Note |
 |---|---|---|---|---|
-| P01 Console / Schools and onboarding · Desktop 1440 | 2032:2 | Screen, desktop layout | None (confirm with owner) | No sprint covers the platform console |
-| P01.2 Add school: licence · Desktop 1440 | 2071:131 | Screen, desktop layout | None (confirm with owner) | No sprint covers the platform console |
-| P02 Licences and renewals · Desktop 1440 | 2071:294 | Screen, desktop layout | None (confirm with owner) | No sprint covers the platform console |
-| P03 Support access · Desktop 1440 | 2071:510 | Screen, desktop layout | None (confirm with owner) | No sprint covers the platform console |
-| P01.m1 Schools · Mobile 375 | 2071:686 | Screen, mobile layout | None (confirm with owner) | No sprint covers the platform console |
-| P01.m2 School detail · Mobile 375 | 2071:756 | Screen, mobile layout | None (confirm with owner) | No sprint covers the platform console |
-| P02.m Licences · Mobile 375 | 2071:824 | Screen, mobile layout | None (confirm with owner) | No sprint covers the platform console |
-| P03.m Support access · Mobile 375 | 2071:889 | Screen, mobile layout | None (confirm with owner) | No sprint covers the platform console |
-| P04 Operations and releases · Desktop 1440 | 2072:460 | Screen, desktop layout | None (confirm with owner) | No sprint covers the platform console |
-| P05 Platform audit · Desktop 1440 | 2072:669 | Screen, desktop layout | None (confirm with owner) | No sprint covers the platform console |
-| P06 Data export and erasure · Desktop 1440 | 2072:867 | Screen, desktop layout | None (confirm with owner) | No sprint covers the platform console |
-| P04.m Operations · Mobile 375 | 2072:1054 | Screen, mobile layout | None (confirm with owner) | No sprint covers the platform console |
-| P05.m Platform audit · Mobile 375 | 2072:1128 | Screen, mobile layout | None (confirm with owner) | No sprint covers the platform console |
-| P06.m Erasure request · Mobile 375 | 2072:1194 | Screen, mobile layout | None (confirm with owner) | No sprint covers the platform console |
+| P01 Console / Schools and onboarding · Desktop 1440 | 2032:2 | Screen, desktop layout | Console slice 1 | Built: `/console/schools` (gaps #162, #163) |
+| P01.2 Add school: licence · Desktop 1440 | 2071:131 | Screen, desktop layout | S19 | Built: step 2 of `/console/schools/new` (gap #172) |
+| P02 Licences and renewals · Desktop 1440 | 2071:294 | Screen, desktop layout | Console, later | Not built (S24 / S25) |
+| P03 Support access · Desktop 1440 | 2071:510 | Screen, desktop layout | Console, later | Not built (S24 / S25) |
+| P01.m1 Schools · Mobile 375 | 2071:686 | Screen, mobile layout | Console slice 1 | Built: `/console/schools` at phone width |
+| P01.m2 School detail · Mobile 375 | 2071:756 | Screen, mobile layout | S19 | Built: `/console/schools/[id]` at phone width |
+| P02.m Licences · Mobile 375 | 2071:824 | Screen, mobile layout | Console, later | Not built (S24 / S25) |
+| P03.m Support access · Mobile 375 | 2071:889 | Screen, mobile layout | Console, later | Not built (S24 / S25) |
+| P04 Operations and releases · Desktop 1440 | 2072:460 | Screen, desktop layout | Console slice 1 | Built from app data: `/console/operations` (gap #166) |
+| P05 Platform audit · Desktop 1440 | 2072:669 | Screen, desktop layout | Console, later | Not built (S24 / S25) |
+| P06 Data export and erasure · Desktop 1440 | 2072:867 | Screen, desktop layout | Console, later | Not built (S24 / S25) |
+| P04.m Operations · Mobile 375 | 2072:1054 | Screen, mobile layout | Console slice 1 | Built: `/console/operations` at phone width |
+| P05.m Platform audit · Mobile 375 | 2072:1128 | Screen, mobile layout | Console, later | Not built (S24 / S25) |
+| P06.m Erasure request · Mobile 375 | 2072:1194 | Screen, mobile layout | Console, later | Not built (S25) |
+| P01.1 Add school: school | 2174:1569 | Screen, desktop layout | S19 | Built: step 1 of `/console/schools/new` |
+| P01.3 Add school: administrator | 2174:1769 | Screen, desktop layout | S19 | Built: step 3 (gap #170) |
+| P01.4 Add school: import data | 2174:1955 | Screen, desktop layout | S19 | Built: step 4, check now, import later (gap #171) |
+| P01.5 Add school: review | 2174:2133 | Screen, desktop layout | S19 | Built: Review and create |
+| P01.6 School detail | 2175:1810 | Screen, desktop layout | S19 | Built: `/console/schools/[id]` with tabs (gap #173) |
+| P01.7 Change status | 2175:2033 | Screen, desktop layout | S19 | Built: `/console/schools/[id]/status` |
+| P01.8 Feature switches | 2175:2214 | Screen, desktop layout | S19 | Built: `/console/schools/[id]/features` |
+| P01.9 Import schools | 2175:2426 | Screen, desktop layout | S19 | Built: `/console/schools/import` (gap #174) |
+| Console Sidebar / Accordion | 2173:1367 | Component | S20 | Navy sidebar built; one-group-at-a-time accordion is S20 |
 
 ### 22 — Q Practice (page 2017:280)
 

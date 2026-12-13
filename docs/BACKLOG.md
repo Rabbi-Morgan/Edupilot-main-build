@@ -6,7 +6,7 @@ Useful ideas that are out of scope for the sprint where they came up. One line e
 - Pagination and Drawer components (DESIGN-GAPS #11), before S3/S7/S9 need them. (Tabs and Checkbox were built in S1.)
 - Load the school theme (`data-theme`) from school settings (S2).
 - Wire OfflineIndicator to real sync state (S6).
-- Platform Console (cross-school admin) has no sprint; needs a deliberate cross-school data path.
+- Platform Console after S19 (docs/PLATFORM-CONSOLE.md; S24 and S25 in the plan): P02 Licences and renewals (paid date, reminders, the licence invoice); P03 Support access (and "Request support access" on P01.6); Support "acknowledge" on P04 alerts; P05 Platform audit screen (rows are recorded); P06 Data export and erasure; per-school web addresses (<slug>.edupilot.app); close the public application form and result links of a suspended school; pause a suspended school's messages; move a school from Grace period to Suspended on its end date; Pupils → Import: "Import this file" straight from the waiting onboarding file.
 - Staff and payroll (Figma A19) is "Later" in the plan.
 - Consider Dependabot / `npm audit` in CI.
 - Exclude `node_modules` and `.next` from OneDrive sync, or move the project out of OneDrive.

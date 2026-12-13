@@ -393,6 +393,27 @@ promotion. `edupilot_app` may SELECT, INSERT, UPDATE batches and SELECT, INSERT,
 whether an alert email went out). `job_runs`: when each scheduled job last finished
 (`/health/check` reads the tick's). Details: `docs/sprints/S17/data-and-api.md`.
 
+### platform_owners, platform_sessions, platform_tokens, platform_audit, schools.status (Platform Console)
+
+**Central platform tables** (no school_id): RLS on with no policy and no grant to
+`edupilot_app`; used only by `src/features/platform/` on the owner connection.
+`platform_owners`: the people who run the platform (name, email, argon2id hash, failed
+attempts, locked until); made only by `npm run console:owner`. `platform_sessions`: their
+signed-in devices (token hash, 12 hours). `platform_tokens`: one-time "choose your password"
+links (hash, 24 hours, used at). `platform_audit`: every owner action (owner, action, summary,
+school and its name at the time, old and new value), append-only.
+`schools.status`: `onboarding` (added in the console, until the first invitation is accepted),
+`active` (default, every older school), `grace` (S19: needs `grace_ends_on`; sign-in works, banner),
+`suspended` (no sign-in or links; an open session keeps only the gate). Checked by constraints.
+`schools.status_reason`: the reason for the last change. Design: `docs/PLATFORM-CONSOLE.md`.
+
+S19 adds: `platform_owners.role` (`owner` · `support`), `totp_secret` (encrypted), `totp_enabled_at`,
+`totp_last_step`, `recovery_code_hashes`; `platform_sessions.verified_at` (null until the second
+step); `platform_licences` (central, one per school: kind, start, year one end, licence and
+maintenance fee in naira, paid on, pupils expected); `schools.feature_*` (seven booleans, Figma
+P01.8; payroll off by default); and the tenant table `onboarding_files` (the pupil file checked
+in Add school, as CSV; RLS policy, SELECT only for `edupilot_app`, written by the console).
+
 ## Seeding groups and permissions
 
 `drizzle/0003_s1_rls.sql` defines `edupilot_seed_school(school_id, reset_permissions)`. A

@@ -16,6 +16,7 @@ import { assertCan, type Actor } from "@/features/permissions/actor";
 import { isRubricLevel } from "@/features/results/schemes";
 import { isLevel, levelLabel, type Level } from "@/features/setup/levels";
 import { InputError } from "@/lib/input-error";
+import { readFeatures } from "@/features/school-features/read";
 
 export type CardLayout = ReportLayout | "early_years";
 
@@ -39,7 +40,15 @@ function isLayout(value: string): value is ReportLayout {
 export async function layoutOf(tx: TenantTx, level: Level): Promise<CardLayout> {
   if (isRubricLevel(level)) return "early_years";
   const [row] = await tx.select({ layout: reportLayouts.layout }).from(reportLayouts).where(eq(reportLayouts.level, level));
-  return row && isLayout(row.layout) ? row.layout : "classic";
+  if (!row || !isLayout(row.layout)) return "classic";
+  // Landscape cards switched off by the platform owner (Figma P01.8): print the classic card.
+  if (row.layout === "landscape" && !(await readFeatures(tx)).landscapeCards) return "classic";
+  return row.layout;
+}
+
+// The layouts a school may choose (landscape only while its switch is on).
+export function layoutsFor(actor: Actor) {
+  return LAYOUTS.filter((l) => l.key !== "landscape" || actor.school.features.landscapeCards);
 }
 
 export type SubjectDisplay = { id: string; name: string; group: string; gradeOnly: boolean };
@@ -66,6 +75,7 @@ export async function saveReportSettings(actor: Actor, level: string, input: Rep
   if (!isLevel(level)) throw new InputError("Choose a school level.");
   if (isRubricLevel(level)) throw new InputError("Early years always prints the early years report card.");
   if (!isLayout(input.layout)) throw new InputError("Choose a report card layout.");
+  if (!layoutsFor(actor).some((l) => l.key === input.layout)) throw new InputError("Landscape report cards are not switched on for this school.");
   const layout = input.layout;
   const changes = input.subjects.map((s) => ({ ...s, group: s.group.trim().replace(/\s+/g, " ") }));
   for (const s of changes) {

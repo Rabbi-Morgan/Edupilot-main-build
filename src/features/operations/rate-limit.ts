@@ -28,6 +28,8 @@ export const LIMITS = {
   practiceSignInPerIp: { action: "practice-sign-in-ip", max: 30, windowSeconds: 900 },
   practiceSignUpPerIp: { action: "practice-sign-up-ip", max: 10, windowSeconds: 3600 },
   practiceResetPerIp: { action: "practice-reset-ip", max: 10, windowSeconds: 3600 },
+  // Platform Console sign-in (the owner account also locks after 5 wrong passwords).
+  consoleSignInPerIp: { action: "console-sign-in-ip", max: 20, windowSeconds: 900 },
   redeemPerAccount: { action: "practice-redeem", max: 10, windowSeconds: 3600 },
   resultLinkDigitsPerIp: { action: "result-link-digits-ip", max: 30, windowSeconds: 3600 },
 } satisfies Record<string, Limit>;

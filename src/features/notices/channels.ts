@@ -9,6 +9,7 @@ import { isTime } from "@/features/attendance/clock";
 import { assertCan, type Actor } from "@/features/permissions/actor";
 import { InputError } from "@/lib/input-error";
 import { decryptSecret, encryptSecret } from "./secret";
+import { readFeatures } from "@/features/school-features/read";
 
 export type Provider = { sms: boolean; whatsapp: boolean; apiKey: string; senderId: string };
 
@@ -24,7 +25,9 @@ export async function readProvider(tx: TenantTx): Promise<Provider> {
     // A changed SECRETS_KEY makes the saved key unreadable: SMS / WhatsApp stop until re-entered.
     console.error("Saved provider key could not be read:", error);
   }
-  return { sms: row.smsEnabled, whatsapp: row.whatsappEnabled, apiKey, senderId: row.senderId };
+  // "SMS alerts to parents" switched off by the platform owner (Figma P01.8): no SMS goes out.
+  const smsAllowed = (await readFeatures(tx)).sms;
+  return { sms: row.smsEnabled && smsAllowed, whatsapp: row.whatsappEnabled, apiKey, senderId: row.senderId };
 }
 
 // The channels a message can go out on right now.

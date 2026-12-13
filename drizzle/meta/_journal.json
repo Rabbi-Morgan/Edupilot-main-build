@@ -281,6 +281,41 @@
       "when": 1797101896726,
       "tag": "0039_invitation_queue",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797118991546,
+      "tag": "0040_platform_console",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797119001263,
+      "tag": "0041_platform_console_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797149640871,
+      "tag": "0042_s19_console_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797149651485,
+      "tag": "0043_s19_console_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797150094845,
+      "tag": "0044_s19_pupils_expected",
+      "breakpoints": true
     }
   ]
 }

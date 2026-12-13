@@ -1,0 +1,432 @@
+/* Platform Console pages (Figma P01, P01.2, P04 and phone frames P01.m1, P04.m). */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Four stat cards in a row (P01 "Stats" 2032:66), two on phones (P01.m1). */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.stats > * {
+  max-width: none;
+}
+
+.card {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6) 20px;
+}
+
+.cardTitle {
+  font: 600 16px/24px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+/* The schools table (P01 2032:87): overline headers on a subtle row, 49 px rows. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 14px/22px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+.table th {
+  padding: 12px 20px;
+  background: var(--color-bg-subtle);
+  border-bottom: 1px solid var(--color-border-default);
+  font: 600 11px/16px var(--font-ui);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--color-text-secondary);
+}
+
+.table td {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--color-border-default);
+  vertical-align: middle;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.tableWrap {
+  overflow: hidden;
+}
+
+.number {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.mono {
+  font: 400 13px/20px var(--font-mono);
+  color: var(--color-text-secondary);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font: 400 13px/20px var(--font-ui);
+}
+
+.empty {
+  padding: var(--space-8) 20px;
+  color: var(--color-text-secondary);
+}
+
+/* Phone list of cards (P01.m1, P04.m) instead of the table. */
+.cards {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.itemCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-4);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.itemTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.itemTitle {
+  font: 600 15px/22px var(--font-ui);
+}
+
+.itemLine {
+  font: 400 14px/22px var(--font-ui);
+  color: var(--color-text-secondary);
+}
+
+/* P01.2: the form on the left, Summary and Status on the right. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The wizard hides the other steps with the hidden attribute; a card's display must not undo it. */
+.card[hidden] {
+  display: none;
+}
+
+.step {
+  padding: 4px 14px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  font: 400 13px/22px var(--font-ui);
+  color: var(--color-text-secondary);
+  /* The status filters on P01 are links: chips, not underlined text. */
+  text-decoration: none;
+}
+
+.stepOn {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px var(--space-4);
+  font: 400 14px/22px var(--font-ui);
+}
+
+.summary dt {
+  color: var(--color-text-secondary);
+}
+
+.summary dd {
+  text-align: right;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  font: 400 13px/20px var(--font-mono);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.error {
+  color: var(--color-status-danger-fg);
+  font: 500 14px/20px var(--font-ui);
+}
+
+@media (max-width: 1023px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .desktopOnly {
+    display: none;
+  }
+
+  .cards {
+    display: flex;
+  }
+
+  .stats {
+    gap: var(--space-3);
+  }
+
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hideOnPhone {
+    display: none;
+  }
+}
+
+/* P01.1 logo field and P01.4 drop zone: native file inputs inside a labelled box. */
+.fileField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fileLabel {
+  font: 500 14px/20px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+.fileField input {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  font: 400 14px/20px var(--font-ui);
+}
+
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border: 2px dashed var(--brand-primary);
+  border-radius: var(--radius-lg);
+  background: var(--brand-subtle);
+  text-align: center;
+  cursor: pointer;
+}
+
+.dropTitle {
+  font: 600 16px/24px var(--font-ui);
+  color: var(--color-text-primary);
+}
+
+/* P01.5 review list and P01.6 school card: label on the left, value on the right, ruled rows. */
+.review {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  font: 400 14px/22px var(--font-ui);
+}
+
+.review dt,
+.review dd {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.review dt {
+  color: var(--color-text-secondary);
+}
+
+.review dd {
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+/* P01.8 feature switches: a real checkbox drawn as a switch (role="switch"). */
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.switchText {
+  display: flex;
+  flex-direction: column;
+}
+
+.switchControl {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.switch {
+  appearance: none;
+  position: relative;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s;
+}
+
+.switch:checked {
+  background: var(--brand-primary);
+}
+
+.switch:checked::after {
+  transform: translateX(16px);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch::after {
+    transition: none;
+  }
+}
+
+/* P01.7 status choices: one card per radio. */
+.choice {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--brand-primary);
+  background: var(--brand-subtle);
+}
+
+.choice input {
+  accent-color: var(--brand-primary);
+  margin-top: 4px;
+}
+
+.search {
+  max-width: 320px;
+}
+
+/* The result of "Resend invitation", under the header buttons. */
+.popover {
+  position: absolute;
+  right: 0;
+  z-index: 2;
+  width: min(440px, 90vw);
+  margin-top: var(--space-2);
+}
+
+.headerActions {
+  position: relative;
+}
+
+/* P01.6: the two-column body (School and Licence on the left, Status and Privacy on the right). */
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 316px;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 1023px) {
+  .detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

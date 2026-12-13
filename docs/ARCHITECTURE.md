@@ -50,8 +50,8 @@ Why `SET LOCAL` and `set_config(..., true)`: both end with the transaction. Conn
 pooled, so a plain `SET` would leak one school's id to the next request on that connection.
 
 What is outside isolation: `getDb()` used directly (migrations, `/health`, test setup, the
-`admin:create` command) and the **sign-in path** (S1, below). Later, the Platform Console (no
-sprint yet) will need a deliberate cross-school path; design it then.
+`admin:create` command), the **sign-in path** (S1, below) and the **Platform Console**
+(`src/features/platform/`, see "Platform Console" below).
 
 Proof: `tests/tenant-isolation.test.ts` (school A never sees school B, including when the
 filter is forgotten, when writing, updating and deleting).
@@ -99,6 +99,39 @@ every page → current-user.ts getActor(): cookie → findSession() (CROSS-SCHOO
   audit rows.
 - **Email:** `src/features/email/send.ts`. Without `RESEND_API_KEY`, emails go to the terminal
   and `/dev/mail` instead of being sent.
+
+## Platform Console (owner accounts, cross-school path)
+
+Design and the owner's OK: `docs/PLATFORM-CONSOLE.md`.
+
+```
+npm run console:owner → platform_owners row + one-time link (platform_tokens, 24 hours)
+GET /console/password?token → shows the form; button → setOwnerPassword (argon2id) → session
+/console/sign-in → consoleSignInAction → rate limit → signInOwner (5 wrong → 15-minute lock)
+            → half-open platform_sessions row (10 minutes) → cookie edupilot_console (path /console, strict)
+/console/two-step → authenticator code or recovery code (two-step.ts; QR set-up the first time)
+            → session verified, 12 hours
+every /console page → requireOwner(): console cookie → findOwner() (verified sessions only);
+            changes also assertOwnerRole (Support views only); no school cookie is read
+Add school → addSchool: one owner transaction: schools row (status onboarding; the trigger adds
+            groups and defaults) → platform_audit → withSchool(new school, that transaction):
+            first Administrator, invitation link, school audit_log → commit → invitation email
+```
+
+- Owners are not school users: separate tables, sessions and cookie. A school account cannot
+  reach the console whatever its permissions (tests/platform-console.test.ts).
+- **CROSS-SCHOOL ACCESS: platform console.** `schools.ts` reads every school's name, slug,
+  status and counts (pupils, Administrators) on the owner connection. It never reads a school's
+  records; that will be Support access (P03), with the school's consent.
+- Every owner action writes `platform_audit` in the same transaction (`recordPlatformAudit`).
+- S19 **feature switches and status reach the school app through `loadActor`**
+  (`permissions/actor.ts`): it reads the school's own row and removes the permissions of a
+  switched-off module (`school-features/rules.ts`), or all but `attendance.gate` while the school
+  is suspended. The (app) layout sends a suspended school's people to `/gate` or
+  `/school-suspended` and shows the Grace period banner to Administrators.
+- `schools.status` `suspended` is checked in `sign-in.ts` (no sign-in or reset), `sessions.ts`
+  (signed out at the next page) and `account-links.ts` (no links). The first accepted invitation
+  turns `onboarding` into `active`.
 
 ## Adding a tenant table (checklist)
 

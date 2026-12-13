@@ -74,7 +74,8 @@ export async function accountsFor(db: Db, identifier: string): Promise<Account[]
     .from(users)
     .innerJoin(schools, eq(schools.id, users.schoolId))
     .leftJoin(userPasswords, eq(userPasswords.userId, users.id))
-    .where(and(match, ne(users.status, "disabled")))
+    // A school the platform owner suspended: nobody there can sign in or reset a password.
+    .where(and(match, ne(users.status, "disabled"), ne(schools.status, "suspended")))
     .orderBy(schools.name)
     .limit(MAX_MATCHES);
 }

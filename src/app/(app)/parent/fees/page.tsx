@@ -28,7 +28,7 @@ const one = (value: string | string[] | undefined) => (Array.isArray(value) ? va
 
 export default async function ParentFeesPage({ searchParams }: PageProps<"/parent/fees">) {
   const actor = await requireActor();
-  if (!mayUsePortal(actor)) redirect("/no-access");
+  if (!mayUsePortal(actor) || !actor.school.features.fees) redirect("/no-access");
   const childId = one((await searchParams).child);
   const data = await getChildFees(actor, childId);
   if (childId && !data.child) notFound();

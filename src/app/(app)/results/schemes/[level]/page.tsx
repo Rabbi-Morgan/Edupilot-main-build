@@ -7,7 +7,7 @@ import { AlertBanner } from "@/components/AlertBanner/AlertBanner";
 import { PageHeader } from "@/components/PageHeader/PageHeader";
 import { requirePermission } from "@/features/auth/current-user";
 import styles from "@/features/pupils/ui/people.module.css";
-import { LAYOUTS, getReportSettings } from "@/features/reports/layouts";
+import { getReportSettings, layoutsFor } from "@/features/reports/layouts";
 import { ReportSettingsForm } from "@/features/reports/ui/ReportSettingsForm";
 import { getScheme, isRubricLevel } from "@/features/results/schemes";
 import { SchemeForm } from "@/features/results/ui/SchemeForm";
@@ -30,7 +30,7 @@ export default async function SchemePage({ params, searchParams }: PageProps<"/r
       </PageHeader>
       {saved === "report" && <AlertBanner tone="success" title="Report card saved" />}
       <SchemeForm level={level} components={scheme.components} bands={scheme.bands} passMark={scheme.passMark} />
-      <ReportSettingsForm level={level} layout={report.layout} layouts={LAYOUTS} subjects={report.subjects} />
+      <ReportSettingsForm level={level} layout={report.layout} layouts={layoutsFor(actor)} subjects={report.subjects} />
     </div>
   );
 }

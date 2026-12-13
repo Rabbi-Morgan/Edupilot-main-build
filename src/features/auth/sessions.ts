@@ -7,6 +7,7 @@ import { and, eq, gt, isNull, ne } from "drizzle-orm";
 import type { Db, DbOrTx } from "@/db/client";
 import { schools, sessions, users } from "@/db/schema";
 import { randomToken, sha256 } from "./crypto";
+import { featuresOf, type SchoolState } from "@/features/school-features/rules";
 import { describeDevice } from "./device";
 
 // Figma A02.5: "Sessions end after 30 days without use".
@@ -38,6 +39,8 @@ export type SessionInfo = {
   fullName: string;
   email: string;
   schoolName: string;
+  // Read in the same query as the session (one database trip per page): status and feature switches.
+  school: SchoolState;
 };
 
 export async function findSession(db: Db, token: string): Promise<SessionInfo | null> {
@@ -52,6 +55,15 @@ export async function findSession(db: Db, token: string): Promise<SessionInfo | 
       fullName: users.fullName,
       email: users.email,
       schoolName: schools.name,
+      status: schools.status,
+      graceEndsOn: schools.graceEndsOn,
+      featureGate: schools.featureGate,
+      featureFees: schools.featureFees,
+      featurePayroll: schools.featurePayroll,
+      featureIdCards: schools.featureIdCards,
+      featureLandscapeCards: schools.featureLandscapeCards,
+      featureSms: schools.featureSms,
+      featureParentPortal: schools.featureParentPortal,
     })
     .from(sessions)
     .innerJoin(users, eq(users.id, sessions.userId))
@@ -82,5 +94,6 @@ export async function findSession(db: Db, token: string): Promise<SessionInfo | 
     fullName: row.fullName,
     email: row.email,
     schoolName: row.schoolName,
+    school: { status: row.status, graceEndsOn: row.graceEndsOn, features: featuresOf(row) },
   };
 }
