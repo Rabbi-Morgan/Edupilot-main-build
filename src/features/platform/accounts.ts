@@ -62,6 +62,8 @@ export async function signInOwner(input: { email: string; password: string }, no
         });
       } else {
         await tx.update(platformOwners).set({ failedAttempts: failed }).where(eq(platformOwners.id, owner.id));
+        // S25 Figma P05 "Failed sign-in" (Blocked).
+        await recordPlatformAudit(tx, { owner: { id: owner.id, fullName: owner.fullName }, action: "owner.sign_in_failed", summary: "Failed sign-in, wrong password" });
       }
     });
     throw wrong;

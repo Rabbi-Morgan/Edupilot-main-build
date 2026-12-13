@@ -94,6 +94,7 @@ export async function passSecondStep(pending: PendingOwner, code: string, now = 
       await recordPlatformAudit(tx, { owner: pending, action: "owner.locked", summary: `Locked for ${LOCK_MINUTES} minutes after ${MAX_FAILED} wrong codes` });
     } else {
       await tx.update(platformOwners).set({ failedAttempts: failed }).where(eq(platformOwners.id, row.id));
+      await recordPlatformAudit(tx, { owner: pending, action: "owner.sign_in_failed", summary: "Failed sign-in, wrong code" });
     }
     return "That code does not match. Use the newest code in the app, or a recovery code.";
   });

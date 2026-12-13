@@ -6,6 +6,8 @@ import type { FormState } from "@/components/ActionForm/ActionForm";
 import { ForbiddenError } from "@/features/permissions/actor";
 import { InputError } from "@/lib/input-error";
 import { saveAlertSettings } from "./alerts";
+import { cancelErasure, eraseSchool, startErasure } from "./erasure";
+import { requestExport } from "./exports";
 import { addBill, markBillPaid, saveCard } from "./hosting";
 import { recordLicencePayment, sendLicenceInvoice } from "./licences";
 import { addRelease, markReleased, rollBack, setReleaseSteps } from "./releases";
@@ -105,4 +107,34 @@ export async function saveAlertsAction(_prev: FormState, form: FormData): Promis
     "Alert settings saved.",
     ["/console/operations/hosting"],
   );
+}
+
+// ---------------------------------------------------------------- S25 exports and erasure (P06)
+
+export async function requestExportAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const owner = await requireOwner();
+  return run(() => requestExport(owner, { schoolId: text(form, "schoolId"), scope: text(form, "scope") }), "Export asked for. It is ready in a few minutes.", ["/console/data"]);
+}
+
+export async function startErasureAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const owner = await requireOwner();
+  const file = form.get("letter");
+  const letter = file instanceof File ? Buffer.from(await file.arrayBuffer()) : Buffer.alloc(0);
+  return run(
+    () => startErasure(owner, { schoolId: text(form, "schoolId"), signedBy: text(form, "signedBy"), signedOn: text(form, "signedOn"), letterName: file instanceof File ? file.name : "", letter }),
+    "Request recorded. The final export is being made and the 14-day hold has started.",
+    ["/console/data", "/console/data/erasure"],
+  );
+}
+
+export async function cancelErasureAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const owner = await requireOwner();
+  const id = text(form, "erasureId");
+  return run(() => cancelErasure(owner, id, text(form, "reason")), "Request cancelled. Nothing was deleted.", ["/console/data/erasure", `/console/data/erasure/${id}`]);
+}
+
+export async function eraseSchoolAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const owner = await requireOwner();
+  const id = text(form, "erasureId");
+  return run(() => eraseSchool(owner, id, text(form, "schoolName")), "The school is erased. The certificate is ready.", ["/console/data/erasure", `/console/data/erasure/${id}`, "/console/schools"]);
 }
