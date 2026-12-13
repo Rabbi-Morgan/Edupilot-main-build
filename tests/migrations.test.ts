@@ -47,6 +47,7 @@ describe("migrations", () => {
       "groups",
       "guardians",
       "history_results",
+      "id_cards",
       "import_batches",
       "instalment_plans",
       "invoice_lines",
@@ -137,8 +138,8 @@ describe("migrations", () => {
         'messaging_channels', 'result_links', 'result_link_events', 'vehicles', 'bus_crew', 'transport_zones', 'routes',
         'route_stops', 'transport_assignments', 'transport_changes', 'mock_results', 'promotion_rules',
         'promotion_steps', 'promotion_runs', 'promotion_pupils', 'promotion_arm_reviews', 'import_batches',
-        'history_results') order by relname`;
-    expect(rows).toHaveLength(65);
+        'history_results', 'id_cards') order by relname`;
+    expect(rows).toHaveLength(66);
     expect(rows.every((r) => r.relrowsecurity)).toBe(true);
   });
 
