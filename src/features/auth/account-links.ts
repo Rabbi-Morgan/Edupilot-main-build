@@ -13,12 +13,12 @@
 // user id. createAccountLink runs inside the caller's transaction (withSchool for the
 // Administrator, the owner connection for a reset).
 import { and, eq, gt, isNull, ne } from "drizzle-orm";
-import { getEnv } from "@/config/env";
 import type { Db, DbOrTx } from "@/db/client";
 import { accountLinks, schools, sessions, userPasswords, users } from "@/db/schema";
 import { recordAudit } from "@/features/audit/record";
 import { invitationEmail, resetEmail } from "@/features/email/account-emails";
 import { sendEmail } from "@/features/email/send";
+import { schoolOrigin } from "@/features/school-address/server";
 import { InputError } from "@/lib/input-error";
 import { randomToken, sha256 } from "./crypto";
 import { hashPassword, passwordProblem } from "./password";
@@ -31,8 +31,9 @@ export type LinkKind = "invitation" | "reset";
 const lifetimeMs = (kind: LinkKind) => (kind === "invitation" ? INVITATION_DAYS * 24 * 60 : RESET_MINUTES) * 60_000;
 const pathFor = (kind: LinkKind) => (kind === "invitation" ? "/invite" : "/reset-password");
 
-export function linkUrl(kind: LinkKind, token: string): string {
-  return `${getEnv().APP_URL}${pathFor(kind)}?token=${token}`;
+// S26: the link opens at the person's school's own address.
+export function linkUrl(kind: LinkKind, token: string, schoolSlug: string): string {
+  return `${schoolOrigin(schoolSlug)}${pathFor(kind)}?token=${token}`;
 }
 
 // Makes a new link and cancels the person's older unused links of the same kind.
@@ -57,13 +58,13 @@ export async function createAccountLink(
   return token;
 }
 
-export async function sendInvitationEmail(person: { email: string; fullName: string; username: string; schoolName: string }, token: string) {
+export async function sendInvitationEmail(person: { email: string; fullName: string; username: string; schoolName: string; schoolSlug: string }, token: string) {
   await sendEmail(
-    invitationEmail({ to: person.email, name: person.fullName, schoolName: person.schoolName, username: person.username, link: linkUrl("invitation", token), days: INVITATION_DAYS }),
+    invitationEmail({ to: person.email, name: person.fullName, schoolName: person.schoolName, username: person.username, link: linkUrl("invitation", token, person.schoolSlug), days: INVITATION_DAYS }),
   );
 }
 
-export type OpenLink = { linkId: string; userId: string; schoolId: string; fullName: string; username: string; email: string; schoolName: string };
+export type OpenLink = { linkId: string; userId: string; schoolId: string; fullName: string; username: string; email: string; schoolName: string; schoolSlug: string };
 
 // A link that can still be used: right kind, not used, not replaced, not expired, and the
 // account in the right state (an invitation is for someone without a password yet; a reset for
@@ -79,6 +80,7 @@ export async function findOpenLink(db: Db, token: string, kind: LinkKind, now = 
       username: users.username,
       email: users.email,
       schoolName: schools.name,
+      schoolSlug: schools.slug,
     })
     .from(accountLinks)
     .innerJoin(users, eq(users.id, accountLinks.userId))
@@ -164,7 +166,7 @@ export async function requestPasswordReset(db: Db, identifier: string, now = new
   for (const account of accounts) {
     const token = await createAccountLink(db, { schoolId: account.schoolId, userId: account.id, kind: "reset", createdBy: null }, now);
     await sendEmail(
-      resetEmail({ to: account.email, name: account.fullName, schoolName: account.schoolName, username: account.username, link: linkUrl("reset", token), minutes: RESET_MINUTES }),
+      resetEmail({ to: account.email, name: account.fullName, schoolName: account.schoolName, username: account.username, link: linkUrl("reset", token, account.schoolSlug), minutes: RESET_MINUTES }),
     );
   }
 }

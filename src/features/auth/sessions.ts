@@ -39,6 +39,8 @@ export type SessionInfo = {
   fullName: string;
   email: string;
   schoolName: string;
+  // S26: the school's web address, so a cookie only counts at its own school's address.
+  schoolSlug: string;
   // Read in the same query as the session (one database trip per page): status and feature switches.
   school: SchoolState;
 };
@@ -55,6 +57,7 @@ export async function findSession(db: Db, token: string): Promise<SessionInfo | 
       fullName: users.fullName,
       email: users.email,
       schoolName: schools.name,
+      schoolSlug: schools.slug,
       status: schools.status,
       graceEndsOn: schools.graceEndsOn,
       featureGate: schools.featureGate,
@@ -94,6 +97,7 @@ export async function findSession(db: Db, token: string): Promise<SessionInfo | 
     fullName: row.fullName,
     email: row.email,
     schoolName: row.schoolName,
+    schoolSlug: row.schoolSlug,
     school: { status: row.status, graceEndsOn: row.graceEndsOn, features: featuresOf(row) },
   };
 }

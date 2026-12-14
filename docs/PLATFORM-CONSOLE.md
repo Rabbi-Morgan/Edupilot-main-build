@@ -72,8 +72,7 @@ a small button on the school's row.
 licences, renewals and the licence invoice (P01.2 step 2, P02), support access (P03),
 releases / rollback / feature switches (P04 right column, these need a deploy pipeline the
 app does not control), platform audit screen (P05), data export and erasure (P06),
-Import schools, the school's web address as a sub-domain (today schools sign in at the one
-address; the "web address" column shows `/apply/<slug>` until per-school addresses exist).
+Import schools. (The school's web address as a sub-domain came in S26: section 7.)
 
 ## 4. S19 Console core (built)
 
@@ -173,3 +172,15 @@ backups expire.
   left anywhere, removes the letter, and writes `erasure.completed` (no school id) and the
   certificate `ERA-YYYY-NNNN` (`/console/certificate/[id]`, printable). Backups made after it hold
   none of the school; the certificate says older backups expire 30 days on.
+
+## 7. S26 Per-school web addresses (built)
+
+The owner's domain is `edu-pilot.net`. With `ROOT_DOMAIN=edu-pilot.net` each school is at
+`<slug>.edu-pilot.net`, the console at `console.edu-pilot.net` (paths unchanged: `/console/...`),
+Practice at `practice.edu-pilot.net`, and `app.edu-pilot.net` is the shared address ("Find your
+school"). The console shows each school's full address (P01, P01.6) and Add school shows the
+address being made. **Change web address** (P01.6 Overview, owner only, gap #196): the old address
+forwards for 90 days and no other school can take it meanwhile (`platform_old_addresses`); audited
+as `school.address_changed`; the Administrators are emailed. Import schools accepts
+`lakeview.edu-pilot.net` or any full address in the web address column. Hosting steps:
+`docs/operations/school-addresses.md`.

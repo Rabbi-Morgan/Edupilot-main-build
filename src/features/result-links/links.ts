@@ -3,8 +3,7 @@
 // (result_links.manage); the Director sees them and can revoke (result_links.view).
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
-import { getEnv } from "@/config/env";
-import { classArms, classes, guardians, pupils, resultLinkEvents, resultLinks, type ResultLinkEvent } from "@/db/schema";
+import { schools, classArms, classes, guardians, pupils, resultLinkEvents, resultLinks, type ResultLinkEvent } from "@/db/schema";
 import { withSchool, type TenantTx } from "@/db/tenant";
 import { auditAs } from "@/features/audit/record";
 import { schoolNow } from "@/features/attendance/settings";
@@ -17,6 +16,7 @@ import { parseDate } from "@/lib/dates";
 import { formatDay } from "@/lib/format";
 import { InputError } from "@/lib/input-error";
 import { formatPhone } from "@/lib/phone";
+import { schoolOrigin } from "@/features/school-address/server";
 import { hashLinkToken, linkState, newLinkToken, shareMessage, whatsAppLink, type LinkState } from "./rules";
 
 export function mayOpenResultLinks(actor: Actor): boolean {
@@ -27,8 +27,10 @@ function assertView(actor: Actor) {
   if (!mayOpenResultLinks(actor)) throw new ForbiddenError("result_links.view");
 }
 
-export function linkUrl(token: string): string {
-  return `${getEnv().APP_URL}/r/${token}`;
+// S26: at the school's own address (row-level security returns only this school's row).
+async function linkUrl(tx: TenantTx, token: string): Promise<string> {
+  const [school] = await tx.select({ slug: schools.slug }).from(schools);
+  return `${schoolOrigin(school.slug)}/r/${token}`;
 }
 
 async function logEvent(tx: TenantTx, schoolId: string, linkId: string, event: ResultLinkEvent, by: { userId: string | null; name: string }, detail = "") {
@@ -239,7 +241,7 @@ export async function getResultLink(actor: Actor, linkId: string, now = new Date
         failedAttempts: link.failedAttempts,
         openCount: link.openCount,
         lockedAt: link.lockedAt,
-        url: manages ? linkUrl(decryptSecret(link.tokenEncrypted)) : null,
+        url: manages ? await linkUrl(tx, decryptSecret(link.tokenEncrypted)) : null,
         guardians: people.map((g) => ({ ...g, phone: formatPhone(g.phone) })),
         events,
       };
@@ -341,7 +343,7 @@ export async function shareResultLink(actor: Actor, linkId: string, guardianId: 
           pupilFirstName: pupil.firstName,
           termLabel: term.termLabel.toLowerCase(),
           schoolName: actor.schoolName,
-          url: linkUrl(decryptSecret(link.tokenEncrypted)),
+          url: await linkUrl(tx, decryptSecret(link.tokenEncrypted)),
           expiresOn: formatDay(link.expiresOn),
         }),
       );

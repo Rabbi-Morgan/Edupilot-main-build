@@ -7,6 +7,7 @@
 // CROSS-SCHOOL ACCESS: platform console. Requests and view records are written on the owner
 // connection (support_grants and support_views are tenant tables the school reads). The school's
 // own records are read only inside withSchool, only for an open grant, only for its scope.
+import { schoolOrigin } from "@/features/school-address/server";
 import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
 import {
@@ -26,7 +27,6 @@ import {
   type SupportScope,
 } from "@/db/schema";
 import { withSchool } from "@/db/tenant";
-import { getEnv } from "@/config/env";
 import { sendEmail } from "@/features/email/send";
 import { armDisplayName } from "@/features/setup/arm-label";
 import { escapeHtml } from "@/lib/html";
@@ -46,7 +46,7 @@ export async function requestSupport(owner: Owner, input: SupportRequestInput, n
   if (!SUPPORT_HOURS.includes(hours)) throw new InputError("Choose how long you need.");
   const made = await db.transaction(async (tx) => {
     // CROSS-SCHOOL ACCESS: platform console (the school's name).
-    const [school] = await tx.select({ id: schools.id, name: schools.name }).from(schools).where(eq(schools.id, input.schoolId));
+    const [school] = await tx.select({ id: schools.id, name: schools.name, slug: schools.slug }).from(schools).where(eq(schools.id, input.schoolId));
     if (!school) throw new InputError("Choose a school.");
     const [grant] = await tx
       .insert(supportGrants)
@@ -68,7 +68,7 @@ export async function requestSupport(owner: Owner, input: SupportRequestInput, n
       .where(and(eq(users.schoolId, school.id), eq(users.status, "active")));
     return { grant, school, admins: [...new Set(admins.map((a) => a.email))] };
   });
-  const link = `${getEnv().APP_URL}/access/support`;
+  const link = `${schoolOrigin(made.school.slug)}/access/support`;
   const text = [
     `${owner.fullName} from Edupilot support asks for ${scopeLabel(made.grant.scope).toLowerCase()} at ${made.school.name} for ${hours} hours.`,
     `Reason: ${reason}`,

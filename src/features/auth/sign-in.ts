@@ -26,6 +26,7 @@ export type Account = {
   id: string;
   schoolId: string;
   schoolName: string;
+  schoolSlug: string;
   fullName: string;
   email: string;
   username: string;
@@ -64,6 +65,7 @@ export async function accountsFor(db: Db, identifier: string): Promise<Account[]
       id: users.id,
       schoolId: users.schoolId,
       schoolName: schools.name,
+      schoolSlug: schools.slug,
       fullName: users.fullName,
       email: users.email,
       username: users.username,

@@ -256,7 +256,8 @@ describe("Edupilot Practice (database)", () => {
     expect(await practiceOpenFor(school, t.db)).toBe(true);
 
     const url = await openPracticeForChild(parent, kid.amina, now, t.db);
-    expect(url).toMatch(/^\/practice\/enter\?token=/);
+    // S26: a full address (Practice has its own when ROOT_DOMAIN is set).
+    expect(url).toMatch(/^https?:\/\/[^/]+\/practice\/enter\?token=/);
     const token = decodeURIComponent(url.split("token=")[1]);
     const session = (await enterWithLink(token, now, t.db))!;
     const pupil = (await findPracticeUser(session, t.db))!;

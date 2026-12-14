@@ -6,6 +6,9 @@ export type Env = {
   DATABASE_URL: string;
   // Public address of the app, used to build invitation and reset links in emails.
   APP_URL: string;
+  // S26. The domain schools live under ("edu-pilot.net": wakefield.edu-pilot.net, app., console.,
+  // practice.). Without it the app is one site at APP_URL, as before S26.
+  ROOT_DOMAIN: string | undefined;
   // Email sending. Without RESEND_API_KEY, emails go to the dev inbox (/dev/mail).
   EMAIL_FROM: string;
   RESEND_API_KEY: string | undefined;
@@ -56,9 +59,15 @@ export function readEnv(source: Record<string, string | undefined> = process.env
     throw new EnvError("APP_URL must start with http:// or https://. Check .env.local.");
   }
 
+  const rootDomain = value("ROOT_DOMAIN")?.toLowerCase().replace(/^\.+|\.+$/g, "");
+  if (rootDomain !== undefined && !/^[a-z0-9-]+(\.[a-z0-9-]+)*$/.test(rootDomain)) {
+    throw new EnvError("ROOT_DOMAIN must be a domain name only, like edu-pilot.net (no https://). Check .env.local.");
+  }
+
   return {
     DATABASE_URL: databaseUrl,
     APP_URL: appUrl,
+    ROOT_DOMAIN: rootDomain || undefined,
     EMAIL_FROM: value("EMAIL_FROM") ?? "Edupilot <no-reply@localhost>",
     RESEND_API_KEY: value("RESEND_API_KEY"),
     CRON_SECRET: value("CRON_SECRET"),

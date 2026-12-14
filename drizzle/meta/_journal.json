@@ -393,6 +393,20 @@
       "when": 1797183011627,
       "tag": "0055_s25_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797199238567,
+      "tag": "0056_s26_school_addresses",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1797199253596,
+      "tag": "0057_s26_rls",
+      "breakpoints": true
     }
   ]
 }

@@ -262,3 +262,14 @@ export type PlatformLicence = typeof platformLicences.$inferSelect;
 export type PlatformRelease = typeof platformReleases.$inferSelect;
 export type PlatformExport = typeof platformExports.$inferSelect;
 export type PlatformErasure = typeof platformErasures.$inferSelect;
+
+// S26. A school's previous web address, forwarding to the current one for 90 days after the
+// Owner changes it. No other school can take it meanwhile. Central (no grant to the app role).
+export const platformOldAddresses = pgTable("platform_old_addresses", {
+  slug: text("slug").primaryKey(),
+  schoolId: uuid("school_id")
+    .notNull()
+    .references(() => schools.id, { onDelete: "cascade" }),
+  changedAt: timestamp("changed_at", { withTimezone: true }).notNull().defaultNow(),
+  forwardsUntil: timestamp("forwards_until", { withTimezone: true }).notNull(),
+});

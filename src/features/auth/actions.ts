@@ -9,9 +9,11 @@ import { getDb } from "@/db/client";
 import { clientIp } from "@/features/operations/client-ip";
 import { recordErrorQuietly } from "@/features/operations/errors";
 import { hit, LIMITS } from "@/features/operations/rate-limit";
+import { hostSchool, hostSite } from "@/features/school-address/server";
 import { InputError } from "@/lib/input-error";
 import { requestPasswordReset, spendPasswordLink, type LinkKind } from "./account-links";
 import { clearSessionCookie, setSessionCookie } from "./cookies";
+import { handoverUrl, parkSession } from "./handover";
 import { requireActor } from "./current-user";
 import { normaliseEmail } from "./identifiers";
 import { changeMyPassword } from "./my-password";
@@ -27,7 +29,11 @@ const SIGN_IN_FAILED = "That sign-in did not work. Check your details and try ag
 export async function signInAction(_prev: FormState, form: FormData): Promise<FormState> {
   const identifier = normaliseEmail(String(form.get("identifier") ?? ""));
   const password = String(form.get("password") ?? "");
-  const schoolId = String(form.get("schoolId") ?? "") || undefined;
+  // S26: at a school's own address only that school's people can sign in.
+  const site = await hostSite();
+  const here = site.kind === "school" ? await hostSchool() : null;
+  if (site.kind === "school" && !here) return { error: SIGN_IN_FAILED };
+  const schoolId = here?.id ?? (String(form.get("schoolId") ?? "") || undefined);
   if (!identifier || !password) return { error: "Enter your username, email or School ID, and your password." };
 
   const perIdentifier = await hit(LIMITS.signInPerIdentifier, identifier);
@@ -36,7 +42,17 @@ export async function signInAction(_prev: FormState, form: FormData): Promise<Fo
 
   const result = await signInWithPassword(getDb(), { identifier, password, schoolId }, (await headers()).get("user-agent"));
   if (!result.ok) return result.reason === "choose" ? { schools: result.schools } : { error: SIGN_IN_FAILED };
-  await setSessionCookie(result.sessionToken);
+  await signInHere(result.sessionToken, String(form.get("next") ?? ""));
+  return {};
+}
+
+// Signed in: the cookie for this address, or, at the shared address, on to the school's own.
+async function signInHere(sessionToken: string, next: string) {
+  if ((await hostSite()).kind === "app") {
+    const parked = await parkSession(getDb(), sessionToken);
+    if (parked) redirect(handoverUrl(parked, next || "/welcome"));
+  }
+  await setSessionCookie(sessionToken);
   redirect("/welcome");
 }
 
@@ -67,8 +83,8 @@ async function finishWithLink(kind: LinkKind, form: FormData): Promise<FormState
           : "This reset link has expired or was already used. Ask for a new one on the Forgot password page.",
     };
   }
-  await setSessionCookie(result.sessionToken);
-  redirect("/welcome");
+  await signInHere(result.sessionToken, "");
+  return {};
 }
 
 export async function acceptInvitationAction(_prev: FormState, form: FormData): Promise<FormState> {

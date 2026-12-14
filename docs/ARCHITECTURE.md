@@ -22,6 +22,13 @@ Browser
   ← HTML / data
 ```
 
+S26: before any page, `src/proxy.ts` reads the `Host` header (with `ROOT_DOMAIN` set):
+`<slug>.edu-pilot.net` is a school's own address, `app.` the shared one ("Find your school"),
+`console.` and `practice.` their own; requests for another site are redirected there. Old school
+addresses forward in the root layout. A sign-in cookie only counts at its own school's address
+(`getActor`). Without `ROOT_DOMAIN` there is one address, as before. See
+`docs/operations/school-addresses.md`.
+
 At server start, `src/instrumentation.ts` calls `getEnv()`. If `DATABASE_URL` is missing the
 server stops with a message telling you to copy `.env.example` to `.env.local`.
 

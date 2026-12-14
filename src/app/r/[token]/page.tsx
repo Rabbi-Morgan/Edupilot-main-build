@@ -13,7 +13,8 @@ import cardStyles from "@/features/reports/ui/report-card.module.css";
 import { MAX_DIGIT_ATTEMPTS, PASS_COOKIE } from "@/features/result-links/rules";
 import { DigitsForm } from "@/features/result-links/ui/DigitsForm";
 import styles from "@/features/result-links/ui/viewer.module.css";
-import { viewResultLink, type ViewSchool } from "@/features/result-links/viewer";
+import { resultLinkSchoolSlug, viewResultLink, type ViewSchool } from "@/features/result-links/viewer";
+import { sendToSchoolAddress } from "@/features/school-address/server";
 
 export const metadata: Metadata = { title: "Report card", referrer: "no-referrer", robots: { index: false, follow: false } };
 
@@ -38,6 +39,9 @@ function Box({ school, children }: { school?: ViewSchool; children: React.ReactN
 
 export default async function ResultLinkViewerPage({ params }: PageProps<"/r/[token]">) {
   const { token } = await params;
+  // S26: the link opens at its school's own address.
+  const slug = await resultLinkSchoolSlug(token);
+  if (slug) await sendToSchoolAddress(slug, `/r/${token}`);
   const pass = (await cookies()).get(PASS_COOKIE)?.value;
   const view = await viewResultLink(token, pass);
 
